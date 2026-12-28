@@ -1,9 +1,11 @@
 [versions]
+junit = "4.13.2"
 kotlin = "2.5.0"
 kover = "0.9.11"
 maven-publish = "0.37.0"
 
 [libraries]
+junit = { module = "junit:junit", version.ref = "junit" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 kover-gradle-plugin = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version.ref = "kover" }
 maven-publish-plugin = { module = "com.vanniktech:gradle-maven-publish-plugin", version.ref = "maven-publish" }

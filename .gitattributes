@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.bat text eol=crlf
 *.jar binary
+
+# Pinned test vectors keep the bytes of the published files, CRLF line endings included.
+/vectors/** -text

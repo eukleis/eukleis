@@ -1,0 +1,7 @@
+id,text
+plain,Just text 0-9 _-.:/()+
+punctuation,"50% of $x = ""a,b;c\n"" & <tag> 'q' `t` {y} [z] #!?@^~|*"
+unicode,café 漢字 😀
+blank,
+multiline,"first line
+second	line"

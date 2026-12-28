@@ -1,0 +1,14 @@
+{
+  "algorithm": "none",
+  "numberOfTests": 3,
+  "testGroups": [
+    {
+      "type": "Fixture",
+      "tests": [
+        {"tcId": 1, "flags": ["CompressedPublic", "CompressedPoint"], "result": "acceptable"},
+        {"tcId": 2, "flags": ["Pseudorandom"], "result": "valid"},
+        {"tcId": 3, "flags": [], "result": "valid"}
+      ]
+    }
+  ]
+}
