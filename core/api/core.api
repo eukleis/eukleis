@@ -1,0 +1,3 @@
+public abstract interface annotation class dev/eukleis/core/InternalEukleisApi : java/lang/annotation/Annotation {
+}
+
