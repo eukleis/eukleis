@@ -1,3 +1,12 @@
+public final class dev/eukleis/core/Bytes {
+	public static final fun bytesToHex ([B)Ljava/lang/String;
+	public static final fun equalBytes ([B[B)Z
+	public static final fun hexToBytes (Ljava/lang/String;)[B
+	public static final fun randomBytes ()[B
+	public static final fun randomBytes (I)[B
+	public static synthetic fun randomBytes$default (IILjava/lang/Object;)[B
+}
+
 public abstract interface annotation class dev/eukleis/core/InternalEukleisApi : java/lang/annotation/Annotation {
 }
 

@@ -9,3 +9,8 @@
 open annotation class dev.eukleis.core/InternalEukleisApi : kotlin/Annotation { // dev.eukleis.core/InternalEukleisApi|null[0]
     constructor <init>() // dev.eukleis.core/InternalEukleisApi.<init>|<init>(){}[0]
 }
+
+final fun dev.eukleis.core/bytesToHex(kotlin/ByteArray): kotlin/String // dev.eukleis.core/bytesToHex|bytesToHex(kotlin.ByteArray){}[0]
+final fun dev.eukleis.core/equalBytes(kotlin/ByteArray, kotlin/ByteArray): kotlin/Boolean // dev.eukleis.core/equalBytes|equalBytes(kotlin.ByteArray;kotlin.ByteArray){}[0]
+final fun dev.eukleis.core/hexToBytes(kotlin/String): kotlin/ByteArray // dev.eukleis.core/hexToBytes|hexToBytes(kotlin.String){}[0]
+final fun dev.eukleis.core/randomBytes(kotlin/Int = ...): kotlin/ByteArray // dev.eukleis.core/randomBytes|randomBytes(kotlin.Int){}[0]

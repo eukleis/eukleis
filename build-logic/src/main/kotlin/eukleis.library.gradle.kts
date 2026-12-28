@@ -8,7 +8,15 @@ plugins {
 
 kotlin {
     @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
-    abiValidation()
+    abiValidation {
+        filters {
+            exclude {
+                // The files under `api/` then list what a user can call without an opt-in. A helper
+                // of the modules that lacks this marker shows up there, and `checkKotlinAbi` fails.
+                annotatedWith.add("dev.eukleis.core.InternalEukleisApi")
+            }
+        }
+    }
 }
 
 val repository = providers.gradleProperty("eukleis.repository").get()
