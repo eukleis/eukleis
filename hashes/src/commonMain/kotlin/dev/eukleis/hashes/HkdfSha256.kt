@@ -1,0 +1,48 @@
+// Java code finds the functions of hashes on one class, Hashes.
+@file:JvmName("Hashes")
+@file:JvmMultifileClass
+
+package dev.eukleis.hashes
+
+import kotlin.jvm.JvmMultifileClass
+import kotlin.jvm.JvmName
+
+// The three functions have no default arguments. Two of the four arguments of hkdfSha256 are byte
+// arrays that a caller can leave out, and a call with one of them missing would not say which.
+
+/**
+ * Derives [length] bytes of key material from [ikm] with HKDF-SHA256, which RFC 5869 defines.
+ *
+ * The result is what [hkdfSha256Expand] returns for the result of [hkdfSha256Extract].
+ *
+ * @param ikm the input key material, such as the shared secret of a key exchange. HKDF does not
+ * make a password hard to guess: a password needs a password hash.
+ * @param salt a value that need not be secret, random where the protocol allows it, or null for
+ * no salt. RFC 5869 then uses 32 zero bytes.
+ * @param info a value that names the use of the result, such as a protocol and a key in it. The
+ * results for two values of [info] tell nothing about each other. An empty array is valid.
+ * @param length the number of bytes to return, from 0 to 8,160, which is 255 times the 32 bytes
+ * of SHA-256.
+ * @throws IllegalArgumentException when [length] is outside that range
+ */
+public fun hkdfSha256(ikm: ByteArray, salt: ByteArray?, info: ByteArray, length: Int): ByteArray = TODO()
+
+/**
+ * The first step of HKDF-SHA256: a pseudorandom key of 32 bytes from [ikm] and [salt].
+ *
+ * @param ikm the input key material
+ * @param salt a value that need not be secret, or null for no salt. RFC 5869 then uses 32 zero
+ * bytes.
+ */
+public fun hkdfSha256Extract(ikm: ByteArray, salt: ByteArray?): ByteArray = TODO()
+
+/**
+ * The second step of HKDF-SHA256: [length] bytes of key material from the pseudorandom key [prk].
+ *
+ * @param prk a pseudorandom key of at least 32 bytes, such as the result of [hkdfSha256Extract]
+ * @param info a value that names the use of the result. An empty array is valid.
+ * @param length the number of bytes to return, from 0 to 8,160
+ * @throws IllegalArgumentException when [prk] has fewer than 32 bytes, or when [length] is
+ * outside that range
+ */
+public fun hkdfSha256Expand(prk: ByteArray, info: ByteArray, length: Int): ByteArray = TODO()

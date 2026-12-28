@@ -1,0 +1,34 @@
+public final class dev/eukleis/hashes/Hashes {
+	public static final fun hkdfSha256 ([B[B[BI)[B
+	public static final fun hkdfSha256Expand ([B[BI)[B
+	public static final fun hkdfSha256Extract ([B[B)[B
+	public static final fun hmacSha256 ([B[B)[B
+	public static final fun sha256 ([B)[B
+}
+
+public final class dev/eukleis/hashes/HmacSha256 {
+	public fun <init> ([B)V
+	public final fun copy ()Ldev/eukleis/hashes/HmacSha256;
+	public final fun digest ()[B
+	public final fun update ([B)Ldev/eukleis/hashes/HmacSha256;
+	public final fun update ([BI)Ldev/eukleis/hashes/HmacSha256;
+	public final fun update ([BII)Ldev/eukleis/hashes/HmacSha256;
+	public static synthetic fun update$default (Ldev/eukleis/hashes/HmacSha256;[BIIILjava/lang/Object;)Ldev/eukleis/hashes/HmacSha256;
+}
+
+public final class dev/eukleis/hashes/Sha256 {
+	public static final field BLOCK_SIZE I
+	public static final field Companion Ldev/eukleis/hashes/Sha256$Companion;
+	public static final field OUTPUT_SIZE I
+	public fun <init> ()V
+	public final fun copy ()Ldev/eukleis/hashes/Sha256;
+	public final fun digest ()[B
+	public final fun update ([B)Ldev/eukleis/hashes/Sha256;
+	public final fun update ([BI)Ldev/eukleis/hashes/Sha256;
+	public final fun update ([BII)Ldev/eukleis/hashes/Sha256;
+	public static synthetic fun update$default (Ldev/eukleis/hashes/Sha256;[BIIILjava/lang/Object;)Ldev/eukleis/hashes/Sha256;
+}
+
+public final class dev/eukleis/hashes/Sha256$Companion {
+}
+

@@ -1,0 +1,99 @@
+public abstract class dev/eukleis/curves/EcdsaSignature {
+	public final fun equals (Ljava/lang/Object;)Z
+	public final fun getRecoveryId ()Ljava/lang/Integer;
+	public final fun hashCode ()I
+	public final fun isLowS ()Z
+	public final fun recoverPublicKey ([B)Ldev/eukleis/curves/WeierstrassPublicKey;
+	public final fun recoverPublicKeyFromDigest ([B)Ldev/eukleis/curves/WeierstrassPublicKey;
+	public final fun toCompact ()[B
+	public final fun toDer ()[B
+	public final fun toString ()Ljava/lang/String;
+}
+
+public final class dev/eukleis/curves/Secp256k1 {
+	public static final field INSTANCE Ldev/eukleis/curves/Secp256k1;
+}
+
+public final class dev/eukleis/curves/Secp256k1$PrivateKey : dev/eukleis/curves/WeierstrassPrivateKey {
+	public static final field Companion Ldev/eukleis/curves/Secp256k1$PrivateKey$Companion;
+	public static final fun fromBytes ([B)Ldev/eukleis/curves/Secp256k1$PrivateKey;
+	public static final fun generate ()Ldev/eukleis/curves/Secp256k1$PrivateKey;
+	public final fun getXOnlyPublicKey ()Ldev/eukleis/curves/Secp256k1$XOnlyPublicKey;
+	public final fun signSchnorr ([B)[B
+	public final fun signSchnorr ([B[B)[B
+	public static synthetic fun signSchnorr$default (Ldev/eukleis/curves/Secp256k1$PrivateKey;[B[BILjava/lang/Object;)[B
+}
+
+public final class dev/eukleis/curves/Secp256k1$PrivateKey$Companion {
+	public final fun fromBytes ([B)Ldev/eukleis/curves/Secp256k1$PrivateKey;
+	public final fun generate ()Ldev/eukleis/curves/Secp256k1$PrivateKey;
+}
+
+public final class dev/eukleis/curves/Secp256k1$PublicKey : dev/eukleis/curves/WeierstrassPublicKey {
+	public static final field Companion Ldev/eukleis/curves/Secp256k1$PublicKey$Companion;
+	public static final fun fromBytes ([B)Ldev/eukleis/curves/Secp256k1$PublicKey;
+}
+
+public final class dev/eukleis/curves/Secp256k1$PublicKey$Companion {
+	public final fun fromBytes ([B)Ldev/eukleis/curves/Secp256k1$PublicKey;
+}
+
+public final class dev/eukleis/curves/Secp256k1$Signature : dev/eukleis/curves/EcdsaSignature {
+	public static final field Companion Ldev/eukleis/curves/Secp256k1$Signature$Companion;
+	public static final fun fromCompact ([B)Ldev/eukleis/curves/Secp256k1$Signature;
+	public static final fun fromCompact ([BLjava/lang/Integer;)Ldev/eukleis/curves/Secp256k1$Signature;
+	public static final fun fromDer ([B)Ldev/eukleis/curves/Secp256k1$Signature;
+	public static final fun fromDer ([BLjava/lang/Integer;)Ldev/eukleis/curves/Secp256k1$Signature;
+}
+
+public final class dev/eukleis/curves/Secp256k1$Signature$Companion {
+	public final fun fromCompact ([B)Ldev/eukleis/curves/Secp256k1$Signature;
+	public final fun fromCompact ([BLjava/lang/Integer;)Ldev/eukleis/curves/Secp256k1$Signature;
+	public static synthetic fun fromCompact$default (Ldev/eukleis/curves/Secp256k1$Signature$Companion;[BLjava/lang/Integer;ILjava/lang/Object;)Ldev/eukleis/curves/Secp256k1$Signature;
+	public final fun fromDer ([B)Ldev/eukleis/curves/Secp256k1$Signature;
+	public final fun fromDer ([BLjava/lang/Integer;)Ldev/eukleis/curves/Secp256k1$Signature;
+	public static synthetic fun fromDer$default (Ldev/eukleis/curves/Secp256k1$Signature$Companion;[BLjava/lang/Integer;ILjava/lang/Object;)Ldev/eukleis/curves/Secp256k1$Signature;
+}
+
+public final class dev/eukleis/curves/Secp256k1$XOnlyPublicKey {
+	public static final field Companion Ldev/eukleis/curves/Secp256k1$XOnlyPublicKey$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public static final fun fromBytes ([B)Ldev/eukleis/curves/Secp256k1$XOnlyPublicKey;
+	public fun hashCode ()I
+	public final fun toBytes ()[B
+	public fun toString ()Ljava/lang/String;
+	public final fun verify ([B[B)Z
+}
+
+public final class dev/eukleis/curves/Secp256k1$XOnlyPublicKey$Companion {
+	public final fun fromBytes ([B)Ldev/eukleis/curves/Secp256k1$XOnlyPublicKey;
+}
+
+public abstract class dev/eukleis/curves/WeierstrassPrivateKey {
+	public final fun getPublicKey ()Ldev/eukleis/curves/WeierstrassPublicKey;
+	public final fun sharedSecret (Ldev/eukleis/curves/WeierstrassPublicKey;)[B
+	public final fun sign ([B)Ldev/eukleis/curves/EcdsaSignature;
+	public final fun sign ([B[B)Ldev/eukleis/curves/EcdsaSignature;
+	public static synthetic fun sign$default (Ldev/eukleis/curves/WeierstrassPrivateKey;[B[BILjava/lang/Object;)Ldev/eukleis/curves/EcdsaSignature;
+	public final fun signDigest ([B)Ldev/eukleis/curves/EcdsaSignature;
+	public final fun signDigest ([B[B)Ldev/eukleis/curves/EcdsaSignature;
+	public static synthetic fun signDigest$default (Ldev/eukleis/curves/WeierstrassPrivateKey;[B[BILjava/lang/Object;)Ldev/eukleis/curves/EcdsaSignature;
+	public final fun toBytes ()[B
+	public final fun toString ()Ljava/lang/String;
+}
+
+public abstract class dev/eukleis/curves/WeierstrassPublicKey {
+	public final fun equals (Ljava/lang/Object;)Z
+	public final fun hashCode ()I
+	public final fun toBytes ()[B
+	public final fun toBytes (Z)[B
+	public static synthetic fun toBytes$default (Ldev/eukleis/curves/WeierstrassPublicKey;ZILjava/lang/Object;)[B
+	public final fun toString ()Ljava/lang/String;
+	public final fun verify (Ldev/eukleis/curves/EcdsaSignature;[B)Z
+	public final fun verify (Ldev/eukleis/curves/EcdsaSignature;[BZ)Z
+	public static synthetic fun verify$default (Ldev/eukleis/curves/WeierstrassPublicKey;Ldev/eukleis/curves/EcdsaSignature;[BZILjava/lang/Object;)Z
+	public final fun verifyDigest (Ldev/eukleis/curves/EcdsaSignature;[B)Z
+	public final fun verifyDigest (Ldev/eukleis/curves/EcdsaSignature;[BZ)Z
+	public static synthetic fun verifyDigest$default (Ldev/eukleis/curves/WeierstrassPublicKey;Ldev/eukleis/curves/EcdsaSignature;[BZILjava/lang/Object;)Z
+}
+

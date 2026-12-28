@@ -2,7 +2,7 @@ plugins {
     id("eukleis.library")
 }
 
-description = "SHA-256 and HMAC-SHA256 in pure Kotlin"
+description = "SHA-256, HMAC-SHA256 and HKDF-SHA256 in pure Kotlin"
 
 kotlin {
     sourceSets {

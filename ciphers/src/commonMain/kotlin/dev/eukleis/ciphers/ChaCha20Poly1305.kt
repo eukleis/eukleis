@@ -1,0 +1,30 @@
+package dev.eukleis.ciphers
+
+/**
+ * ChaCha20-Poly1305, which RFC 8439 defines: a key of 32 bytes, a nonce of 12 bytes and a tag of
+ * 16 bytes.
+ *
+ * With the random nonces of [encrypt], encrypt at most 2^32 messages under one key. Up to that
+ * number, the probability that two messages get the same nonce stays below 2^-32.
+ * [XChaCha20Poly1305] has a longer nonce and no such limit.
+ *
+ * @constructor Makes a cipher for [key], which has 32 bytes. The object keeps a copy of the key,
+ * so the caller can overwrite the array afterwards. Throws an [IllegalArgumentException] for a
+ * key of another size.
+ */
+public class ChaCha20Poly1305(key: ByteArray) : Aead() {
+    init {
+        TODO()
+    }
+
+    public companion object {
+        /** The number of bytes in a key. */
+        public const val KEY_SIZE: Int = 32
+
+        /** The number of bytes in a nonce. */
+        public const val NONCE_SIZE: Int = 12
+
+        /** The number of bytes in a tag. */
+        public const val TAG_SIZE: Int = 16
+    }
+}

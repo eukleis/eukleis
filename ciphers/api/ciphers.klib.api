@@ -6,3 +6,56 @@
 // - Show declarations: true
 
 // Library unique name: <dev.eukleis:ciphers>
+open annotation class dev.eukleis.ciphers/ExplicitNonce : kotlin/Annotation { // dev.eukleis.ciphers/ExplicitNonce|null[0]
+    constructor <init>() // dev.eukleis.ciphers/ExplicitNonce.<init>|<init>(){}[0]
+}
+
+abstract class dev.eukleis.ciphers/Aead { // dev.eukleis.ciphers/Aead|null[0]
+    final fun decrypt(kotlin/ByteArray, kotlin/ByteArray = ...): kotlin/ByteArray // dev.eukleis.ciphers/Aead.decrypt|decrypt(kotlin.ByteArray;kotlin.ByteArray){}[0]
+    final fun decryptWithNonce(kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray = ...): kotlin/ByteArray // dev.eukleis.ciphers/Aead.decryptWithNonce|decryptWithNonce(kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray){}[0]
+    final fun encrypt(kotlin/ByteArray, kotlin/ByteArray = ...): kotlin/ByteArray // dev.eukleis.ciphers/Aead.encrypt|encrypt(kotlin.ByteArray;kotlin.ByteArray){}[0]
+    final fun encryptWithNonce(kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray = ...): kotlin/ByteArray // dev.eukleis.ciphers/Aead.encryptWithNonce|encryptWithNonce(kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray){}[0]
+}
+
+final class dev.eukleis.ciphers/Aes256Gcm : dev.eukleis.ciphers/Aead { // dev.eukleis.ciphers/Aes256Gcm|null[0]
+    constructor <init>(kotlin/ByteArray) // dev.eukleis.ciphers/Aes256Gcm.<init>|<init>(kotlin.ByteArray){}[0]
+
+    final object Companion { // dev.eukleis.ciphers/Aes256Gcm.Companion|null[0]
+        final const val KEY_SIZE // dev.eukleis.ciphers/Aes256Gcm.Companion.KEY_SIZE|{}KEY_SIZE[0]
+            final fun <get-KEY_SIZE>(): kotlin/Int // dev.eukleis.ciphers/Aes256Gcm.Companion.KEY_SIZE.<get-KEY_SIZE>|<get-KEY_SIZE>(){}[0]
+        final const val NONCE_SIZE // dev.eukleis.ciphers/Aes256Gcm.Companion.NONCE_SIZE|{}NONCE_SIZE[0]
+            final fun <get-NONCE_SIZE>(): kotlin/Int // dev.eukleis.ciphers/Aes256Gcm.Companion.NONCE_SIZE.<get-NONCE_SIZE>|<get-NONCE_SIZE>(){}[0]
+        final const val TAG_SIZE // dev.eukleis.ciphers/Aes256Gcm.Companion.TAG_SIZE|{}TAG_SIZE[0]
+            final fun <get-TAG_SIZE>(): kotlin/Int // dev.eukleis.ciphers/Aes256Gcm.Companion.TAG_SIZE.<get-TAG_SIZE>|<get-TAG_SIZE>(){}[0]
+    }
+}
+
+final class dev.eukleis.ciphers/ChaCha20Poly1305 : dev.eukleis.ciphers/Aead { // dev.eukleis.ciphers/ChaCha20Poly1305|null[0]
+    constructor <init>(kotlin/ByteArray) // dev.eukleis.ciphers/ChaCha20Poly1305.<init>|<init>(kotlin.ByteArray){}[0]
+
+    final object Companion { // dev.eukleis.ciphers/ChaCha20Poly1305.Companion|null[0]
+        final const val KEY_SIZE // dev.eukleis.ciphers/ChaCha20Poly1305.Companion.KEY_SIZE|{}KEY_SIZE[0]
+            final fun <get-KEY_SIZE>(): kotlin/Int // dev.eukleis.ciphers/ChaCha20Poly1305.Companion.KEY_SIZE.<get-KEY_SIZE>|<get-KEY_SIZE>(){}[0]
+        final const val NONCE_SIZE // dev.eukleis.ciphers/ChaCha20Poly1305.Companion.NONCE_SIZE|{}NONCE_SIZE[0]
+            final fun <get-NONCE_SIZE>(): kotlin/Int // dev.eukleis.ciphers/ChaCha20Poly1305.Companion.NONCE_SIZE.<get-NONCE_SIZE>|<get-NONCE_SIZE>(){}[0]
+        final const val TAG_SIZE // dev.eukleis.ciphers/ChaCha20Poly1305.Companion.TAG_SIZE|{}TAG_SIZE[0]
+            final fun <get-TAG_SIZE>(): kotlin/Int // dev.eukleis.ciphers/ChaCha20Poly1305.Companion.TAG_SIZE.<get-TAG_SIZE>|<get-TAG_SIZE>(){}[0]
+    }
+}
+
+final class dev.eukleis.ciphers/InvalidCiphertextException : kotlin/IllegalArgumentException { // dev.eukleis.ciphers/InvalidCiphertextException|null[0]
+    constructor <init>(kotlin/String) // dev.eukleis.ciphers/InvalidCiphertextException.<init>|<init>(kotlin.String){}[0]
+}
+
+final class dev.eukleis.ciphers/XChaCha20Poly1305 : dev.eukleis.ciphers/Aead { // dev.eukleis.ciphers/XChaCha20Poly1305|null[0]
+    constructor <init>(kotlin/ByteArray) // dev.eukleis.ciphers/XChaCha20Poly1305.<init>|<init>(kotlin.ByteArray){}[0]
+
+    final object Companion { // dev.eukleis.ciphers/XChaCha20Poly1305.Companion|null[0]
+        final const val KEY_SIZE // dev.eukleis.ciphers/XChaCha20Poly1305.Companion.KEY_SIZE|{}KEY_SIZE[0]
+            final fun <get-KEY_SIZE>(): kotlin/Int // dev.eukleis.ciphers/XChaCha20Poly1305.Companion.KEY_SIZE.<get-KEY_SIZE>|<get-KEY_SIZE>(){}[0]
+        final const val NONCE_SIZE // dev.eukleis.ciphers/XChaCha20Poly1305.Companion.NONCE_SIZE|{}NONCE_SIZE[0]
+            final fun <get-NONCE_SIZE>(): kotlin/Int // dev.eukleis.ciphers/XChaCha20Poly1305.Companion.NONCE_SIZE.<get-NONCE_SIZE>|<get-NONCE_SIZE>(){}[0]
+        final const val TAG_SIZE // dev.eukleis.ciphers/XChaCha20Poly1305.Companion.TAG_SIZE|{}TAG_SIZE[0]
+            final fun <get-TAG_SIZE>(): kotlin/Int // dev.eukleis.ciphers/XChaCha20Poly1305.Companion.TAG_SIZE.<get-TAG_SIZE>|<get-TAG_SIZE>(){}[0]
+    }
+}

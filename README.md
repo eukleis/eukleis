@@ -2,14 +2,14 @@
 
 Pure Kotlin Multiplatform cryptography, with an API modelled on [noble](https://paulmillr.com/noble/). Say "YOO-klice", from Greek *eu* (good) and *kleis* (key).
 
-> **Status:** early development. There is no usable cryptography here yet, and nothing has been audited.
+> **Status:** early development. There is no usable cryptography here yet, and nothing has been audited. `hashes`, `curves` and `ciphers` declare the API planned for v0.1. Each of their functions, and each constructor of a hash or a cipher, throws a `NotImplementedError`.
 
 ## Modules
 
 | Module | Published as | Planned for v0.1 |
 |---|---|---|
 | `core` | `dev.eukleis:eukleis-core` | Byte helpers, constant-time comparison, secure random |
-| `hashes` | `dev.eukleis:eukleis-hashes` | SHA-256, HMAC-SHA256 |
+| `hashes` | `dev.eukleis:eukleis-hashes` | SHA-256, HMAC-SHA256, HKDF-SHA256 |
 | `curves` | `dev.eukleis:eukleis-curves` | secp256k1: ECDSA, ECDH, BIP-340 Schnorr |
 | `ciphers` | `dev.eukleis:eukleis-ciphers` | AES-256-GCM, ChaCha20-Poly1305, XChaCha20-Poly1305 |
 | `bundle` | `dev.eukleis:eukleis` | All of the above in one dependency |
@@ -72,6 +72,12 @@ The API files leave out declarations that carry `@InternalEukleisApi`. A helper 
 `kotlin-js-store/` holds the npm lock files for the JS and Wasm test tooling. Commit it when the build changes it. The lock files contain `eukleis.version`, so after you change it in `gradle.properties`, run `./gradlew kotlinUpgradePackageLock kotlinWasmUpgradePackageLock`.
 
 [Kover](https://github.com/Kotlin/kotlinx-kover) measures coverage from the JVM tests only. The coverage report merges `core`, `hashes`, `curves` and `ciphers`.
+
+### Where tests go
+
+The test folders mirror the source folders. The tests of `Sha256.kt` in `hashes/src/commonMain/kotlin/dev/eukleis/hashes/` are in `Sha256Test.kt` in `hashes/src/commonTest/kotlin/dev/eukleis/hashes/`. A source file in a folder below that one gets its test file in the folder of the same name.
+
+Until a function of `hashes`, `curves` or `ciphers` has its code, its test is a dummy: it calls the function as a user of the library would and expects the `NotImplementedError`. Many dummy tests have to make an object first, through a constructor or a function that is a stub too. A dummy test fails once its function has its code and everything that the test calls before it has its code too. The tests of what the function does replace it then.
 
 ### Dependency checksums
 
