@@ -86,7 +86,7 @@ public object Secp256k1 {
      *
      * [WeierstrassPublicKey] has the encoding and the verification.
      */
-    public class PublicKey private constructor() : WeierstrassPublicKey<PublicKey, Signature>() {
+    public class PublicKey private constructor() : WeierstrassPublicKey<PublicKey, Signature>(curveRequiresLowS = true) {
         public companion object {
             /**
              * The public key that [bytes] hold in the encoding of SEC 1: 33 bytes in compressed

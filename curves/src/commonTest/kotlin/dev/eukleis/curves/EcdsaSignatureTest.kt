@@ -6,10 +6,10 @@ import kotlin.test.assertFailsWith
 // Dummy tests. Each one calls one stub of EcdsaSignature.kt as a user of the library would, and
 // expects the error of a stub.
 //
-// The class has no public constructor, so the tests reach its functions through secp256k1, the
-// one curve that Eukleis has. The functions of Secp256k1 that make the objects are stubs too. A
-// test fails once its function and the functions that the test calls before it have their code:
-// replace the test then with tests of what the function does. Secp256k1Test.kt has the inputs.
+// The class has no public constructor, so the tests reach its functions through secp256k1. The
+// functions of Secp256k1 that make the objects are stubs too. A test fails once its function and
+// the functions that the test calls before it have their code: replace the test then with tests of
+// what the function does. Secp256k1Test.kt has the inputs.
 class EcdsaSignatureTest {
     @Test
     fun recoveryIdIsNotImplementedYet() {

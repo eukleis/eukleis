@@ -6,9 +6,9 @@ import kotlin.jvm.JvmOverloads
  * A private key of an elliptic curve in short Weierstrass form, y² = x³ + ax + b: what the
  * private keys of all such curves share.
  *
- * Eukleis has one such curve, secp256k1, and its private keys are [Secp256k1.PrivateKey]. Key
- * export, ECDH and ECDSA are written once in this class, so that another curve of this form,
- * such as P-256, gets the same functions.
+ * Eukleis has two such curves, and their private keys are [Secp256k1.PrivateKey] and
+ * [P256.PrivateKey]. Key export, ECDH and ECDSA are written once in this class, so both curves
+ * have the same functions.
  *
  * A private key is a number from 1 to n-1, where n is the order of the curve.
  *
@@ -24,7 +24,7 @@ public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : 
         get() = TODO()
 
     /**
-     * The key as bytes, with the highest byte first: 32 bytes on secp256k1.
+     * The key as bytes, with the highest byte first: 32 bytes on both curves.
      *
      * Each call returns a new array, which the caller can overwrite after use.
      */
@@ -32,7 +32,7 @@ public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : 
 
     /**
      * Elliptic-curve Diffie-Hellman: the x-coordinate of this private key times
-     * [peerPublicKey], which has 32 bytes on secp256k1.
+     * [peerPublicKey], which has 32 bytes on both curves.
      *
      * The owner of [peerPublicKey] gets the same bytes from their private key and the public key
      * of this one.
@@ -44,18 +44,19 @@ public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : 
     public fun sharedSecret(peerPublicKey: K): ByteArray = TODO()
 
     /**
-     * Signs the digest of [message] with ECDSA. The curve sets the hash function: on secp256k1
+     * Signs the digest of [message] with ECDSA. The curve sets the hash function: on both curves
      * it is SHA-256.
      *
      * The nonce comes from the key and the digest, as RFC 6979 describes. So one key and one
      * message always give the same signature, and signing reads no random source.
      *
-     * The signature has a recovery id. Its s follows the rule of the curve: on secp256k1, s is
-     * at most half of n, and no argument turns that off.
+     * The signature has a recovery id. Its s follows the rule of the curve, and no argument
+     * changes that. On secp256k1, s is at most half of n. On P-256, s is the number that ECDSA
+     * gives, which is above half of n for about every second signature.
      *
      * @param extraEntropy bytes that go into the nonce as the additional data of RFC 6979,
-     * section 3.6, or null for none. On secp256k1 they are 32 bytes. With random bytes here, two
-     * signatures of one message differ.
+     * section 3.6, or null for none. On both curves they are 32 bytes. With random bytes here,
+     * two signatures of one message differ.
      * @throws IllegalArgumentException when [extraEntropy] does not have that size
      */
     // @Throws here and on signDigest: without the annotation, the exception ends a Swift program
@@ -66,7 +67,7 @@ public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : 
 
     /**
      * Signs [digest] with ECDSA: the bytes that the caller computed from a message with a hash
-     * function. On secp256k1 they are 32 bytes.
+     * function. On both curves they are 32 bytes.
      *
      * Call it for a protocol that does not hash the message once with the hash function of
      * [sign]. Bitcoin hashes twice with SHA-256, and Ethereum hashes with Keccak-256. In every

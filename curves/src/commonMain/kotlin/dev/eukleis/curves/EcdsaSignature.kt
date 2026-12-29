@@ -5,7 +5,8 @@ package dev.eukleis.curves
  * from 1 to n-1, where n is the order of the curve. A signature can also have a recovery id.
  * The class holds what the signatures of all such curves share.
  *
- * Eukleis has one such curve, secp256k1, and its signatures are [Secp256k1.Signature].
+ * Eukleis has two such curves, and their signatures are [Secp256k1.Signature] and
+ * [P256.Signature].
  *
  * Two signatures are equal when they are of the same curve and have the same r, the same s and
  * the same recovery id. A signature without a recovery id is not equal to one that has it.
@@ -36,14 +37,14 @@ public abstract class EcdsaSignature<K : WeierstrassPublicKey<K, S>, S : EcdsaSi
         get() = TODO()
 
     /**
-     * r and then s, each as a number with the highest byte first: 64 bytes on secp256k1.
+     * r and then s, each as a number with the highest byte first: 64 bytes on both curves.
      *
      * The recovery id is not part of the result.
      */
     public fun toCompact(): ByteArray = TODO()
 
     /**
-     * The signature in ASN.1 DER: a sequence of the two integers r and s. On secp256k1 it has at
+     * The signature in ASN.1 DER: a sequence of the two integers r and s. On both curves it has at
      * most 72 bytes.
      *
      * The recovery id is not part of the result.
@@ -55,7 +56,7 @@ public abstract class EcdsaSignature<K : WeierstrassPublicKey<K, S>, S : EcdsaSi
 
     /**
      * The public key whose private key made this signature of the digest of [message]. The curve
-     * sets the hash function: on secp256k1 it is SHA-256.
+     * sets the hash function: on both curves it is SHA-256.
      *
      * The function cannot tell whether [message] is the one that was signed. For another
      * message it returns another public key and no error.
@@ -68,7 +69,7 @@ public abstract class EcdsaSignature<K : WeierstrassPublicKey<K, S>, S : EcdsaSi
 
     /**
      * The public key whose private key made this signature of [digest]: the bytes that the caller
-     * computed from a message with a hash function. On secp256k1 they are 32 bytes. In every
+     * computed from a message with a hash function. On both curves they are 32 bytes. In every
      * other way it is [recoverPublicKey].
      *
      * @throws IllegalStateException when the signature has no [recoveryId]

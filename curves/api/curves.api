@@ -10,6 +10,47 @@ public abstract class dev/eukleis/curves/EcdsaSignature {
 	public final fun toString ()Ljava/lang/String;
 }
 
+public final class dev/eukleis/curves/P256 {
+	public static final field INSTANCE Ldev/eukleis/curves/P256;
+}
+
+public final class dev/eukleis/curves/P256$PrivateKey : dev/eukleis/curves/WeierstrassPrivateKey {
+	public static final field Companion Ldev/eukleis/curves/P256$PrivateKey$Companion;
+	public static final fun fromBytes ([B)Ldev/eukleis/curves/P256$PrivateKey;
+	public static final fun generate ()Ldev/eukleis/curves/P256$PrivateKey;
+}
+
+public final class dev/eukleis/curves/P256$PrivateKey$Companion {
+	public final fun fromBytes ([B)Ldev/eukleis/curves/P256$PrivateKey;
+	public final fun generate ()Ldev/eukleis/curves/P256$PrivateKey;
+}
+
+public final class dev/eukleis/curves/P256$PublicKey : dev/eukleis/curves/WeierstrassPublicKey {
+	public static final field Companion Ldev/eukleis/curves/P256$PublicKey$Companion;
+	public static final fun fromBytes ([B)Ldev/eukleis/curves/P256$PublicKey;
+}
+
+public final class dev/eukleis/curves/P256$PublicKey$Companion {
+	public final fun fromBytes ([B)Ldev/eukleis/curves/P256$PublicKey;
+}
+
+public final class dev/eukleis/curves/P256$Signature : dev/eukleis/curves/EcdsaSignature {
+	public static final field Companion Ldev/eukleis/curves/P256$Signature$Companion;
+	public static final fun fromCompact ([B)Ldev/eukleis/curves/P256$Signature;
+	public static final fun fromCompact ([BLjava/lang/Integer;)Ldev/eukleis/curves/P256$Signature;
+	public static final fun fromDer ([B)Ldev/eukleis/curves/P256$Signature;
+	public static final fun fromDer ([BLjava/lang/Integer;)Ldev/eukleis/curves/P256$Signature;
+}
+
+public final class dev/eukleis/curves/P256$Signature$Companion {
+	public final fun fromCompact ([B)Ldev/eukleis/curves/P256$Signature;
+	public final fun fromCompact ([BLjava/lang/Integer;)Ldev/eukleis/curves/P256$Signature;
+	public static synthetic fun fromCompact$default (Ldev/eukleis/curves/P256$Signature$Companion;[BLjava/lang/Integer;ILjava/lang/Object;)Ldev/eukleis/curves/P256$Signature;
+	public final fun fromDer ([B)Ldev/eukleis/curves/P256$Signature;
+	public final fun fromDer ([BLjava/lang/Integer;)Ldev/eukleis/curves/P256$Signature;
+	public static synthetic fun fromDer$default (Ldev/eukleis/curves/P256$Signature$Companion;[BLjava/lang/Integer;ILjava/lang/Object;)Ldev/eukleis/curves/P256$Signature;
+}
+
 public final class dev/eukleis/curves/Secp256k1 {
 	public static final field INSTANCE Ldev/eukleis/curves/Secp256k1;
 }

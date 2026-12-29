@@ -43,6 +43,28 @@ abstract class <#A: dev.eukleis.curves/WeierstrassPublicKey<#A, #B>, #B: dev.euk
     final fun verifyDigest(#B, kotlin/ByteArray, kotlin/Boolean): kotlin/Boolean // dev.eukleis.curves/WeierstrassPublicKey.verifyDigest|verifyDigest(1:1;kotlin.ByteArray;kotlin.Boolean){}[0]
 }
 
+final object dev.eukleis.curves/P256 { // dev.eukleis.curves/P256|null[0]
+    final class PrivateKey : dev.eukleis.curves/WeierstrassPrivateKey<dev.eukleis.curves/P256.PublicKey, dev.eukleis.curves/P256.Signature> { // dev.eukleis.curves/P256.PrivateKey|null[0]
+        final object Companion { // dev.eukleis.curves/P256.PrivateKey.Companion|null[0]
+            final fun fromBytes(kotlin/ByteArray): dev.eukleis.curves/P256.PrivateKey // dev.eukleis.curves/P256.PrivateKey.Companion.fromBytes|fromBytes(kotlin.ByteArray){}[0]
+            final fun generate(): dev.eukleis.curves/P256.PrivateKey // dev.eukleis.curves/P256.PrivateKey.Companion.generate|generate(){}[0]
+        }
+    }
+
+    final class PublicKey : dev.eukleis.curves/WeierstrassPublicKey<dev.eukleis.curves/P256.PublicKey, dev.eukleis.curves/P256.Signature> { // dev.eukleis.curves/P256.PublicKey|null[0]
+        final object Companion { // dev.eukleis.curves/P256.PublicKey.Companion|null[0]
+            final fun fromBytes(kotlin/ByteArray): dev.eukleis.curves/P256.PublicKey // dev.eukleis.curves/P256.PublicKey.Companion.fromBytes|fromBytes(kotlin.ByteArray){}[0]
+        }
+    }
+
+    final class Signature : dev.eukleis.curves/EcdsaSignature<dev.eukleis.curves/P256.PublicKey, dev.eukleis.curves/P256.Signature> { // dev.eukleis.curves/P256.Signature|null[0]
+        final object Companion { // dev.eukleis.curves/P256.Signature.Companion|null[0]
+            final fun fromCompact(kotlin/ByteArray, kotlin/Int? = ...): dev.eukleis.curves/P256.Signature // dev.eukleis.curves/P256.Signature.Companion.fromCompact|fromCompact(kotlin.ByteArray;kotlin.Int?){}[0]
+            final fun fromDer(kotlin/ByteArray, kotlin/Int? = ...): dev.eukleis.curves/P256.Signature // dev.eukleis.curves/P256.Signature.Companion.fromDer|fromDer(kotlin.ByteArray;kotlin.Int?){}[0]
+        }
+    }
+}
+
 final object dev.eukleis.curves/Secp256k1 { // dev.eukleis.curves/Secp256k1|null[0]
     final class PrivateKey : dev.eukleis.curves/WeierstrassPrivateKey<dev.eukleis.curves/Secp256k1.PublicKey, dev.eukleis.curves/Secp256k1.Signature> { // dev.eukleis.curves/Secp256k1.PrivateKey|null[0]
         final val xOnlyPublicKey // dev.eukleis.curves/Secp256k1.PrivateKey.xOnlyPublicKey|{}xOnlyPublicKey[0]

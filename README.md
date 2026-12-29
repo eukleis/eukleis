@@ -10,7 +10,7 @@ Pure Kotlin Multiplatform cryptography, with an API modelled on [noble](https://
 |---|---|---|
 | `core` | `dev.eukleis:eukleis-core` | Byte helpers, constant-time comparison, secure random |
 | `hashes` | `dev.eukleis:eukleis-hashes` | SHA-256, HMAC-SHA256, HKDF-SHA256 |
-| `curves` | `dev.eukleis:eukleis-curves` | secp256k1: ECDSA, ECDH, BIP-340 Schnorr |
+| `curves` | `dev.eukleis:eukleis-curves` | secp256k1: ECDSA, ECDH, BIP-340 Schnorr. P-256: ECDSA, ECDH |
 | `ciphers` | `dev.eukleis:eukleis-ciphers` | AES-256-GCM, ChaCha20-Poly1305, XChaCha20-Poly1305 |
 | `bundle` | `dev.eukleis:eukleis` | All of the above in one dependency |
 | `testkit` | not published | Test helpers |

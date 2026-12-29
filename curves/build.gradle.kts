@@ -3,7 +3,7 @@ plugins {
     id("eukleis.vectors")
 }
 
-description = "secp256k1 ECDSA, ECDH and BIP-340 Schnorr in pure Kotlin"
+description = "ECDSA and ECDH on secp256k1 and P-256, and BIP-340 Schnorr, in pure Kotlin"
 
 // Not published files: modular_arithmetic.py in the same folder writes them.
 testVectors {
