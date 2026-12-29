@@ -13,9 +13,11 @@ testVectors {
         // The line [P-256] stands above the key pairs of that curve. It has no value.
         where("P-256", "")
     }
-    wycheproof("secp256k1EcdhWycheproof", "wycheproof/ecdh_secp256k1_test.json") {
-        where("result", "valid")
-    }
+    wycheproof("secp256k1EcdhWycheproof", "wycheproof/ecdh_secp256k1_test.json")
+    // The public keys are in the encoding of SEC 1, which is the one that curves reads. In
+    // ecdh_secp256r1_test.json the same keys are in ASN.1. Wycheproof has no file for secp256k1
+    // with keys in SEC 1, so the tests take the keys above out of their ASN.1 structure.
+    wycheproof("p256EcdhWycheproof", "wycheproof/ecdh_secp256r1_ecpoint_test.json")
 
     // Not published files: modular_arithmetic.py and curve_points.py in the same folder write them.
     for ((name, path) in listOf(

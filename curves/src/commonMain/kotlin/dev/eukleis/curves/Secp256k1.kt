@@ -1,6 +1,8 @@
 package dev.eukleis.curves
 
 import dev.eukleis.core.randomBytes
+import dev.eukleis.curves.secp256k1.Curve
+import dev.eukleis.curves.weierstrass.newPrivateKey
 import kotlin.jvm.JvmOverloads
 import kotlin.jvm.JvmStatic
 
@@ -25,7 +27,8 @@ public object Secp256k1 {
      * [WeierstrassPrivateKey] has the public key, the export, ECDH and ECDSA. This class adds
      * the Schnorr signatures of BIP-340.
      */
-    public class PrivateKey private constructor() : WeierstrassPrivateKey<PublicKey, Signature>() {
+    public class PrivateKey private constructor(bytes: ByteArray) :
+        WeierstrassPrivateKey<PublicKey, Signature>(Curve, bytes, PublicKey::fromBytes) {
         /** The public key that BIP-340 uses: the x-coordinate of [publicKey]. */
         public val xOnlyPublicKey: XOnlyPublicKey
             get() = TODO()
@@ -61,11 +64,12 @@ public object Secp256k1 {
              * A new private key from `randomBytes` of `eukleis-core`. Every number from 1 to n-1
              * is equally likely.
              *
-             * @throws IllegalStateException when the platform has no secure random source
+             * @throws IllegalStateException when the platform has no secure random source, or when
+             * the source gives no number from 1 to n-1 in 8 tries, which means that it is broken
              */
             @JvmStatic
             @Throws(IllegalStateException::class)
-            public fun generate(): PrivateKey = TODO()
+            public fun generate(): PrivateKey = PrivateKey(Curve.newPrivateKey { randomBytes(32) })
 
             /**
              * The private key that [bytes] hold: 32 bytes, with the highest byte first, of a
@@ -76,7 +80,7 @@ public object Secp256k1 {
              */
             @JvmStatic
             @Throws(IllegalArgumentException::class)
-            public fun fromBytes(bytes: ByteArray): PrivateKey = TODO()
+            public fun fromBytes(bytes: ByteArray): PrivateKey = PrivateKey(bytes.copyOf())
         }
     }
 
@@ -86,7 +90,8 @@ public object Secp256k1 {
      *
      * [WeierstrassPublicKey] has the encoding and the verification.
      */
-    public class PublicKey private constructor() : WeierstrassPublicKey<PublicKey, Signature>(curveRequiresLowS = true) {
+    public class PublicKey private constructor(bytes: ByteArray) :
+        WeierstrassPublicKey<PublicKey, Signature>(Curve, bytes, curveRequiresLowS = true) {
         public companion object {
             /**
              * The public key that [bytes] hold in the encoding of SEC 1: 33 bytes in compressed
@@ -99,7 +104,7 @@ public object Secp256k1 {
              */
             @JvmStatic
             @Throws(IllegalArgumentException::class)
-            public fun fromBytes(bytes: ByteArray): PublicKey = TODO()
+            public fun fromBytes(bytes: ByteArray): PublicKey = PublicKey(bytes)
         }
     }
 

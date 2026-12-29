@@ -128,7 +128,7 @@ internal const val TOP_BITS = 256 - LAST * LIMB_BITS
 internal const val TOP_MASK = (1 shl TOP_BITS) - 1
 
 /** The number of bytes of a number below 2^256. */
-private const val BYTES = 32
+internal const val BYTES = 32
 
 /** Writes the limbs of the number in the 32 bytes from [offset], which start with the highest, to [number]. */
 internal fun readBytes(bytes: ByteArray, offset: Int, number: IntArray) {

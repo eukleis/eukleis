@@ -1,5 +1,9 @@
 package dev.eukleis.curves
 
+import dev.eukleis.curves.weierstrass.WeierstrassCurve
+import dev.eukleis.curves.weierstrass.publicKeyOf
+import dev.eukleis.curves.weierstrass.requirePrivateKey
+import dev.eukleis.curves.weierstrass.sharedSecret
 import kotlin.jvm.JvmOverloads
 
 /**
@@ -18,17 +22,25 @@ import kotlin.jvm.JvmOverloads
  * @param K the public keys of the curve
  * @param S the ECDSA signatures of the curve
  */
-public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : EcdsaSignature<K, S>> internal constructor() {
-    /** The public key that belongs to this private key. */
-    public val publicKey: K
-        get() = TODO()
+// The constructor does not copy bytes, so the caller hands over an array that nobody else has.
+public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : EcdsaSignature<K, S>> internal constructor(
+    private val curve: WeierstrassCurve<*, *>,
+    private val bytes: ByteArray,
+    publicKeyFromBytes: (ByteArray) -> K,
+) {
+    init {
+        curve.requirePrivateKey(bytes)
+    }
+
+    /** The public key that belongs to this private key. The first use computes it. */
+    public val publicKey: K by lazy { publicKeyFromBytes(curve.publicKeyOf(bytes)) }
 
     /**
      * The key as bytes, with the highest byte first: 32 bytes on both curves.
      *
      * Each call returns a new array, which the caller can overwrite after use.
      */
-    public fun toBytes(): ByteArray = TODO()
+    public fun toBytes(): ByteArray = bytes.copyOf()
 
     /**
      * Elliptic-curve Diffie-Hellman: the x-coordinate of this private key times
@@ -38,10 +50,19 @@ public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : 
      * of this one.
      *
      * The result is not a key. Derive keys from it with a key derivation function, such as
-     * `hkdfSha256` of `eukleis-hashes`. noble's `getSharedSecret` returns the whole point in
-     * compressed form: one byte, 02 or 03, and then this result.
+     * `hkdfSha256` of `eukleis-hashes`. The same two key pairs always give the same result.
+     *
+     * noble's `getSharedSecret` returns the whole point in compressed form: one byte, 02 or 03,
+     * and then this result.
+     *
+     * @throws IllegalArgumentException when [peerPublicKey] is a key of another curve. The
+     * compiler refuses such a call, but a raw type in Java or an unchecked cast allows it.
      */
-    public fun sharedSecret(peerPublicKey: K): ByteArray = TODO()
+    // @Throws here, on sign and on signDigest: without the annotation, the exception ends a Swift
+    // program that calls the function.
+    @Throws(IllegalArgumentException::class)
+    public fun sharedSecret(peerPublicKey: K): ByteArray =
+        curve.sharedSecret(bytes, peerPublicKey.toBytes(compressed = false))
 
     /**
      * Signs the digest of [message] with ECDSA. The curve sets the hash function: on both curves
@@ -59,8 +80,6 @@ public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : 
      * two signatures of one message differ.
      * @throws IllegalArgumentException when [extraEntropy] does not have that size
      */
-    // @Throws here and on signDigest: without the annotation, the exception ends a Swift program
-    // that calls the function.
     @JvmOverloads
     @Throws(IllegalArgumentException::class)
     public fun sign(message: ByteArray, extraEntropy: ByteArray? = null): S = TODO()
@@ -81,5 +100,5 @@ public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : 
     public fun signDigest(digest: ByteArray, extraEntropy: ByteArray? = null): S = TODO()
 
     /** A text that names the curve and holds no part of the key. */
-    final override fun toString(): String = TODO()
+    final override fun toString(): String = "${curve.name} private key"
 }

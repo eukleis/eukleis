@@ -1,5 +1,10 @@
 package dev.eukleis.curves
 
+import dev.eukleis.core.bytesToHex
+import dev.eukleis.curves.weierstrass.WeierstrassCurve
+import dev.eukleis.curves.weierstrass.compress
+import dev.eukleis.curves.weierstrass.decodePoint
+import dev.eukleis.curves.weierstrass.encodePoint
 import kotlin.jvm.JvmOverloads
 
 /**
@@ -14,10 +19,15 @@ import kotlin.jvm.JvmOverloads
  * @param K the public keys of the curve, which is the class that extends this one
  * @param S the ECDSA signatures of the curve
  */
-// curveRequiresLowS is the rule of the curve for verify and verifyDigest without requireLowS.
+// bytes are the key in one of its two forms. curveRequiresLowS is the rule of the curve for verify
+// and verifyDigest without requireLowS.
 public abstract class WeierstrassPublicKey<K : WeierstrassPublicKey<K, S>, S : EcdsaSignature<K, S>> internal constructor(
+    private val curve: WeierstrassCurve<*, *>,
+    bytes: ByteArray,
     private val curveRequiresLowS: Boolean,
 ) {
+    private val uncompressed: ByteArray = encodePoint(curve.decodePoint(bytes))
+
     /**
      * The key in the encoding of SEC 1.
      *
@@ -27,7 +37,8 @@ public abstract class WeierstrassPublicKey<K : WeierstrassPublicKey<K, S>, S : E
      * @param compressed whether to return the compressed form, which is the default
      */
     @JvmOverloads
-    public fun toBytes(compressed: Boolean = true): ByteArray = TODO()
+    public fun toBytes(compressed: Boolean = true): ByteArray =
+        if (compressed) compress(uncompressed) else uncompressed.copyOf()
 
     // requireLowS has no default value. Swift gets no default arguments, and a caller there would
     // have to know the rule of the curve. So verify and verifyDigest each have a second function
@@ -81,10 +92,11 @@ public abstract class WeierstrassPublicKey<K : WeierstrassPublicKey<K, S>, S : E
     public fun verifyDigest(signature: S, digest: ByteArray, requireLowS: Boolean): Boolean = TODO()
 
     /** Whether [other] is a public key of the same curve and the same point. */
-    final override fun equals(other: Any?): Boolean = TODO()
+    final override fun equals(other: Any?): Boolean =
+        other is WeierstrassPublicKey<*, *> && curve === other.curve && uncompressed.contentEquals(other.uncompressed)
 
-    final override fun hashCode(): Int = TODO()
+    final override fun hashCode(): Int = uncompressed.contentHashCode()
 
     /** A text with the name of the curve and the compressed form in hex digits. */
-    final override fun toString(): String = TODO()
+    final override fun toString(): String = "${curve.name} public key ${bytesToHex(toBytes())}"
 }
