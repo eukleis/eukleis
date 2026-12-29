@@ -5,12 +5,26 @@ plugins {
 
 description = "ECDSA and ECDH on secp256k1 and P-256, and BIP-340 Schnorr, in pure Kotlin"
 
-// Not published files: modular_arithmetic.py in the same folder writes them.
 testVectors {
+    csv("bip340", "bip-340/test-vectors.csv") {
+        idColumn = "index"
+    }
+    rsp("nistP256KeyPairs", "nist-cavp/KeyPair.rsp") {
+        // The line [P-256] stands above the key pairs of that curve. It has no value.
+        where("P-256", "")
+    }
+    wycheproof("secp256k1EcdhWycheproof", "wycheproof/ecdh_secp256k1_test.json") {
+        where("result", "valid")
+    }
+
+    // Not published files: modular_arithmetic.py and curve_points.py in the same folder write them.
     for ((name, path) in listOf(
         "modularNumbers" to "modular-numbers.csv",
         "modularPairs" to "modular-pairs.csv",
         "modularLimbs" to "modular-limbs.csv",
+        "pointSums" to "point-sums.csv",
+        "pointMultiples" to "point-multiples.csv",
+        "pointDoubleMultiples" to "point-double-multiples.csv",
     )) {
         csv(name, path) {
             file = layout.projectDirectory.file("src/commonTest/vectors/$path")

@@ -14,7 +14,7 @@ To see what would be published, run `./gradlew publishToMavenLocal`.
 
 ## Benchmarks
 
-The `benchmarks` module measures the arithmetic below the curves. `check` compiles it and does not run it. Each command below runs it on one target. Run them one at a time, because two at once slow each other down.
+The `benchmarks` module measures the arithmetic of the curves and the multiplications of points. `check` compiles it and does not run it. Each command below runs it on one target. Run them one at a time, because two at once slow each other down.
 
 ```sh
 ./gradlew :benchmarks:jvmRun

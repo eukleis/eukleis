@@ -100,7 +100,7 @@ internal class Modulus(hex: String, shift: Int) {
         val isNotBelow = difference[LAST] ushr TOP_BITS
         difference[LAST] = difference[LAST] and TOP_MASK
 
-        val mask = -isNotBelow
+        val mask = maskOf(isNotBelow)
         for (index in number.indices) {
             number[index] = number[index] xor (mask and (number[index] xor difference[index]))
         }

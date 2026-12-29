@@ -137,6 +137,53 @@ internal abstract class ModularIntegerTest<E : ModularInteger<E>>(private val mo
     }
 
     @Test
+    fun oneIsOne() {
+        val one = number(1)
+        val result = numberOfOnes()
+        result.setToOne()
+
+        assertEquals(hexOf(one), hexOf(result))
+        assertLimbsInBounds(result)
+    }
+
+    // The sums that this test compares with match the vectors in the tests above.
+    @Test
+    fun smallMultiplesAreRepeatedSums() {
+        modularLimbs.forEachCaseOfModulus { case ->
+            val a = withLimbs(case.bytes("aLimbs"))
+            val sum = zero()
+
+            for (factor in 0..4) {
+                val result = numberOfOnes()
+                result.setToMultiple(a, factor)
+                assertEquals(hexOf(sum), hexOf(result), "$factor times a")
+                assertLimbsInBounds(result)
+                sum.setToSum(sum, a)
+            }
+
+            sum.setToMultiple(a, 3)
+            a.setToMultiple(a, 3)
+            assertEquals(hexOf(sum), hexOf(a), "3 times a over a")
+        }
+    }
+
+    @Test
+    fun aConditionDecidesWhetherANumberIsReplaced() {
+        modularLimbs.forEachCaseOfModulus { case ->
+            val a = withLimbs(case.bytes("aLimbs"))
+            val b = withLimbs(case.bytes("bLimbs"))
+            val limbsOfA = a.limbs.copyOf()
+            val limbsOfB = b.limbs.copyOf()
+
+            a.setToIf(0, b)
+            assertContentEquals(limbsOfA, a.limbs, "kept")
+            a.setToIf(1, b)
+            assertContentEquals(limbsOfB, a.limbs, "replaced")
+            assertContentEquals(limbsOfB, b.limbs, "the other number")
+        }
+    }
+
+    @Test
     fun comparisonsMatch() {
         modularPairs.forEachCaseOfModulus { case ->
             val a = number(case, "a")
@@ -189,6 +236,11 @@ internal abstract class ModularIntegerTest<E : ModularInteger<E>>(private val mo
         for (index in 0..8) assertTrue(limbs[index] in 0..0x400000f, "limb $index is ${limbs[index]}")
         assertTrue(limbs[9] in 0..0x4fffff, "limb 9 is ${limbs[9]}")
     }
+
+    private fun number(value: Byte): E = checkNotNull(fromBytes(ByteArray(31) + value))
+
+    /** A number with no limb that is 0, which a result has to replace. */
+    private fun numberOfOnes(): E = zero().also { it.limbs.fill(1) }
 
     /** A number with the limbs that [bytes] hold, four bytes for each. */
     private fun withLimbs(bytes: ByteArray): E {

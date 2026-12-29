@@ -27,16 +27,18 @@ A file outside `rfc/` has the same bytes as the published file. A file in `rfc/`
 
 ## NIST CAVP
 
-- Origin: two archives of NIST's Cryptographic Algorithm Validation Program, downloaded on 2026-12-28:
+- Origin: three archives of NIST's Cryptographic Algorithm Validation Program, the first two downloaded on 2026-12-28 and the third on 2026-12-29:
   - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/shs/shabytetestvectors.zip>, SHA-256 `929ef80b7b3418aca026643f6f248815913b60e01741a44bba9e118067f4c9b8`, for the `SHA256` files
   - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/mac/gcmtestvectors.zip>, SHA-256 `f9fc479e134cde2980b3bb7cddbcb567b2cd96fd753835243ed067699f26a023`, for the `gcm` files
+  - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/dss/186-4ecdsatestvectors.zip>, SHA-256 `fe47cc92b4cee418236125c9ffbcd9bb01c8c34e74a4ba195d954bcb72824752`, for `KeyPair.rsp`
 - Commit: none. NIST publishes the archives without version numbers. The first lines of each file give its CAVS version and the date NIST generated it.
 - Licence: the files state none. NIST is an agency of the United States government, and 17 U.S.C. 105 gives works of that government no copyright protection in the United States.
 
-`SHA256Monte.rsp` counts as 101 test cases: the seed, then the 100 checkpoints.
+`SHA256Monte.rsp` counts as 101 test cases: the seed, then the 100 checkpoints. `KeyPair.rsp` counts as 165: ten key pairs for each of 15 curves, and a line `N = 10` for each curve, which the build reads as a test case of its own.
 
 | File | SHA-256 | Test cases |
 |---|---|---|
+| `nist-cavp/KeyPair.rsp` | `a85cc17bf78868326dffde6ebfc298987fe187606d406ba5dd417d491d67411d` | 165 |
 | `nist-cavp/SHA256LongMsg.rsp` | `6fac36f37360bcf74ffcf4465c18e30d6d5a04cc90885b901fc3130c16060974` | 64 |
 | `nist-cavp/SHA256Monte.rsp` | `29ea30c6bb4b84e425fb8c1d731c6bb852dac935825f2bd1143e5d3c4f10bfb9` | 101 |
 | `nist-cavp/SHA256ShortMsg.rsp` | `75e1cb83994638481808e225b9eb0c1ebd0c232d952ac42b61abce6363be283c` | 65 |

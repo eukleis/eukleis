@@ -31,10 +31,11 @@ The first argument is the name of a property that the `generateTestVectors` task
 
 ### Files that are not published
 
-No published file covers the arithmetic below the curves. `curves/src/commonTest/vectors/modular_arithmetic.py` computes its expected results with Python's integers and writes the three CSV files next to it. After you change the script, run it and commit the files that it writes:
+No published file covers the arithmetic below the curves, or the sums of points. Two scripts in `curves/src/commonTest/vectors/` compute the expected results with Python's integers. Each writes three CSV files next to it: `modular_arithmetic.py` those whose names start with `modular-`, and `curve_points.py` those whose names start with `point-`. After you change a script, run it and commit the files that it writes:
 
 ```sh
 python3 curves/src/commonTest/vectors/modular_arithmetic.py
+python3 curves/src/commonTest/vectors/curve_points.py
 ```
 
 A module reads such a file by setting `file`, as `curves/build.gradle.kts` does. `vectors/SOURCES.md` does not list these files.

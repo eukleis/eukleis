@@ -45,6 +45,25 @@ internal abstract class ModularInteger<E : ModularInteger<E>>(private val modulu
         other.limbs.copyInto(limbs)
     }
 
+    /** Sets this to [other] when [condition] is 1, and leaves it as it is when [condition] is 0. */
+    fun setToIf(condition: Int, other: E) {
+        val from = other.limbs
+        val mask = maskOf(condition)
+        for (index in limbs.indices) limbs[index] = limbs[index] xor (mask and (limbs[index] xor from[index]))
+    }
+
+    fun setToOne() {
+        limbs.fill(0)
+        limbs[0] = 1
+        multiply(limbs, modulus.squareOfScale, limbs)
+    }
+
+    /** Sets this to a times [factor], a number from 0 to 4 that is not a secret. */
+    fun setToMultiple(a: E, factor: Int) {
+        val x = a.limbs
+        setToLimbs { factor * x[it] }
+    }
+
     /** Sets this to a + b. */
     fun setToSum(a: E, b: E) {
         val x = a.limbs

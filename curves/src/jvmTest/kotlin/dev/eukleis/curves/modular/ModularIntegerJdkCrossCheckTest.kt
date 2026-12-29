@@ -85,10 +85,11 @@ internal abstract class ModularIntegerJdkCrossCheckTest<E : ModularInteger<E>>(
     fun longSequencesOfOperationsMatch() {
         val numbers = List(6) { withRandomLimbs() }
         val expected = numbers.map(::valueOf).toMutableList()
+        var zeros = 0
 
         repeat(200_000) { step ->
             val (to, a, b) = List(3) { random.nextInt(numbers.size) }
-            when (random.nextInt(5)) {
+            when (random.nextInt(6)) {
                 0 -> {
                     numbers[to].setToSum(numbers[a], numbers[b])
                     expected[to] = expected[a] + expected[b]
@@ -109,10 +110,17 @@ internal abstract class ModularIntegerJdkCrossCheckTest<E : ModularInteger<E>>(
                     numbers[to].setToSquare(numbers[a])
                     expected[to] = expected[a] * expected[a]
                 }
+                // Without this step, all numbers are 0 at some time, and stay it.
+                5 -> {
+                    numbers[to].setTo(withRandomLimbs())
+                    expected[to] = valueOf(numbers[to])
+                }
             }
             expected[to] = expected[to].mod(modulus)
             assertSameNumber(expected[to], numbers[to]) { "step $step" }
+            if (expected[to].signum() == 0) zeros++
         }
+        assertTrue(zeros in 1..50_000, "$zeros results are 0")
     }
 
     /** The number that the limbs of [number] stand for, computed without any function of [ModularInteger]. */

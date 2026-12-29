@@ -22,7 +22,15 @@ kotlin {
     }
 
     js {
-        nodejs()
+        nodejs {
+            testTask {
+                useMocha {
+                    // The default is 2 s. A multiplication of a point takes some milliseconds on
+                    // JS, and one test makes hundreds of them.
+                    timeout = "60s"
+                }
+            }
+        }
     }
 
     @OptIn(ExperimentalWasmDsl::class)
