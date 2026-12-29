@@ -2,7 +2,7 @@
 
 Pure Kotlin Multiplatform cryptography, with an API modelled on [noble](https://paulmillr.com/noble/). Say "YOO-klice", from Greek *eu* (good) and *kleis* (key).
 
-> **Status:** early development. There is no usable cryptography here yet, and nothing has been audited. `hashes`, `curves` and `ciphers` declare the API planned for v0.1. Each of their functions, and each constructor of a hash or a cipher, throws a `NotImplementedError`.
+> **Status:** early development, and nothing has been audited. SHA-256 and HMAC-SHA256 in `hashes` work, and so does `core`. HKDF-SHA256, `curves` and `ciphers` only declare the API planned for v0.1: each of their functions, and each constructor of a cipher, throws a `NotImplementedError`.
 
 ## Modules
 
@@ -83,7 +83,7 @@ Until a function of `hashes`, `curves` or `ciphers` has its code, its test is a 
 
 A public function or constructor that needs no opt-in carries `@Throws` for every exception that its KDoc names. The helpers behind `InternalEukleisApi` are for the other modules of Eukleis and do not carry it. Kotlin/Native ends a Swift or Objective-C program when a function throws an exception that it does not declare, and with `@Throws` the caller gets an error to catch. Kotlin and Java callers see no difference, because the exceptions are unchecked.
 
-The files under `api/` do not show `@Throws`, so `checkKotlinAbi` does not notice when one goes missing. The class files do show it. In `core`, `OptInTest` reads the declared exceptions from them.
+The files under `api/` do not show `@Throws`, so `checkKotlinAbi` does not notice when one goes missing. The class files do show it. `OptInTest` in `core` and `DeclaredExceptionsTest` in `hashes` read the declared exceptions from them.
 
 ### Dependency checksums
 

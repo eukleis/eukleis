@@ -1,8 +1,17 @@
 plugins {
     id("eukleis.library")
+    id("eukleis.vectors")
 }
 
 description = "SHA-256, HMAC-SHA256 and HKDF-SHA256 in pure Kotlin"
+
+testVectors {
+    rsp("sha256ShortMsg", "nist-cavp/SHA256ShortMsg.rsp")
+    rsp("sha256LongMsg", "nist-cavp/SHA256LongMsg.rsp")
+    rsp("sha256Monte", "nist-cavp/SHA256Monte.rsp")
+    rsp("hmacSha256Rfc4231", "rfc/rfc4231-hmac-sha256.rsp")
+    wycheproof("hmacSha256Wycheproof", "wycheproof/hmac_sha256_test.json")
+}
 
 kotlin {
     sourceSets {

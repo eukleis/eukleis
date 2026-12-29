@@ -8,6 +8,12 @@ import kotlin.jvm.JvmMultifileClass
 import kotlin.jvm.JvmName
 import kotlin.jvm.JvmOverloads
 
+/** The ipad of RFC 2104. */
+private const val INNER_PAD = 0x36
+
+/** The opad of RFC 2104. */
+private const val OUTER_PAD = 0x5c
+
 /**
  * The HMAC-SHA256 tag of [message] under [key], which has 32 bytes. RFC 2104 defines HMAC.
  *
@@ -18,7 +24,7 @@ import kotlin.jvm.JvmOverloads
  * `eukleis-core`. `contentEquals` stops at the first byte that differs, and the time it takes
  * tells an attacker how many bytes of a forged tag are right.
  */
-public fun hmacSha256(key: ByteArray, message: ByteArray): ByteArray = TODO()
+public fun hmacSha256(key: ByteArray, message: ByteArray): ByteArray = HmacSha256(key).update(message).digest()
 
 /**
  * Computes the HMAC-SHA256 tag of a message that arrives in parts.
@@ -32,12 +38,36 @@ public fun hmacSha256(key: ByteArray, message: ByteArray): ByteArray = TODO()
  * One object authenticates one message. After [digest], a call of [update], [digest] or [copy]
  * throws an [IllegalStateException]. Two threads must not use one object at the same time.
  *
- * @constructor Starts a message under [key]. The object does not keep [key] itself, so the
- * caller can overwrite the array afterwards.
+ * An object holds a state that it derives from the key. Whoever reads that state can make tags
+ * under the key. [digest] overwrites the state with zeros, but the runtime can have left copies
+ * of it in memory. An object that never gets to [digest] keeps its state.
  */
-public class HmacSha256(key: ByteArray) {
-    init {
-        TODO()
+public class HmacSha256 private constructor(
+    /** Hashes the key XOR [INNER_PAD], then the message. */
+    private val inner: Sha256,
+    /** Hashes the key XOR [OUTER_PAD], then the digest of [inner]. */
+    private val outer: Sha256,
+) {
+    /**
+     * Starts a message under [key]. The object does not keep [key] itself, so the caller can
+     * overwrite the array afterwards.
+     */
+    public constructor(key: ByteArray) : this(Sha256(), Sha256()) {
+        val block = ByteArray(Sha256.BLOCK_SIZE)
+        if (key.size > block.size) {
+            val keyDigest = sha256(key)
+            keyDigest.copyInto(block)
+            keyDigest.fill(0)
+        } else {
+            key.copyInto(block)
+        }
+
+        for (index in block.indices) block[index] = (block[index].toInt() xor INNER_PAD).toByte()
+        inner.update(block)
+        // The first XOR takes INNER_PAD off again.
+        for (index in block.indices) block[index] = (block[index].toInt() xor INNER_PAD xor OUTER_PAD).toByte()
+        outer.update(block)
+        block.fill(0)
     }
 
     // Each function below carries @Throws for the exceptions that the KDoc names. Without the
@@ -53,16 +83,19 @@ public class HmacSha256(key: ByteArray) {
      */
     @JvmOverloads
     @Throws(IndexOutOfBoundsException::class, IllegalStateException::class)
-    public fun update(data: ByteArray, startIndex: Int = 0, endIndex: Int = data.size): HmacSha256 = TODO()
+    public fun update(data: ByteArray, startIndex: Int = 0, endIndex: Int = data.size): HmacSha256 {
+        inner.update(data, startIndex, endIndex)
+        return this
+    }
 
     /** Ends the message and returns its tag, which has 32 bytes. */
     @Throws(IllegalStateException::class)
-    public fun digest(): ByteArray = TODO()
+    public fun digest(): ByteArray = outer.update(inner.digest()).digest()
 
     /**
      * A second object that holds the key and the message so far. Bytes that one of the two
      * objects gets afterwards do not reach the other.
      */
     @Throws(IllegalStateException::class)
-    public fun copy(): HmacSha256 = TODO()
+    public fun copy(): HmacSha256 = HmacSha256(inner.copy(), outer.copy())
 }
