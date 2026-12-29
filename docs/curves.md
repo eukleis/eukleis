@@ -1,6 +1,6 @@
 # `curves`
 
-This page covers the keys, ECDSA and ECDH of secp256k1 and P-256. The Schnorr signatures of BIP-340 are declared and have no code yet: each of their functions throws a `NotImplementedError`.
+This page covers the keys, ECDSA and ECDH of secp256k1 and P-256, and the Schnorr signatures of BIP-340, which exist for secp256k1 only.
 
 `Secp256k1` and `P256` have the same functions for keys, ECDSA and ECDH. A key or a signature of one curve does not compile in a call for the other.
 
@@ -86,6 +86,34 @@ check(publicKey == privateKey.publicKey)
 
 Ethereum adds 27 or another number to the recovery id, so subtract it first. Then refuse everything except 0 and 1, as Ethereum does. `fromCompact` also takes 2 and 3, which stand for an x-coordinate of n or more, and recovery can give a key for them.
 
+## Schnorr signatures
+
+BIP-340 defines them for secp256k1. Bitcoin uses them in Taproot, and Nostr uses them for its events.
+
+```kotlin
+import dev.eukleis.curves.Secp256k1
+
+val privateKey = Secp256k1.PrivateKey.generate()
+val sentKey = privateKey.xOnlyPublicKey.toBytes()     // 32 bytes
+val signature = privateKey.signSchnorr(message)       // 64 bytes
+
+// The other party has the message, the 32 bytes and the 64 bytes.
+val publicKey = Secp256k1.XOnlyPublicKey.fromBytes(sentKey)
+val isValid = publicKey.verify(signature, message)
+```
+
+**The public key is only the x-coordinate.** It stands for the point with that x and an even y. The compressed form of a `PublicKey` has the same 32 bytes after its first byte. `XOnlyPublicKey.fromBytes` throws an `IllegalArgumentException` when no point has this x. The private keys d and n - d have the same x-only public key.
+
+**The message can have any length.** `signSchnorr` and `verify` hash it as BIP-340 says. A protocol that signs a digest passes its 32 bytes as the message. This is what Bitcoin and Nostr do. A digest that arrived together with the signature proves nothing about the content, so compute it from the content before you call `verify`.
+
+**Use one key for one kind of message.** Otherwise a signature that was made for one purpose can be valid for another. When one key has to sign several kinds of messages, BIP-340 recommends one of two methods. Either sign a tagged hash of the message, whose tag names the purpose, or put 33 bytes that name the purpose in front of the message.
+
+**Two signatures of one message differ**, because `signSchnorr` mixes 32 new random bytes into the nonce. Pass your own 32 bytes as the second argument to get the same signature each time, for example to compare with a test vector.
+
+`signSchnorr` verifies the new signature before it returns it, and throws an `IllegalStateException` when it is not valid. An attacker who disturbs the computation could otherwise compute the private key from the wrong signature. This check takes most of the time of a signature.
+
+`verify` returns false for every signature that is not valid, also for one that does not have 64 bytes. A valid signature cannot be changed into another valid one without the private key. The holder of the private key can make many signatures of one message, so a signature is no id of a message.
+
 ## ECDH
 
 Two parties that know each other's public key compute the same 32 bytes:
@@ -110,4 +138,4 @@ ECDH does not tell who the other party is. Someone who can replace the public ke
 
 ## Side channels
 
-For a valid private key, no branch and no memory address depends on the key, or on the nonce of a signature. One thing about a nonce shows: whether signing had to go on to the next one, which happens about once in 2^32 signatures on P-256. The refused nonce is not used. The source code was checked for this. For the multiplication of points, so was the machine code for macOS and Linux. For signing, so was the machine code for macOS. Nobody has checked the machine code that a JVM or a JavaScript engine makes while the program runs.
+For a valid private key, no branch and no memory address depends on the key, or on the nonce of a signature. One thing about a nonce shows: whether ECDSA had to go on to the next one, which happens about once in 2^32 signatures on P-256. The refused nonce is not used. The source code was checked for this. For the multiplication of points, so was the machine code for macOS and Linux. For signing with ECDSA and with Schnorr, so was the machine code for macOS. Nobody has checked the machine code that a JVM or a JavaScript engine makes while the program runs.

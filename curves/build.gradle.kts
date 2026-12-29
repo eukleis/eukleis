@@ -28,8 +28,8 @@ testVectors {
     rsp("p256Rfc6979", "rfc/rfc6979-p256-sha256.rsp")
     rsp("p256Rfc6979Rejection", "cctv/rfc6979-p256-rejection.rsp")
 
-    // Not published files: modular_arithmetic.py, curve_points.py and ecdsa.py in the same folder
-    // write them.
+    // Not published files: modular_arithmetic.py, curve_points.py, ecdsa.py and schnorr.py in the
+    // same folder write them.
     for ((name, path) in listOf(
         "modularNumbers" to "modular-numbers.csv",
         "modularPairs" to "modular-pairs.csv",
@@ -40,6 +40,7 @@ testVectors {
         "ecdsaSignatures" to "ecdsa-signatures.csv",
         "ecdsaNonces" to "ecdsa-nonces.csv",
         "ecdsaRecoveries" to "ecdsa-recoveries.csv",
+        "schnorrSignatures" to "schnorr-signatures.csv",
     )) {
         csv(name, path) {
             file = layout.projectDirectory.file("src/commonTest/vectors/$path")

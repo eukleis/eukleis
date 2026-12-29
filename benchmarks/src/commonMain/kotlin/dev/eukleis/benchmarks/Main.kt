@@ -7,6 +7,9 @@ import dev.eukleis.curves.p256.Scalar as P256Scalar
 import dev.eukleis.curves.secp256k1.Curve as Secp256k1Curve
 import dev.eukleis.curves.secp256k1.FieldElement as Secp256k1FieldElement
 import dev.eukleis.curves.secp256k1.Scalar as Secp256k1Scalar
+import dev.eukleis.curves.secp256k1.decodeXOnlyPublicKey
+import dev.eukleis.curves.secp256k1.signSchnorr
+import dev.eukleis.curves.secp256k1.verifySchnorr
 import dev.eukleis.curves.weierstrass.BasePointTable
 import dev.eukleis.curves.weierstrass.WeierstrassCurve
 import dev.eukleis.curves.weierstrass.multiply
@@ -15,8 +18,9 @@ import dev.eukleis.curves.weierstrass.multiplyBase
 import dev.eukleis.curves.weierstrass.publicKeyOf
 import dev.eukleis.curves.weierstrass.signDigest
 import dev.eukleis.curves.weierstrass.verifyDigest
+import dev.eukleis.curves.weierstrass.xOf
 
-/** Measures the arithmetic of the curves, the multiplications of points, and ECDSA. */
+/** Measures the arithmetic of the curves, the multiplications of points, and the signatures. */
 public fun main() {
     val x = ByteArray(32) { (7 * it + 1).toByte() }
     val y = ByteArray(32) { (11 * it + 5).toByte() }
@@ -28,6 +32,20 @@ public fun main() {
 
     measureCurve("secp256k1", Secp256k1Curve, Secp256k1Scalar.fromBytes(x)!!, Secp256k1Scalar.fromBytes(y)!!)
     measureCurve("p256", P256Curve, P256Scalar.fromBytes(x)!!, P256Scalar.fromBytes(y)!!)
+    measureSchnorr(privateKey = x, message = y)
+}
+
+private fun measureSchnorr(privateKey: ByteArray, message: ByteArray) {
+    val publicKey = Secp256k1Curve.publicKeyOf(privateKey)
+    val auxRand = ByteArray(32)
+    measure("secp256k1 Schnorr sign", operations = 1) {
+        signSchnorr(privateKey, publicKey, message, auxRand)[0].toInt()
+    }
+    val xOnlyPublicKey = decodeXOnlyPublicKey(xOf(publicKey))
+    val signature = signSchnorr(privateKey, publicKey, message, auxRand)
+    measure("secp256k1 Schnorr verify", operations = 1) {
+        if (verifySchnorr(xOnlyPublicKey, signature, message)) 1 else 0
+    }
 }
 
 private fun <E : ModularInteger<E>, S : ModularInteger<S>> measureCurve(name: String, curve: WeierstrassCurve<E, S>, a: S, b: S) {

@@ -70,6 +70,9 @@ internal fun <E : ModularInteger<E>, S : ModularInteger<S>> WeierstrassCurve<E, 
 internal fun encodePoint(point: Point<*>): ByteArray =
     byteArrayOf(UNCOMPRESSED) + point.x.toBytes() + point.y.toBytes()
 
+/** The 32 bytes of x of the point whose uncompressed form is [uncompressed]. */
+internal fun xOf(uncompressed: ByteArray): ByteArray = uncompressed.copyOfRange(1, 1 + BYTES)
+
 /** The compressed form of the point whose uncompressed form is [uncompressed]. */
 internal fun compress(uncompressed: ByteArray): ByteArray {
     val compressed = uncompressed.copyOf(COMPRESSED_BYTES)

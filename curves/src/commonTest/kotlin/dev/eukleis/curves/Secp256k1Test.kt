@@ -5,9 +5,9 @@ import dev.eukleis.testkit.hex
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 
-// Valid inputs for the dummy tests of this module. With them, a test of one stub still reaches
-// that stub when the stubs before it in the same call have their code.
+// Valid inputs for the tests of this module
 
 /** The private key 1. */
 internal val privateKeyBytes: ByteArray = hex("0000000000000000000000000000000000000000000000000000000000000001")
@@ -73,6 +73,70 @@ internal class Secp256k1PrivateKeyTest :
             assertFailsWith<IllegalArgumentException> { Secp256k1.PrivateKey.fromBytes(case.bytes("d")) }
         }
     }
+
+    // The points of these private keys have an even y and an odd one. The key is the same x for
+    // both, so two private keys have one x-only public key.
+    @Test
+    fun xOnlyPublicKeysMatch() {
+        secp256k1Keys.forEachKeyPair { privateKey, x, _ ->
+            assertEquals(x, bytesToHex(Secp256k1.PrivateKey.fromBytes(privateKey).xOnlyPublicKey.toBytes()))
+        }
+        val largest = Secp256k1.PrivateKey.fromBytes(hex(secp256k1Keys.aroundOrder[0]))
+        assertEquals(Secp256k1.PrivateKey.fromBytes(privateKeyBytes).xOnlyPublicKey, largest.xOnlyPublicKey)
+    }
+
+    @Test
+    fun theSchnorrSignaturesOfBip340Match() {
+        bip340.forEachCase({ it["secret key"].isNotEmpty() }) { case ->
+            val privateKey = Secp256k1.PrivateKey.fromBytes(case.bytes("secret key"))
+            assertEquals(case["public key"].lowercase(), bytesToHex(privateKey.xOnlyPublicKey.toBytes()))
+            val signature = privateKey.signSchnorr(case.bytes("message"), case.bytes("aux_rand"))
+            assertEquals(case["signature"].lowercase(), bytesToHex(signature))
+        }
+    }
+
+    // Private keys whose points have an even and an odd y, nonces with both too, auxiliary bytes
+    // with all bits 0 and all bits 1, and messages around the ends of the blocks of SHA-256
+    @Test
+    fun theSchnorrSignaturesMatch() {
+        schnorrSignatures.forEachCase { case ->
+            val signature = Secp256k1.PrivateKey.fromBytes(case.bytes("d"))
+                .signSchnorr(case.bytes("message"), case.bytes("auxRand"))
+            assertEquals(case["signature"], bytesToHex(signature))
+        }
+    }
+
+    @Test
+    fun eachSchnorrSignatureGetsNewRandomBytes() {
+        val privateKey = Secp256k1.PrivateKey.generate()
+        val signatures = List(4) { privateKey.signSchnorr(message) }
+        for (signature in signatures) assertEquals(true, privateKey.xOnlyPublicKey.verify(signature, message))
+        // r is x of the point of the nonce, so the nonces differ too.
+        assertEquals(4, signatures.map { bytesToHex(it.copyOf(32)) }.toSet().size)
+    }
+
+    @Test
+    fun otherLengthsOfTheAuxiliaryBytesAreRefused() {
+        val privateKey = Secp256k1.PrivateKey.fromBytes(privateKeyBytes)
+        for (size in listOf(0, 31, 33, 64)) {
+            val failure = assertFailsWith<IllegalArgumentException> { privateKey.signSchnorr(message, ByteArray(size)) }
+            assertEquals("the auxiliary random data has 32 bytes, not $size", failure.message)
+        }
+    }
+
+    @Test
+    fun signingWithSchnorrChangesNoArrayOfTheCallerAndNoKey() {
+        val case = schnorrSignatures.cases.first()
+        val privateKey = Secp256k1.PrivateKey.fromBytes(case.bytes("d"))
+        val message = case.bytes("message")
+        val auxRand = case.bytes("auxRand")
+        repeat(2) { assertEquals(case["signature"], bytesToHex(privateKey.signSchnorr(message, auxRand))) }
+
+        assertEquals(case["message"], bytesToHex(message))
+        assertEquals(case["auxRand"], bytesToHex(auxRand))
+        assertEquals(case["d"], bytesToHex(privateKey.toBytes()))
+        assertEquals(case["publicKey"], bytesToHex(privateKey.xOnlyPublicKey.toBytes()))
+    }
 }
 
 internal class Secp256k1PublicKeyTest :
@@ -126,66 +190,109 @@ internal class Secp256k1SignatureTest : EcdsaSignatureTest<Secp256k1.PublicKey, 
     }
 }
 
-// Dummy tests. Each one calls one stub of Secp256k1.kt as a user of the library would, and expects
-// the error of a stub. A test fails once its function has its code, and so do the functions that
-// the test calls before it: replace the test then with tests of what the function does.
-class Secp256k1Test {
-    @Test
-    fun privateKeyXOnlyPublicKeyIsNotImplementedYet() {
-        assertFailsWith<NotImplementedError> { Secp256k1.PrivateKey.fromBytes(privateKeyBytes).xOnlyPublicKey }
+internal class Secp256k1XOnlyPublicKeyTest {
+    private fun publicKey(hex: String) = Secp256k1.XOnlyPublicKey.fromBytes(hex(hex))
+
+    private fun assertRefused(message: String, encoding: String) {
+        val failure = assertFailsWith<IllegalArgumentException>(encoding) { publicKey(encoding) }
+        assertEquals(message, failure.message, encoding)
     }
 
     @Test
-    fun privateKeySignSchnorrIsNotImplementedYet() {
-        assertFailsWith<NotImplementedError> {
-            Secp256k1.PrivateKey.fromBytes(privateKeyBytes).signSchnorr(message)
+    fun theXOfAPointIsReadAndWritten() {
+        secp256k1Keys.forEachPoint { x, _ -> assertEquals(x, bytesToHex(publicKey(x).toBytes())) }
+    }
+
+    @Test
+    fun otherLengthsAreRefused() {
+        val x = bytesToHex(xOnlyPublicKeyBytes)
+        assertRefused("an x-only public key has 32 bytes, not 0", "")
+        assertRefused("an x-only public key has 32 bytes, not 31", x.drop(2))
+        // The compressed form of the same point.
+        assertRefused("an x-only public key has 32 bytes, not 33", "02$x")
+        assertRefused("an x-only public key has 32 bytes, not 64", x + x)
+    }
+
+    @Test
+    fun numbersThatAreNoXAreRefused() {
+        assertRefused("x of the public key is p or more", secp256k1Keys.smallXPlusP)
+        assertRefused("x of the public key is p or more", "f".repeat(64))
+        assertRefused("no point of secp256k1 has the x of the public key", secp256k1Keys.xOfNoPoint)
+        assertRefused("no point of secp256k1 has the x of the public key", "0".repeat(64))
+    }
+
+    @Test
+    fun aKeyDoesNotChangeWithTheArraysOfTheCaller() {
+        val bytes = xOnlyPublicKeyBytes.copyOf()
+        val publicKey = Secp256k1.XOnlyPublicKey.fromBytes(bytes)
+        bytes.fill(0)
+        publicKey.toBytes().fill(0)
+        assertEquals(bytesToHex(xOnlyPublicKeyBytes), bytesToHex(publicKey.toBytes()))
+    }
+
+    @Test
+    fun keysAreEqualWhenTheyHaveTheSameX() {
+        val x = bytesToHex(xOnlyPublicKeyBytes)
+        val publicKey = publicKey(x)
+        assertEquals(publicKey, publicKey(x))
+        assertEquals(publicKey.hashCode(), publicKey(x).hashCode())
+        assertNotEquals(publicKey, publicKey(secp256k1Keys.pointWithSmallX.first))
+        // The key of ECDSA for the same point is another kind of key.
+        assertNotEquals<Any>(publicKey, Secp256k1.PublicKey.fromBytes(hex("02$x")))
+    }
+
+    @Test
+    fun theTextOfAKeyHoldsTheCurveAndTheBytes() {
+        assertEquals(
+            "secp256k1 x-only public key 79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+            Secp256k1.XOnlyPublicKey.fromBytes(xOnlyPublicKeyBytes).toString(),
+        )
+    }
+
+    // Two of the keys are no x of a point. A signature by such a key counts as not valid.
+    @Test
+    fun theSignaturesOfBip340GetTheirResults() {
+        bip340.forEachCase { case ->
+            val isValid = signatureOrNull { Secp256k1.XOnlyPublicKey.fromBytes(case.bytes("public key")) }
+                ?.verify(case.bytes("signature"), case.bytes("message"))
+            assertEquals(case["verification result"] == "TRUE", isValid ?: false)
         }
     }
 
     @Test
-    fun privateKeySignSchnorrWithAuxRandIsNotImplementedYet() {
-        val auxRand = ByteArray(32)
-
-        assertFailsWith<NotImplementedError> {
-            Secp256k1.PrivateKey.fromBytes(privateKeyBytes).signSchnorr(message, auxRand)
+    fun aSignatureIsOfOneMessageAndOneKey() {
+        val otherKey = publicKey(secp256k1Keys.pointWithSmallX.first)
+        schnorrSignatures.forEachCase { case ->
+            val publicKey = Secp256k1.XOnlyPublicKey.fromBytes(case.bytes("publicKey"))
+            val signature = case.bytes("signature")
+            val message = case.bytes("message")
+            assertEquals(true, publicKey.verify(signature, message))
+            assertEquals(false, publicKey.verify(signature, message + 0), "a longer message")
+            assertEquals(false, otherKey.verify(signature, message), "another key")
+            assertEquals(case["signature"], bytesToHex(signature))
+            assertEquals(case["message"], bytesToHex(message))
         }
     }
 
     @Test
-    fun xOnlyPublicKeyFromBytesIsNotImplementedYet() {
-        assertFailsWith<NotImplementedError> { Secp256k1.XOnlyPublicKey.fromBytes(xOnlyPublicKeyBytes) }
-    }
-
-    @Test
-    fun xOnlyPublicKeyToBytesIsNotImplementedYet() {
-        assertFailsWith<NotImplementedError> { Secp256k1.XOnlyPublicKey.fromBytes(xOnlyPublicKeyBytes).toBytes() }
-    }
-
-    @Test
-    fun xOnlyPublicKeyVerifyIsNotImplementedYet() {
-        // 64 bytes, as a signature of BIP-340 has. No test needs a signature that verifies.
-        val signature = ByteArray(64)
-
-        assertFailsWith<NotImplementedError> {
-            Secp256k1.XOnlyPublicKey.fromBytes(xOnlyPublicKeyBytes).verify(signature, message)
+    fun aSignatureWithAnotherBitIsNotValid() {
+        val case = schnorrSignatures.cases.first()
+        val publicKey = Secp256k1.XOnlyPublicKey.fromBytes(case.bytes("publicKey"))
+        for (index in 0 until 64) {
+            val signature = case.bytes("signature")
+            signature[index] = (signature[index].toInt() xor (1 shl index % 8)).toByte()
+            assertEquals(false, publicKey.verify(signature, case.bytes("message")), "byte $index")
         }
     }
 
+    // The first 64 bytes of the longer ones are a valid signature.
     @Test
-    fun xOnlyPublicKeyEqualsIsNotImplementedYet() {
-        assertFailsWith<NotImplementedError> {
-            Secp256k1.XOnlyPublicKey.fromBytes(xOnlyPublicKeyBytes)
-                .equals(Secp256k1.XOnlyPublicKey.fromBytes(xOnlyPublicKeyBytes))
+    fun aSignatureOfAnotherLengthIsNotValid() {
+        val case = schnorrSignatures.cases.first()
+        val publicKey = Secp256k1.XOnlyPublicKey.fromBytes(case.bytes("publicKey"))
+        for (size in listOf(0, 1, 32, 63, 65, 96, 128)) {
+            val signature = case.bytes("signature").copyOf(size)
+            assertEquals(false, publicKey.verify(signature, case.bytes("message")), "$size bytes")
         }
-    }
-
-    @Test
-    fun xOnlyPublicKeyHashCodeIsNotImplementedYet() {
-        assertFailsWith<NotImplementedError> { Secp256k1.XOnlyPublicKey.fromBytes(xOnlyPublicKeyBytes).hashCode() }
-    }
-
-    @Test
-    fun xOnlyPublicKeyToStringIsNotImplementedYet() {
-        assertFailsWith<NotImplementedError> { Secp256k1.XOnlyPublicKey.fromBytes(xOnlyPublicKeyBytes).toString() }
     }
 }

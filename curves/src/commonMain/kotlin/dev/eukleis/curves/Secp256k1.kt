@@ -1,9 +1,14 @@
 package dev.eukleis.curves
 
+import dev.eukleis.core.bytesToHex
 import dev.eukleis.core.randomBytes
 import dev.eukleis.curves.secp256k1.Curve
+import dev.eukleis.curves.secp256k1.decodeXOnlyPublicKey
+import dev.eukleis.curves.secp256k1.signSchnorr
+import dev.eukleis.curves.secp256k1.verifySchnorr
 import dev.eukleis.curves.weierstrass.derToCompact
 import dev.eukleis.curves.weierstrass.newPrivateKey
+import dev.eukleis.curves.weierstrass.xOf
 import kotlin.jvm.JvmOverloads
 import kotlin.jvm.JvmStatic
 
@@ -28,11 +33,12 @@ public object Secp256k1 {
      * [WeierstrassPrivateKey] has the public key, the export, ECDH and ECDSA. This class adds
      * the Schnorr signatures of BIP-340.
      */
-    public class PrivateKey private constructor(bytes: ByteArray) :
+    public class PrivateKey private constructor(private val bytes: ByteArray) :
         WeierstrassPrivateKey<PublicKey, Signature>(Curve, bytes, PublicKey::fromBytes, Signature::fromCompact) {
-        /** The public key that BIP-340 uses: the x-coordinate of [publicKey]. */
-        public val xOnlyPublicKey: XOnlyPublicKey
-            get() = TODO()
+        /** The public key that BIP-340 uses: the x-coordinate of [publicKey]. The first use computes it. */
+        public val xOnlyPublicKey: XOnlyPublicKey by lazy {
+            XOnlyPublicKey.fromBytes(xOf(publicKey.toBytes(compressed = false)))
+        }
 
         /**
          * Signs [message] with the Schnorr signature of BIP-340. The signature has 64 bytes, and
@@ -41,7 +47,12 @@ public object Secp256k1 {
          * BIP-340 mixes 32 bytes into the nonce. They are new bytes from `randomBytes` of
          * `eukleis-core`, so two signatures of one message differ.
          *
-         * @throws IllegalStateException when the platform has no secure random source
+         * The function verifies the new signature before it returns it, as BIP-340 recommends. A
+         * signature that is not valid can give the private key away, so the function throws an
+         * exception in place of returning one.
+         *
+         * @throws IllegalStateException when the platform has no secure random source, or when
+         * the new signature is not valid
          */
         // Not a default of auxRand below: Swift gets no default arguments, and a caller there
         // would have to make the random bytes.
@@ -56,9 +67,11 @@ public object Secp256k1 {
          * key and one message always give the same signature. BIP-340 recommends random bytes,
          * because they add protection against side-channel attacks.
          * @throws IllegalArgumentException when [auxRand] does not have 32 bytes
+         * @throws IllegalStateException when the new signature is not valid
          */
-        @Throws(IllegalArgumentException::class)
-        public fun signSchnorr(message: ByteArray, auxRand: ByteArray): ByteArray = TODO()
+        @Throws(IllegalArgumentException::class, IllegalStateException::class)
+        public fun signSchnorr(message: ByteArray, auxRand: ByteArray): ByteArray =
+            signSchnorr(bytes, publicKey.toBytes(compressed = false), message, auxRand)
 
         public companion object {
             /**
@@ -164,9 +177,10 @@ public object Secp256k1 {
      *
      * Two such keys are equal when they have the same x.
      */
-    public class XOnlyPublicKey private constructor() {
+    // point is the point with an even y, in the uncompressed form of SEC 1.
+    public class XOnlyPublicKey private constructor(private val point: ByteArray) {
         /** The x-coordinate as 32 bytes, with the highest byte first. */
-        public fun toBytes(): ByteArray = TODO()
+        public fun toBytes(): ByteArray = xOf(point)
 
         /**
          * Whether [signature] is a BIP-340 signature of [message] by the private key of this
@@ -175,15 +189,15 @@ public object Secp256k1 {
          * The answer is false for every [signature] that is not valid, also for one that does
          * not have 64 bytes.
          */
-        public fun verify(signature: ByteArray, message: ByteArray): Boolean = TODO()
+        public fun verify(signature: ByteArray, message: ByteArray): Boolean = verifySchnorr(point, signature, message)
 
         /** Whether [other] is an x-only public key with the same x. */
-        override fun equals(other: Any?): Boolean = TODO()
+        override fun equals(other: Any?): Boolean = other is XOnlyPublicKey && point.contentEquals(other.point)
 
-        override fun hashCode(): Int = TODO()
+        override fun hashCode(): Int = point.contentHashCode()
 
         /** A text with the name of the curve and the 32 bytes in hex digits. */
-        override fun toString(): String = TODO()
+        override fun toString(): String = "${Curve.name} x-only public key ${bytesToHex(toBytes())}"
 
         public companion object {
             /**
@@ -195,7 +209,7 @@ public object Secp256k1 {
              */
             @JvmStatic
             @Throws(IllegalArgumentException::class)
-            public fun fromBytes(bytes: ByteArray): XOnlyPublicKey = TODO()
+            public fun fromBytes(bytes: ByteArray): XOnlyPublicKey = XOnlyPublicKey(decodeXOnlyPublicKey(bytes))
         }
     }
 }

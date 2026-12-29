@@ -36,15 +36,16 @@ The first argument is the name of a property that the `generateTestVectors` task
 
 ### Files that are not published
 
-The files in `vectors/` do not cover the arithmetic below the curves, the sums of points, or the recovery of public keys on P-256 and with the recovery ids 2 and 3. Three scripts in `curves/src/commonTest/vectors/` compute the expected results with Python's integers. Each writes three CSV files next to it: `modular_arithmetic.py` those whose names start with `modular-`, `curve_points.py` those whose names start with `point-`, and `ecdsa.py` those whose names start with `ecdsa-`. After you change a script, run it and commit the files that it writes:
+The files in `vectors/` do not cover the arithmetic below the curves, the sums of points, or the recovery of public keys on P-256 and with the recovery ids 2 and 3. BIP-340 has only 8 signatures with their private key. Four scripts in `curves/src/commonTest/vectors/` compute more expected results with Python's integers. Each writes CSV files next to it: `modular_arithmetic.py` those whose names start with `modular-`, `curve_points.py` those whose names start with `point-`, `ecdsa.py` those whose names start with `ecdsa-`, and `schnorr.py` the file `schnorr-signatures.csv`. After you change a script, run it with Python 3.10 or newer and commit the files that it writes:
 
 ```sh
 python3 curves/src/commonTest/vectors/modular_arithmetic.py
 python3 curves/src/commonTest/vectors/curve_points.py
 python3 curves/src/commonTest/vectors/ecdsa.py
+python3 curves/src/commonTest/vectors/schnorr.py
 ```
 
-`ecdsa.py` takes the curves from `curve_points.py`, so run it after a change of that script too.
+`ecdsa.py` and `schnorr.py` take the curves from `curve_points.py`, so run them after a change of that script too.
 
 A module reads such a file by setting `file`, as `curves/build.gradle.kts` does. `vectors/SOURCES.md` does not list these files.
 
