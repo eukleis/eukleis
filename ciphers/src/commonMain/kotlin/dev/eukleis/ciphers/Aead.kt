@@ -15,9 +15,10 @@ import kotlin.jvm.JvmOverloads
  * ```
  *
  * All arguments are byte arrays, so the compiler accepts them in a wrong order. Name them, as
- * above. An array in the place of the nonce is refused unless it has the size of a nonce. When the
- * plaintext and the associated data change places, [encrypt] cannot notice it: the result then
- * holds the associated data, and the message is not in it.
+ * above. An array in the place of the nonce is refused unless it has the size of a nonce. A message
+ * of that size then becomes the nonce, which the caller sends unencrypted. When the plaintext and
+ * the associated data change places, [encrypt] cannot notice it: the result then holds the
+ * associated data, and the message is not in it.
  *
  * Each message needs its own nonce. Two messages under one key and one nonce break the cipher: an
  * attacker learns the XOR of the two plaintexts and can forge messages. The caller makes the

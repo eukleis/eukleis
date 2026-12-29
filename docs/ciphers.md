@@ -59,7 +59,10 @@ An object keeps each nonce for as long as it lives. On a 64-bit JVM that takes a
 
 `decrypt` compares the whole tag before it decrypts, in a time that does not depend on where the tags differ. When the tag is wrong, it returns no part of the message.
 
-All arguments are byte arrays, so the compiler accepts them in a wrong order. Name them, as in the example above. In Java, which has no named arguments, take care with the first and the third one. If they change places, `encrypt` encrypts the header, and the result does not hold the message.
+All arguments are byte arrays, so the compiler accepts them in a wrong order. Name them, as in the example above. Java has no named arguments, so check the order there. `encrypt` cannot notice these mistakes:
+
+- **Another array is in the place of the nonce, and has the size of a nonce.** A message there becomes the nonce, which you send unencrypted. Associated data there can be the same for two messages, and then the nonce repeats. For an array of any other size, `encrypt` throws.
+- **The message and the associated data change places.** `encrypt` then encrypts the associated data, and the result does not hold the message.
 
 `decrypt` does not notice an old message that arrives a second time. If that matters, put a number into each message or its associated data, and check it.
 
