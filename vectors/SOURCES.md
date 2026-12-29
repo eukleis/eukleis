@@ -21,6 +21,7 @@ A file outside `rfc/` has the same bytes as the published file. A file in `rfc/`
 | `wycheproof/ecdsa_secp256k1_sha256_bitcoin_test.json` | `d3729ce83ff9740c45e74921009a4061eff6c09185b8dd1225ccd06ac57048a4` | 464 |
 | `wycheproof/ecdsa_secp256k1_sha256_p1363_test.json` | `7a339efc7134fb2495cd32afdbd692e0f86427d3c24e9073f6a7d858bb8788d2` | 252 |
 | `wycheproof/ecdsa_secp256k1_sha256_test.json` | `43db761c0a2eae71fb0755d355d5130e28ce64a5b07846cf27e7072082597a81` | 476 |
+| `wycheproof/hkdf_sha256_test.json` | `bb2b462a38b251cb52a2aede706d6d4b62b26864f4e80c95497507ddb07c5f1e` | 86 |
 | `wycheproof/hmac_sha256_test.json` | `2d201cfa61d1bf95e6f5d07d96634b4a348b31e8eaa277ad7c8d09677b7a743f` | 174 |
 | `wycheproof/xchacha20_poly1305_test.json` | `a79de072571b90eb40c3a63ce0c7f75dcb4b62323c8870228e1f61dcc61d63a9` | 315 |
 
@@ -56,13 +57,25 @@ A file outside `rfc/` has the same bytes as the published file. A file in `rfc/`
 
 - Origin: section 4 of <https://www.rfc-editor.org/rfc/rfc4231.txt>, the HMAC-SHA-256 value of each of the seven test cases
 - Commit: none. An RFC does not change after publication.
-- Licence: the RFC is Copyright (C) The Internet Society (2005) and subject to BCP 78. The file holds the keys, messages and MACs of the RFC, and none of its prose.
+- Licence: the RFC is Copyright (C) The Internet Society (2005) and subject to BCP 78. The file holds the keys, messages and MACs of the RFC. Its comments describe the test cases in a few words.
 
 The file uses the layout of NIST's `HMAC.rsp` files. `Count` is the RFC's test case number. When the file was written, each MAC was recomputed with Python's `hmac` module and matched.
 
 | File | SHA-256 | Test cases |
 |---|---|---|
 | `rfc/rfc4231-hmac-sha256.rsp` | `b6a0eb4b1603b12597e30e519b81f8b8869fdda2f58e46d354ad47556b5643c6` | 7 |
+
+## RFC 5869
+
+- Origin: appendix A of <https://www.rfc-editor.org/rfc/rfc5869.txt>, test cases 1 to 3, which are the ones for SHA-256
+- Commit: none. An RFC does not change after publication.
+- Licence: the RFC is Copyright (c) 2010 IETF Trust and the persons identified as the document authors, and subject to BCP 78. The file holds the inputs and outputs of the test cases, and none of the RFC's prose.
+
+The file uses the layout of NIST's response files and the names of the RFC. `Count` is the RFC's test case number. A script read the values from the text of the RFC. It recomputed each PRK and OKM with Python's `hmac` module, and all matched.
+
+| File | SHA-256 | Test cases |
+|---|---|---|
+| `rfc/rfc5869-hkdf-sha256.rsp` | `3268880d549fb2e9f28effe3b731e307ebc88831dcf5b487de0886bc8f5c535d` | 3 |
 
 ## Adding or changing a file
 

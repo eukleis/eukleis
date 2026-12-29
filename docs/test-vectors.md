@@ -1,6 +1,6 @@
 # Test vectors
 
-`vectors/` holds copies of published test vectors from Project Wycheproof, NIST CAVP, BIP-340 and RFC 4231. [`vectors/SOURCES.md`](../vectors/SOURCES.md) lists the origin, the licence, the SHA-256 and the number of test cases of each file. `./gradlew check` fails when a file and that list differ.
+`vectors/` holds copies of published test vectors from Project Wycheproof, NIST CAVP, BIP-340, RFC 4231 and RFC 5869. [`vectors/SOURCES.md`](../vectors/SOURCES.md) lists the origin, the licence, the SHA-256 and the number of test cases of each file. `./gradlew check` fails when a file and that list differ.
 
 To add a vector file, put the published copy under `vectors/` and add its row to `vectors/SOURCES.md`. The last section of that file gives the steps.
 

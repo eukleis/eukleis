@@ -11,6 +11,8 @@ testVectors {
     rsp("sha256Monte", "nist-cavp/SHA256Monte.rsp")
     rsp("hmacSha256Rfc4231", "rfc/rfc4231-hmac-sha256.rsp")
     wycheproof("hmacSha256Wycheproof", "wycheproof/hmac_sha256_test.json")
+    rsp("hkdfSha256Rfc5869", "rfc/rfc5869-hkdf-sha256.rsp")
+    wycheproof("hkdfSha256Wycheproof", "wycheproof/hkdf_sha256_test.json")
 }
 
 kotlin {

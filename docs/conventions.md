@@ -4,7 +4,7 @@
 
 The test folders mirror the source folders. The tests of `Sha256.kt` in `hashes/src/commonMain/kotlin/dev/eukleis/hashes/` are in `Sha256Test.kt` in `hashes/src/commonTest/kotlin/dev/eukleis/hashes/`. A source file in a folder below that one gets its test file in the folder of the same name.
 
-Until a function of `hashes`, `curves` or `ciphers` has its code, its test is a dummy: it calls the function as a user of the library would and expects the `NotImplementedError`. Many dummy tests have to make an object first, through a constructor or a function that is a stub too. A dummy test fails once its function has its code and everything that the test calls before it has its code too. The tests of what the function does replace it then.
+Until a function of `curves` or `ciphers` has its code, its test is a dummy: it calls the function as a user of the library would and expects the `NotImplementedError`. Many dummy tests have to make an object first, through a constructor or a function that is a stub too. A dummy test fails once its function has its code and everything that the test calls before it has its code too. The tests of what the function does replace it then.
 
 [Test vectors](test-vectors.md) says how a test reads a published vector file.
 

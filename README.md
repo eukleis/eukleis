@@ -2,7 +2,7 @@
 
 Pure Kotlin Multiplatform cryptography, with an API modelled on [noble](https://paulmillr.com/noble/). Say "YOO-klice", from Greek *eu* (good) and *kleis* (key).
 
-> **Status:** early development, and nothing has been audited. SHA-256 and HMAC-SHA256 in `hashes` work, and so does `core`. HKDF-SHA256, `curves` and `ciphers` only declare the API planned for v0.1: each of their functions, and each constructor of a cipher, throws a `NotImplementedError`.
+> **Status:** early development, and nothing has been audited. `core` and `hashes` work. `curves` and `ciphers` only declare the API planned for v0.1: each of their functions, and each constructor of a cipher, throws a `NotImplementedError`.
 
 ## Modules
 
@@ -22,7 +22,7 @@ Targets: JVM (Android apps use this one too), iOS and macOS on arm64, Linux on x
 For users of the library:
 
 - [`core`](docs/core.md): the four functions, and the random source of each platform
-- [`hashes`](docs/hashes.md): SHA-256 and HMAC-SHA256, and their speed on the JVM
+- [`hashes`](docs/hashes.md): SHA-256, HMAC-SHA256 and HKDF-SHA256, and the speed of SHA-256 on the JVM
 
 For contributors:
 
