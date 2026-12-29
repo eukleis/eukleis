@@ -1,6 +1,6 @@
 # Test vector sources
 
-The files in this folder are copies of published test vectors. The build compiles them into the tests, see [Test vectors](../README.md#test-vectors).
+The files in this folder are copies of published test vectors. The build compiles them into the tests, see [Test vectors](../docs/test-vectors.md).
 
 A file outside `rfc/` has the same bytes as the published file. A file in `rfc/` holds values from the text of an RFC, because the RFC has no file to copy.
 
