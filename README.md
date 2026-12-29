@@ -30,6 +30,7 @@ For contributors:
 - [Code conventions](docs/conventions.md): where tests go, and which exceptions a function declares
 - [Test vectors](docs/test-vectors.md): how the tests read the published vector files
 - [Releasing](docs/releasing.md): tags, failed releases and secrets
+- [Axiomatic design review](docs/axiomatic.md): which parts of the public API depend on each other, and proposed changes
 
 ## Licence
 
