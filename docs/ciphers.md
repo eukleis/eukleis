@@ -76,4 +76,6 @@ All arguments are byte arrays, so the compiler accepts them in a wrong order. Na
 
 `decrypt` takes about as long. `XChaCha20Poly1305` needs 70 to 200 ns more for each message, because it derives a second key.
 
+On Wasm, a compiler option of the application brings the 580 ns down to about 420 ns. [Speed on Wasm](curves.md#speed-on-wasm) describes it and what it costs.
+
 On the JVM, the cipher of the JDK, `Cipher.getInstance("ChaCha20-Poly1305")`, is about three times as fast for large messages: 1,340 MB/s for 256 KiB. The JDK has machine code of its own for this processor. With that code switched off, it reaches 450 MB/s. If you encrypt large data on the JVM, use the cipher of the JDK. It has no XChaCha20-Poly1305.

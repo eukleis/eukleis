@@ -139,3 +139,31 @@ ECDH does not tell who the other party is. Someone who can replace the public ke
 ## Side channels
 
 For a valid private key, no branch and no memory address depends on the key, or on the nonce of a signature. One thing about a nonce shows: whether ECDSA had to go on to the next one, which happens about once in 2^32 signatures on P-256. The refused nonce is not used. The source code was checked for this. For the multiplication of points, so was the machine code for macOS and Linux. For signing with ECDSA and with Schnorr, so was the machine code for macOS. Nobody has checked the machine code that a JVM or a JavaScript engine makes while the program runs.
+
+## Speed on Wasm
+
+On Wasm, the Kotlin compiler adds a check of the index to almost every array access. The check is a function call, and V8, the engine of Node.js and Chrome, often does not inline it. An application can leave the checks out in its build script:
+
+```kotlin
+kotlin {
+    wasmJs {
+        compilerOptions {
+            freeCompilerArgs.add("-Xwasm-enable-array-range-checks=false")
+        }
+    }
+}
+```
+
+The option counts when the application is linked, so Eukleis cannot set it. These are the times with Kotlin 2.5.0 and Node 24 on an Apple M5 Pro:
+
+| | With the checks | Without them |
+|---|---|---|
+| `Secp256k1`, `signDigest` | 62 µs | 48 µs |
+| `Secp256k1`, `verifyDigest` | 148 µs | 103 µs |
+| `Secp256k1`, `signSchnorr` | 208 µs | 145 µs |
+| `P256`, `signDigest` | 66 µs | 53 µs |
+| `P256`, `verifyDigest` | 205 µs | 153 µs |
+
+**The option applies to all code of the application, also to other libraries.** Wasm checks each index itself, so an access out of range never reads other memory. But the call then ends with a `RuntimeError` of JavaScript. Kotlin code cannot catch it, and `finally` blocks do not run. So do not set the option when any code catches an `IndexOutOfBoundsException` of an array access.
+
+The functions of Eukleis check the sizes and ranges of their arguments themselves. They throw the same exceptions with the option as without it, and all Wasm tests of the library pass both ways.

@@ -24,7 +24,7 @@ For users of the library:
 
 - [`core`](docs/core.md): the four functions, and the random source of each platform
 - [`hashes`](docs/hashes.md): SHA-256, HMAC-SHA256 and HKDF-SHA256, and the speed of SHA-256 on the JVM
-- [`curves`](docs/curves.md): keys, ECDSA and ECDH on secp256k1 and P-256, and the Schnorr signatures of BIP-340
+- [`curves`](docs/curves.md): keys, ECDSA and ECDH on secp256k1 and P-256, the Schnorr signatures of BIP-340, and the speed on Wasm
 - [`ciphers`](docs/ciphers.md): XChaCha20-Poly1305 and ChaCha20-Poly1305, and the rules for nonces
 
 For contributors:
