@@ -79,6 +79,12 @@ The test folders mirror the source folders. The tests of `Sha256.kt` in `hashes/
 
 Until a function of `hashes`, `curves` or `ciphers` has its code, its test is a dummy: it calls the function as a user of the library would and expects the `NotImplementedError`. Many dummy tests have to make an object first, through a constructor or a function that is a stub too. A dummy test fails once its function has its code and everything that the test calls before it has its code too. The tests of what the function does replace it then.
 
+### Which exceptions a function declares
+
+A public function or constructor that needs no opt-in carries `@Throws` for every exception that its KDoc names. The helpers behind `InternalEukleisApi` are for the other modules of Eukleis and do not carry it. Kotlin/Native ends a Swift or Objective-C program when a function throws an exception that it does not declare, and with `@Throws` the caller gets an error to catch. Kotlin and Java callers see no difference, because the exceptions are unchecked.
+
+The files under `api/` do not show `@Throws`, so `checkKotlinAbi` does not notice when one goes missing. The class files do show it. In `core`, `OptInTest` reads the declared exceptions from them.
+
 ### Dependency checksums
 
 Gradle checks every dependency and plugin file it downloads against the SHA-256 checksums in `gradle/verification-metadata.xml`, and the build fails on a mismatch or a missing checksum. Two kinds of download are outside that check. The lock files in `kotlin-js-store/` pin the npm packages for the JS and Wasm tests. The Kotlin/Native compiler downloads its LLVM and sysroot archives from download.jetbrains.com itself, and Gradle does not check those.

@@ -6,15 +6,9 @@
 // - Show declarations: true
 
 // Library unique name: <dev.eukleis:ciphers>
-open annotation class dev.eukleis.ciphers/ExplicitNonce : kotlin/Annotation { // dev.eukleis.ciphers/ExplicitNonce|null[0]
-    constructor <init>() // dev.eukleis.ciphers/ExplicitNonce.<init>|<init>(){}[0]
-}
-
 abstract class dev.eukleis.ciphers/Aead { // dev.eukleis.ciphers/Aead|null[0]
-    final fun decrypt(kotlin/ByteArray, kotlin/ByteArray = ...): kotlin/ByteArray // dev.eukleis.ciphers/Aead.decrypt|decrypt(kotlin.ByteArray;kotlin.ByteArray){}[0]
-    final fun decryptWithNonce(kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray = ...): kotlin/ByteArray // dev.eukleis.ciphers/Aead.decryptWithNonce|decryptWithNonce(kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray){}[0]
-    final fun encrypt(kotlin/ByteArray, kotlin/ByteArray = ...): kotlin/ByteArray // dev.eukleis.ciphers/Aead.encrypt|encrypt(kotlin.ByteArray;kotlin.ByteArray){}[0]
-    final fun encryptWithNonce(kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray = ...): kotlin/ByteArray // dev.eukleis.ciphers/Aead.encryptWithNonce|encryptWithNonce(kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray){}[0]
+    final fun decrypt(kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray = ...): kotlin/ByteArray // dev.eukleis.ciphers/Aead.decrypt|decrypt(kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray){}[0]
+    final fun encrypt(kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray = ...): kotlin/ByteArray // dev.eukleis.ciphers/Aead.encrypt|encrypt(kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray){}[0]
 }
 
 final class dev.eukleis.ciphers/Aes256Gcm : dev.eukleis.ciphers/Aead { // dev.eukleis.ciphers/Aes256Gcm|null[0]

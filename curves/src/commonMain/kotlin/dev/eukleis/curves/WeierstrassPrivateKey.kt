@@ -58,7 +58,10 @@ public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : 
      * signatures of one message differ.
      * @throws IllegalArgumentException when [extraEntropy] does not have that size
      */
+    // @Throws here and on signDigest: without the annotation, the exception ends a Swift program
+    // that calls the function.
     @JvmOverloads
+    @Throws(IllegalArgumentException::class)
     public fun sign(message: ByteArray, extraEntropy: ByteArray? = null): S = TODO()
 
     /**
@@ -73,6 +76,7 @@ public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : 
      * @throws IllegalArgumentException when [digest] or [extraEntropy] does not have its size
      */
     @JvmOverloads
+    @Throws(IllegalArgumentException::class)
     public fun signDigest(digest: ByteArray, extraEntropy: ByteArray? = null): S = TODO()
 
     /** A text that names the curve and holds no part of the key. */

@@ -25,6 +25,9 @@ import kotlin.jvm.JvmName
  * of SHA-256.
  * @throws IllegalArgumentException when [length] is outside that range
  */
+// @Throws here and on hkdfSha256Expand: without the annotation, the exception ends a Swift
+// program that calls the function.
+@Throws(IllegalArgumentException::class)
 public fun hkdfSha256(ikm: ByteArray, salt: ByteArray?, info: ByteArray, length: Int): ByteArray = TODO()
 
 /**
@@ -45,4 +48,5 @@ public fun hkdfSha256Extract(ikm: ByteArray, salt: ByteArray?): ByteArray = TODO
  * @throws IllegalArgumentException when [prk] has fewer than 32 bytes, or when [length] is
  * outside that range
  */
+@Throws(IllegalArgumentException::class)
 public fun hkdfSha256Expand(prk: ByteArray, info: ByteArray, length: Int): ByteArray = TODO()

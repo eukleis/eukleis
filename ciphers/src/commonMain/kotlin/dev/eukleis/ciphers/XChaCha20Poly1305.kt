@@ -6,13 +6,16 @@ package dev.eukleis.ciphers
  *
  * It is the cipher to pick when nothing prescribes another. A random nonce of 24 bytes does not
  * repeat in practice: after 2^64 messages under one key, the probability that two of them got
- * the same nonce is still below 2^-64. So [encrypt] sets no limit on the number of messages.
+ * the same nonce is still below 2^-64. So random nonces set no limit on the number of messages.
  *
  * @constructor Makes a cipher for [key], which has 32 bytes. The object keeps a copy of the key,
  * so the caller can overwrite the array afterwards. Throws an [IllegalArgumentException] for a
  * key of another size.
  */
-public class XChaCha20Poly1305(key: ByteArray) : Aead() {
+public class XChaCha20Poly1305
+// Without @Throws, the exception for a key of another size ends a Swift program.
+@Throws(IllegalArgumentException::class)
+constructor(key: ByteArray) : Aead() {
     init {
         TODO()
     }

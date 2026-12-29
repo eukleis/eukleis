@@ -4,7 +4,7 @@ package dev.eukleis.ciphers
  * AES-256 in Galois/Counter Mode, which NIST SP 800-38D defines: a key of 32 bytes, a nonce of 12
  * bytes and a tag of 16 bytes.
  *
- * With the random nonces of [encrypt], encrypt at most 2^32 messages under one key. NIST SP
+ * With random nonces, encrypt at most 2^32 messages under one key. NIST SP
  * 800-38D sets that limit: up to it, the probability that two messages get the same nonce stays
  * below 2^-32. [XChaCha20Poly1305] has a longer nonce and no such limit.
  *
@@ -14,7 +14,10 @@ package dev.eukleis.ciphers
  * so the caller can overwrite the array afterwards. Throws an [IllegalArgumentException] for a
  * key of another size.
  */
-public class Aes256Gcm(key: ByteArray) : Aead() {
+public class Aes256Gcm
+// Without @Throws, the exception for a key of another size ends a Swift program.
+@Throws(IllegalArgumentException::class)
+constructor(key: ByteArray) : Aead() {
     init {
         TODO()
     }

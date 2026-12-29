@@ -7,25 +7,12 @@ description = "AES-256-GCM, ChaCha20-Poly1305 and XChaCha20-Poly1305 in pure Kot
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core"))
+            // api, so that code that depends on ciphers alone can call randomBytes of core. A
+            // caller of encrypt makes the nonce with it.
+            api(project(":core"))
         }
         commonTest.dependencies {
             implementation(project(":testkit"))
-        }
-        jvmTest.dependencies {
-            // ExplicitNonceTest compiles code that calls encryptWithNonce without the opt-in, and
-            // expects an error.
-            implementation(kotlin("compiler-embeddable"))
-        }
-    }
-}
-
-kover {
-    currentProject {
-        instrumentation {
-            // The compiler that ExplicitNonceTest runs fails when the coverage agent adds fields
-            // to its classes.
-            excludedClasses.add("org.jetbrains.kotlin.*")
         }
     }
 }

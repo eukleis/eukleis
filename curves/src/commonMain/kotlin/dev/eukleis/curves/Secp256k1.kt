@@ -16,8 +16,8 @@ import kotlin.jvm.JvmStatic
  *
  * In the texts below, p is the size of the field of the curve and n is the order of the curve.
  */
-// Each function below that throws an exception for bytes from another party carries @Throws.
-// Without the annotation, that exception ends a Swift program.
+// Each function below carries @Throws for the exceptions that its KDoc names. Without the
+// annotation, such an exception ends a Swift program that calls the function.
 public object Secp256k1 {
     /**
      * A private key of secp256k1: a number from 1 to n-1.
@@ -41,6 +41,7 @@ public object Secp256k1 {
          * @throws IllegalArgumentException when [auxRand] does not have 32 bytes
          */
         @JvmOverloads
+        @Throws(IllegalArgumentException::class, IllegalStateException::class)
         public fun signSchnorr(message: ByteArray, auxRand: ByteArray = randomBytes(32)): ByteArray = TODO()
 
         public companion object {
@@ -51,6 +52,7 @@ public object Secp256k1 {
              * @throws IllegalStateException when the platform has no secure random source
              */
             @JvmStatic
+            @Throws(IllegalStateException::class)
             public fun generate(): PrivateKey = TODO()
 
             /**

@@ -166,9 +166,12 @@ class OptInTest {
     }
 
     @Test
-    fun `the class files of core show Java the public functions and nothing else`() {
+    fun `the class files of core show Java the public functions with their exceptions and nothing else`() {
         // Kotlin compiles an internal top-level function to a public method, and Java ignores the
         // opt-in. A function of either kind shows up here unless it is hidden with @JvmSynthetic.
+        //
+        // A class file names the exceptions of a function only when the function carries @Throws.
+        // Kotlin/Native reads the same annotation: without it, the exception ends a Swift program.
         val classFiles = File(InternalEukleisApi::class.java.protectionDomain.codeSource.location.toURI())
         val visible = classFiles.walkTopDown()
             .filter { it.extension == "class" }
@@ -177,7 +180,12 @@ class OptInTest {
             .flatMap { type ->
                 type.declaredMethods
                     .filter { Modifier.isPublic(it.modifiers) && !it.isSynthetic }
-                    .map { "${type.simpleName}.${it.name}(${it.parameterTypes.joinToString { parameter -> parameter.simpleName }})" }
+                    .map { method ->
+                        val parameters = method.parameterTypes.joinToString { it.simpleName }
+                        val exceptions = method.exceptionTypes.map { it.simpleName }.sorted()
+                        "${type.simpleName}.${method.name}($parameters)" +
+                            if (exceptions.isEmpty()) "" else " throws ${exceptions.joinToString()}"
+                    }
             }
             .sorted()
             .toList()
@@ -186,9 +194,9 @@ class OptInTest {
             listOf(
                 "Bytes.bytesToHex(byte[])",
                 "Bytes.equalBytes(byte[], byte[])",
-                "Bytes.hexToBytes(String)",
-                "Bytes.randomBytes()",
-                "Bytes.randomBytes(int)",
+                "Bytes.hexToBytes(String) throws IllegalArgumentException",
+                "Bytes.randomBytes() throws IllegalArgumentException, IllegalStateException",
+                "Bytes.randomBytes(int) throws IllegalArgumentException, IllegalStateException",
             ),
             visible,
         )

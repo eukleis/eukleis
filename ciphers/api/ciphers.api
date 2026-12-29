@@ -1,16 +1,10 @@
 public abstract class dev/eukleis/ciphers/Aead {
-	public final fun decrypt ([B)[B
 	public final fun decrypt ([B[B)[B
-	public static synthetic fun decrypt$default (Ldev/eukleis/ciphers/Aead;[B[BILjava/lang/Object;)[B
-	public final fun decryptWithNonce ([B[B)[B
-	public final fun decryptWithNonce ([B[B[B)[B
-	public static synthetic fun decryptWithNonce$default (Ldev/eukleis/ciphers/Aead;[B[B[BILjava/lang/Object;)[B
-	public final fun encrypt ([B)[B
+	public final fun decrypt ([B[B[B)[B
+	public static synthetic fun decrypt$default (Ldev/eukleis/ciphers/Aead;[B[B[BILjava/lang/Object;)[B
 	public final fun encrypt ([B[B)[B
-	public static synthetic fun encrypt$default (Ldev/eukleis/ciphers/Aead;[B[BILjava/lang/Object;)[B
-	public final fun encryptWithNonce ([B[B)[B
-	public final fun encryptWithNonce ([B[B[B)[B
-	public static synthetic fun encryptWithNonce$default (Ldev/eukleis/ciphers/Aead;[B[B[BILjava/lang/Object;)[B
+	public final fun encrypt ([B[B[B)[B
+	public static synthetic fun encrypt$default (Ldev/eukleis/ciphers/Aead;[B[B[BILjava/lang/Object;)[B
 }
 
 public final class dev/eukleis/ciphers/Aes256Gcm : dev/eukleis/ciphers/Aead {
@@ -33,9 +27,6 @@ public final class dev/eukleis/ciphers/ChaCha20Poly1305 : dev/eukleis/ciphers/Ae
 }
 
 public final class dev/eukleis/ciphers/ChaCha20Poly1305$Companion {
-}
-
-public abstract interface annotation class dev/eukleis/ciphers/ExplicitNonce : java/lang/annotation/Annotation {
 }
 
 public final class dev/eukleis/ciphers/InvalidCiphertextException : java/lang/IllegalArgumentException {

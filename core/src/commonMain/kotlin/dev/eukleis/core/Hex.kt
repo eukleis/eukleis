@@ -31,6 +31,9 @@ public fun bytesToHex(bytes: ByteArray): String {
  *
  * For a valid [hex], the running time depends only on its length.
  */
+// A public function that needs no opt-in declares with @Throws every exception that its KDoc
+// names. Without the annotation, the exception ends a Swift program that calls the function.
+@Throws(IllegalArgumentException::class)
 public fun hexToBytes(hex: String): ByteArray {
     require(hex.length % 2 == 0) { "a hex string has two digits for each byte, but this one has ${hex.length} characters" }
     val bytes = ByteArray(hex.length / 2)

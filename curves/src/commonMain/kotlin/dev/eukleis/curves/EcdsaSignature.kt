@@ -50,8 +50,8 @@ public abstract class EcdsaSignature<K : WeierstrassPublicKey<K, S>, S : EcdsaSi
      */
     public fun toDer(): ByteArray = TODO()
 
-    // @Throws on the two functions below: a signature from another party can be one that gives
-    // no public key. Without the annotation, the exception ends a Swift program.
+    // @Throws on the two functions below: without the annotation, an exception that the KDoc
+    // names ends a Swift program that calls the function.
 
     /**
      * The public key whose private key made this signature of the digest of [message]. The curve

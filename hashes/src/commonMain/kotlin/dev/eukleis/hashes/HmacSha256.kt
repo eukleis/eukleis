@@ -40,6 +40,9 @@ public class HmacSha256(key: ByteArray) {
         TODO()
     }
 
+    // Each function below carries @Throws for the exceptions that the KDoc names. Without the
+    // annotation, such an exception ends a Swift program that calls the function.
+
     /**
      * Adds bytes of [data] to the message: the bytes from [startIndex] up to [endIndex], without
      * the byte at [endIndex]. Without the two indices, it adds all of [data]. [endIndex] is an
@@ -49,14 +52,17 @@ public class HmacSha256(key: ByteArray) {
      * [IndexOutOfBoundsException] unless 0 ≤ [startIndex] ≤ [endIndex] ≤ the size of [data].
      */
     @JvmOverloads
+    @Throws(IndexOutOfBoundsException::class, IllegalStateException::class)
     public fun update(data: ByteArray, startIndex: Int = 0, endIndex: Int = data.size): HmacSha256 = TODO()
 
     /** Ends the message and returns its tag, which has 32 bytes. */
+    @Throws(IllegalStateException::class)
     public fun digest(): ByteArray = TODO()
 
     /**
      * A second object that holds the key and the message so far. Bytes that one of the two
      * objects gets afterwards do not reach the other.
      */
+    @Throws(IllegalStateException::class)
     public fun copy(): HmacSha256 = TODO()
 }

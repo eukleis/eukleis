@@ -53,7 +53,9 @@ public abstract class WeierstrassPublicKey<K : WeierstrassPublicKey<K, S>, S : E
      * [verify]
      * @throws IllegalArgumentException when [digest] does not have its size
      */
+    // Without @Throws, the exception ends a Swift program that calls the function.
     @JvmOverloads
+    @Throws(IllegalArgumentException::class)
     public fun verifyDigest(signature: S, digest: ByteArray, requireLowS: Boolean = true): Boolean = TODO()
 
     /** Whether [other] is a public key of the same curve and the same point. */

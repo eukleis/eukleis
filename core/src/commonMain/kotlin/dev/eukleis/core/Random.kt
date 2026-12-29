@@ -18,7 +18,8 @@ import kotlin.jvm.JvmSynthetic
  * - `crypto.getRandomValues` in JavaScript and Wasm, in a browser or in Node.js
  *
  * Throws an [IllegalStateException] when the platform does not have this source, or when the
- * source fails. Eukleis puts no other source in its place.
+ * source fails. Eukleis puts no other source in its place. Throws an [IllegalArgumentException]
+ * when [size] is negative.
  *
  * On the JVM, `SecureRandom` picks the generator from the security configuration of the JVM, and
  * the JDK has two fallbacks of its own that this function cannot see. With no provider that has a
@@ -26,6 +27,7 @@ import kotlin.jvm.JvmSynthetic
  * source, it seeds from thread timing.
  */
 @JvmOverloads
+@Throws(IllegalArgumentException::class, IllegalStateException::class)
 public fun randomBytes(size: Int = 32): ByteArray {
     require(size >= 0) { "the number of random bytes is $size, which is negative" }
     val bytes = ByteArray(size)
