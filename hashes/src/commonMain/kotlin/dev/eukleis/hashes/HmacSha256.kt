@@ -100,7 +100,14 @@ public class HmacSha256 private constructor(
 
     /** Ends the message and returns its tag, which has 32 bytes. */
     @Throws(IllegalStateException::class)
-    public fun digest(): ByteArray = outer.update(inner.digest()).digest()
+    public fun digest(): ByteArray {
+        val innerDigest = inner.digest()
+        outer.update(innerDigest)
+        // Whoever has the key and this digest can compute the tag. In hkdfSha256Extract, the key is
+        // the salt, which can be public, and the tag is a secret key.
+        innerDigest.fill(0)
+        return outer.digest()
+    }
 
     /**
      * A second object that holds the key and the message so far. Bytes that one of the two
