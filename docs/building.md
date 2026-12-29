@@ -14,7 +14,7 @@ To see what would be published, run `./gradlew publishToMavenLocal`.
 
 ## Benchmarks
 
-The `benchmarks` module measures the arithmetic of the curves, the multiplications of points, and signing and verifying with ECDSA and with Schnorr. `check` compiles it and does not run it. Each command below runs it on one target. Run them one at a time, because two at once slow each other down.
+The `benchmarks` module measures ChaCha20-Poly1305 and XChaCha20-Poly1305, the arithmetic of the curves, the multiplications of points, and signing and verifying with ECDSA and with Schnorr. `check` compiles it and does not run it. Each command below runs it on one target. Run them one at a time, because two at once slow each other down.
 
 ```sh
 ./gradlew :benchmarks:jvmRun

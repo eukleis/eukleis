@@ -121,6 +121,30 @@ The file uses the layout of NIST's response files and the names of the RFC. A sc
 |---|---|---|
 | `rfc/rfc6979-p256-sha256.rsp` | `6e14ffcdd44e9cc2ac54b9c61c3a7906e502ee08e7a70083890ce4fddf7b0f8d` | 2 |
 
+## RFC 8439
+
+- Origin: <https://www.rfc-editor.org/rfc/rfc8439.txt>, the examples of sections 2.3.2, 2.4.2, 2.5.2, 2.6.2 and 2.8.2, and the test vectors of appendix A
+- Commit: none. An RFC does not change after publication.
+- Licence: the RFC is Copyright (c) 2018 IETF Trust and the persons identified as the document authors, and subject to BCP 78. The file holds the inputs and outputs of the test vectors, and none of the RFC's prose.
+
+The file uses the layout of NIST's response files. `Function` tells what a test case is for: a block of the key stream of ChaCha20, encryption with ChaCha20, a tag of Poly1305, a key for Poly1305, or the whole cipher. `Section` is the place in the RFC. A script read the values from the text of the RFC and recomputed each output with Python's integers. All matched.
+
+| File | SHA-256 | Test cases |
+|---|---|---|
+| `rfc/rfc8439-chacha20-poly1305.rsp` | `1ed9d524f82e7d9aeeff9e9e4f981413c3ed5df3955eac03c32f1f9e500f5c34` | 28 |
+
+## The Internet-Draft of XChaCha20-Poly1305
+
+- Origin: <https://www.ietf.org/archive/id/draft-irtf-cfrg-xchacha-03.txt> of 2020-01-10, the example of section 2.2.1 and the test vectors of appendix A.3
+- Commit: none. A draft with a version number does not change, and this one is the last. It expired without becoming an RFC.
+- Licence: the draft is Copyright (c) 2020 IETF Trust and the persons identified as the document authors, and subject to BCP 78. The file holds the inputs and outputs of the test vectors, and none of the draft's prose.
+
+The layout is that of the RFC 8439 file, and the same script read and recomputed the values. All matched.
+
+| File | SHA-256 | Test cases |
+|---|---|---|
+| `rfc/draft-irtf-cfrg-xchacha-03.rsp` | `1bed567fe28bb9d67d8d0341910313b4fcc49512c6a6c01b5f6bd8a7eedcfaf3` | 4 |
+
 ## Adding or changing a file
 
 1. Put the published copy in this folder, without opening it in an editor that changes line endings.

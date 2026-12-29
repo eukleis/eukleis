@@ -10,9 +10,14 @@ import kotlin.jvm.JvmOverloads
  * ```
  * val cipher = XChaCha20Poly1305(key)
  * val nonce = randomBytes(XChaCha20Poly1305.NONCE_SIZE)
- * val ciphertext = cipher.encrypt(plaintext, nonce)
- * val decrypted = cipher.decrypt(ciphertext, nonce)
+ * val ciphertext = cipher.encrypt(plaintext = message, nonce = nonce, associatedData = header)
+ * val decrypted = cipher.decrypt(ciphertext = ciphertext, nonce = nonce, associatedData = header)
  * ```
+ *
+ * All arguments are byte arrays, so the compiler accepts them in a wrong order. Name them, as
+ * above. An array in the place of the nonce is refused unless it has the size of a nonce. When the
+ * plaintext and the associated data change places, [encrypt] cannot notice it: the result then
+ * holds the associated data, and the message is not in it.
  *
  * Each message needs its own nonce. Two messages under one key and one nonce break the cipher: an
  * attacker learns the XOR of the two plaintexts and can forge messages. The caller makes the
@@ -26,7 +31,9 @@ import kotlin.jvm.JvmOverloads
  * Several threads can use one object at the same time. An object holds its key, which never
  * changes, and the nonces that [encrypt] got.
  */
-public abstract class Aead internal constructor() {
+public abstract class Aead internal constructor(private val algorithm: AeadAlgorithm) {
+    private val usedNonces = NonceSet()
+
     // Each function below carries @Throws for the exceptions that its KDoc names. Without the
     // annotation, such an exception ends a Swift program that calls the function.
 
@@ -40,9 +47,9 @@ public abstract class Aead internal constructor() {
      * time, also when the plaintext is the same. When two threads pass one new nonce at the same
      * time, exactly one of the two calls throws.
      *
-     * The function checks the size of the nonce first, and does not remember a nonce of the wrong
-     * size. A nonce of the right size counts as used from then on, also when the call fails
-     * afterwards.
+     * The function checks the sizes first, and does not remember the nonce of a call that it
+     * refuses for a size. After that the nonce counts as used, also when the call fails later, such
+     * as for a lack of memory.
      *
      * This check has three limits:
      *
@@ -54,10 +61,14 @@ public abstract class Aead internal constructor() {
      * - The object keeps a copy of each nonce for as long as it lives. Its memory grows with the
      *   number of messages that it encrypts, by the size of a nonce or more for each.
      *
+     * @param plaintext the message, of at most 2,147,483,631 bytes. The result is one array, and
+     * no array can have more than 16 bytes above that. Some platforms allow less: HotSpot, the
+     * usual JVM, 2 bytes less.
      * @param nonce the nonce for this message, which has the nonce size of the cipher
      * @param associatedData bytes that the tag covers and the result does not hold. None by
      * default.
-     * @throws IllegalArgumentException when [nonce] does not have the nonce size of the cipher
+     * @throws IllegalArgumentException when [nonce] does not have the nonce size of the cipher,
+     * or when [plaintext] is too long
      * @throws IllegalStateException when this object got [nonce] before
      */
     @JvmOverloads
@@ -66,7 +77,15 @@ public abstract class Aead internal constructor() {
         plaintext: ByteArray,
         nonce: ByteArray,
         associatedData: ByteArray = ByteArray(0),
-    ): ByteArray = TODO()
+    ): ByteArray {
+        // The only read of the caller's array, which another thread can change during the call.
+        // Every step has to work with the same nonce.
+        val ownNonce = nonce.copyOf()
+        require(ownNonce.size == algorithm.nonceSize) { "a nonce has ${algorithm.nonceSize} bytes, not ${ownNonce.size}" }
+        require(plaintext.size <= Int.MAX_VALUE - TAG_SIZE) { "a plaintext of ${plaintext.size} bytes leaves no room for the tag" }
+        check(usedNonces.add(ownNonce)) { "this object has encrypted a message under this nonce before" }
+        return algorithm.encrypt(plaintext, ownNonce, associatedData)
+    }
 
     /**
      * Decrypts a result of [encrypt]: the encrypted bytes and the tag, as one array.
@@ -88,5 +107,16 @@ public abstract class Aead internal constructor() {
         ciphertext: ByteArray,
         nonce: ByteArray,
         associatedData: ByteArray = ByteArray(0),
-    ): ByteArray = TODO()
+    ): ByteArray {
+        // The only read of the caller's array, as in encrypt.
+        val ownNonce = nonce.copyOf()
+        if (ownNonce.size != algorithm.nonceSize) {
+            throw InvalidCiphertextException("a nonce has ${algorithm.nonceSize} bytes, not ${ownNonce.size}")
+        }
+        if (ciphertext.size < TAG_SIZE) {
+            throw InvalidCiphertextException("the ciphertext has ${ciphertext.size} bytes, and the tag alone has $TAG_SIZE")
+        }
+        return algorithm.decrypt(ciphertext, ownNonce, associatedData)
+            ?: throw InvalidCiphertextException("the tag does not match the key, the nonce, the ciphertext and the associated data")
+    }
 }

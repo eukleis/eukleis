@@ -17,11 +17,7 @@ package dev.eukleis.ciphers
 public class Aes256Gcm
 // Without @Throws, the exception for a key of another size ends a Swift program.
 @Throws(IllegalArgumentException::class)
-constructor(key: ByteArray) : Aead() {
-    init {
-        TODO()
-    }
-
+constructor(key: ByteArray) : Aead(aes256Gcm(key)) {
     public companion object {
         /** The number of bytes in a key. */
         public const val KEY_SIZE: Int = 32
@@ -33,3 +29,6 @@ constructor(key: ByteArray) : Aead() {
         public const val TAG_SIZE: Int = 16
     }
 }
+
+// A stub until AES-256-GCM has its code. The constructor calls it, so the constructor throws.
+private fun aes256Gcm(key: ByteArray): AeadAlgorithm = TODO()

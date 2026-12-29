@@ -1,5 +1,8 @@
 package dev.eukleis.ciphers
 
+import dev.eukleis.ciphers.chacha.ChaCha20
+import dev.eukleis.ciphers.chacha.ChaChaPoly1305
+
 /**
  * ChaCha20-Poly1305, which RFC 8439 defines: a key of 32 bytes, a nonce of 12 bytes and a tag of
  * 16 bytes.
@@ -15,11 +18,7 @@ package dev.eukleis.ciphers
 public class ChaCha20Poly1305
 // Without @Throws, the exception for a key of another size ends a Swift program.
 @Throws(IllegalArgumentException::class)
-constructor(key: ByteArray) : Aead() {
-    init {
-        TODO()
-    }
-
+constructor(key: ByteArray) : Aead(ChaChaPoly1305(NONCE_SIZE, copyOfKey(key, KEY_SIZE), ::ChaCha20)) {
     public companion object {
         /** The number of bytes in a key. */
         public const val KEY_SIZE: Int = 32

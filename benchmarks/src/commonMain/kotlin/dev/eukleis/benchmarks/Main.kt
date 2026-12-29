@@ -1,5 +1,8 @@
 package dev.eukleis.benchmarks
 
+import dev.eukleis.ciphers.Aead
+import dev.eukleis.ciphers.ChaCha20Poly1305
+import dev.eukleis.ciphers.XChaCha20Poly1305
 import dev.eukleis.curves.modular.ModularInteger
 import dev.eukleis.curves.p256.Curve as P256Curve
 import dev.eukleis.curves.p256.FieldElement as P256FieldElement
@@ -20,8 +23,11 @@ import dev.eukleis.curves.weierstrass.signDigest
 import dev.eukleis.curves.weierstrass.verifyDigest
 import dev.eukleis.curves.weierstrass.xOf
 
-/** Measures the arithmetic of the curves, the multiplications of points, and the signatures. */
+/** Measures the ciphers, the arithmetic of the curves, the multiplications of points, and the signatures. */
 public fun main() {
+    measureCipher("ChaCha20-Poly1305", ChaCha20Poly1305.NONCE_SIZE, ::ChaCha20Poly1305)
+    measureCipher("XChaCha20-Poly1305", XChaCha20Poly1305.NONCE_SIZE, ::XChaCha20Poly1305)
+
     val x = ByteArray(32) { (7 * it + 1).toByte() }
     val y = ByteArray(32) { (11 * it + 5).toByte() }
 
@@ -33,6 +39,23 @@ public fun main() {
     measureCurve("secp256k1", Secp256k1Curve, Secp256k1Scalar.fromBytes(x)!!, Secp256k1Scalar.fromBytes(y)!!)
     measureCurve("p256", P256Curve, P256Scalar.fromBytes(x)!!, P256Scalar.fromBytes(y)!!)
     measureSchnorr(privateKey = x, message = y)
+}
+
+private fun measureCipher(name: String, nonceSize: Int, cipherOf: (key: ByteArray) -> Aead) {
+    val key = ByteArray(32) { (7 * it + 1).toByte() }
+    val nonce = ByteArray(nonceSize) { (11 * it + 5).toByte() }
+    for (size in listOf(64, 8192)) {
+        val plaintext = ByteArray(size) { (13 * it + 3).toByte() }
+        // A new object for each message, because an object encrypts under a nonce only once.
+        measure("$name encrypt $size bytes", operations = 1) {
+            cipherOf(key).encrypt(plaintext, nonce)[0].toInt()
+        }
+        val cipher = cipherOf(key)
+        val ciphertext = cipher.encrypt(plaintext, nonce)
+        measure("$name decrypt $size bytes", operations = 1) {
+            cipher.decrypt(ciphertext, nonce)[0].toInt()
+        }
+    }
 }
 
 private fun measureSchnorr(privateKey: ByteArray, message: ByteArray) {

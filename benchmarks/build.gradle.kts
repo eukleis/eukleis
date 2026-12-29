@@ -38,6 +38,7 @@ kotlin {
         commonMain {
             kotlin.srcDir(copyCurvesSources)
             dependencies {
+                implementation(project(":ciphers"))
                 implementation(project(":core"))
                 implementation(project(":hashes"))
             }
