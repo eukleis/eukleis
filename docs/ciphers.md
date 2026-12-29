@@ -62,3 +62,18 @@ An object keeps each nonce for as long as it lives. On a 64-bit JVM that takes a
 All arguments are byte arrays, so the compiler accepts them in a wrong order. Name them, as in the example above. In Java, which has no named arguments, take care with the first and the third one. If they change places, `encrypt` encrypts the header, and the result does not hold the message.
 
 `decrypt` does not notice an old message that arrives a second time. If that matters, put a number into each message or its associated data, and check it.
+
+## Speed
+
+`encrypt` of `ChaCha20Poly1305`, on an Apple M5 Pro with JDK 21 and Node 24:
+
+| | 256 KiB | 64 bytes |
+|---|---|---|
+| JVM | 470 MB/s | 330 ns |
+| macOS | 440 MB/s | 510 ns |
+| JS | 460 MB/s | 970 ns |
+| Wasm | 420 MB/s | 580 ns |
+
+`decrypt` takes about as long. `XChaCha20Poly1305` needs 70 to 200 ns more for each message, because it derives a second key.
+
+On the JVM, the cipher of the JDK, `Cipher.getInstance("ChaCha20-Poly1305")`, is about three times as fast for large messages: 1,340 MB/s for 256 KiB. The JDK has machine code of its own for this processor. With that code switched off, it reaches 450 MB/s. If you encrypt large data on the JVM, use the cipher of the JDK. It has no XChaCha20-Poly1305.
