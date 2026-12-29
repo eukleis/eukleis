@@ -17,7 +17,6 @@ public final class dev/eukleis/hashes/HmacSha256 {
 }
 
 public final class dev/eukleis/hashes/Sha256 {
-	public static final field BLOCK_SIZE I
 	public static final field Companion Ldev/eukleis/hashes/Sha256$Companion;
 	public static final field OUTPUT_SIZE I
 	public fun <init> ()V

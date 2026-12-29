@@ -56,6 +56,13 @@ class Secp256k1Test {
 
     @Test
     fun privateKeySignSchnorrIsNotImplementedYet() {
+        assertFailsWith<NotImplementedError> {
+            Secp256k1.PrivateKey.fromBytes(privateKeyBytes).signSchnorr(message)
+        }
+    }
+
+    @Test
+    fun privateKeySignSchnorrWithAuxRandIsNotImplementedYet() {
         val auxRand = ByteArray(32)
 
         assertFailsWith<NotImplementedError> {

@@ -11,7 +11,8 @@ final class dev.eukleis.hashes/HmacSha256 { // dev.eukleis.hashes/HmacSha256|nul
 
     final fun copy(): dev.eukleis.hashes/HmacSha256 // dev.eukleis.hashes/HmacSha256.copy|copy(){}[0]
     final fun digest(): kotlin/ByteArray // dev.eukleis.hashes/HmacSha256.digest|digest(){}[0]
-    final fun update(kotlin/ByteArray, kotlin/Int = ..., kotlin/Int = ...): dev.eukleis.hashes/HmacSha256 // dev.eukleis.hashes/HmacSha256.update|update(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+    final fun update(kotlin/ByteArray): dev.eukleis.hashes/HmacSha256 // dev.eukleis.hashes/HmacSha256.update|update(kotlin.ByteArray){}[0]
+    final fun update(kotlin/ByteArray, kotlin/Int, kotlin/Int = ...): dev.eukleis.hashes/HmacSha256 // dev.eukleis.hashes/HmacSha256.update|update(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
 }
 
 final class dev.eukleis.hashes/Sha256 { // dev.eukleis.hashes/Sha256|null[0]
@@ -19,11 +20,10 @@ final class dev.eukleis.hashes/Sha256 { // dev.eukleis.hashes/Sha256|null[0]
 
     final fun copy(): dev.eukleis.hashes/Sha256 // dev.eukleis.hashes/Sha256.copy|copy(){}[0]
     final fun digest(): kotlin/ByteArray // dev.eukleis.hashes/Sha256.digest|digest(){}[0]
-    final fun update(kotlin/ByteArray, kotlin/Int = ..., kotlin/Int = ...): dev.eukleis.hashes/Sha256 // dev.eukleis.hashes/Sha256.update|update(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+    final fun update(kotlin/ByteArray): dev.eukleis.hashes/Sha256 // dev.eukleis.hashes/Sha256.update|update(kotlin.ByteArray){}[0]
+    final fun update(kotlin/ByteArray, kotlin/Int, kotlin/Int = ...): dev.eukleis.hashes/Sha256 // dev.eukleis.hashes/Sha256.update|update(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
 
     final object Companion { // dev.eukleis.hashes/Sha256.Companion|null[0]
-        final const val BLOCK_SIZE // dev.eukleis.hashes/Sha256.Companion.BLOCK_SIZE|{}BLOCK_SIZE[0]
-            final fun <get-BLOCK_SIZE>(): kotlin/Int // dev.eukleis.hashes/Sha256.Companion.BLOCK_SIZE.<get-BLOCK_SIZE>|<get-BLOCK_SIZE>(){}[0]
         final const val OUTPUT_SIZE // dev.eukleis.hashes/Sha256.Companion.OUTPUT_SIZE|{}OUTPUT_SIZE[0]
             final fun <get-OUTPUT_SIZE>(): kotlin/Int // dev.eukleis.hashes/Sha256.Companion.OUTPUT_SIZE.<get-OUTPUT_SIZE>|<get-OUTPUT_SIZE>(){}[0]
     }

@@ -34,15 +34,27 @@ public object Secp256k1 {
          * Signs [message] with the Schnorr signature of BIP-340. The signature has 64 bytes, and
          * [XOnlyPublicKey.verify] checks it. A message of any length is valid.
          *
-         * @param auxRand 32 bytes that BIP-340 mixes into the nonce. The default is 32 new bytes
-         * from `randomBytes` of `eukleis-core`, which throws an [IllegalStateException] when the
-         * platform has no secure random source. With the same [auxRand], one key and one message
-         * always give the same signature.
+         * BIP-340 mixes 32 bytes into the nonce. They are new bytes from `randomBytes` of
+         * `eukleis-core`, so two signatures of one message differ.
+         *
+         * @throws IllegalStateException when the platform has no secure random source
+         */
+        // Not a default of auxRand below: Swift gets no default arguments, and a caller there
+        // would have to make the random bytes.
+        @Throws(IllegalStateException::class)
+        public fun signSchnorr(message: ByteArray): ByteArray = signSchnorr(message, randomBytes(32))
+
+        /**
+         * Signs [message] with the Schnorr signature of BIP-340, with [auxRand] in place of new
+         * random bytes. In every other way it is the function without [auxRand].
+         *
+         * @param auxRand 32 bytes that BIP-340 mixes into the nonce. With the same [auxRand], one
+         * key and one message always give the same signature. BIP-340 recommends random bytes,
+         * because they add protection against side-channel attacks.
          * @throws IllegalArgumentException when [auxRand] does not have 32 bytes
          */
-        @JvmOverloads
-        @Throws(IllegalArgumentException::class, IllegalStateException::class)
-        public fun signSchnorr(message: ByteArray, auxRand: ByteArray = randomBytes(32)): ByteArray = TODO()
+        @Throws(IllegalArgumentException::class)
+        public fun signSchnorr(message: ByteArray, auxRand: ByteArray): ByteArray = TODO()
 
         public companion object {
             /**

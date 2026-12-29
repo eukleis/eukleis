@@ -11,6 +11,7 @@ import dev.eukleis.core.writeLongBE
 import kotlin.jvm.JvmMultifileClass
 import kotlin.jvm.JvmName
 import kotlin.jvm.JvmOverloads
+import kotlin.jvm.JvmSynthetic
 
 /** The SHA-256 digest of [data], which has 32 bytes. */
 public fun sha256(data: ByteArray): ByteArray = Sha256().update(data).digest()
@@ -49,16 +50,26 @@ public class Sha256 {
     // annotation, such an exception ends a Swift program that calls the function.
 
     /**
+     * Adds all of [data] to the message.
+     *
+     * Returns this object, so that one expression can hold several calls.
+     */
+    // Not a default of startIndex below: Swift gets no default arguments, and a caller there would
+    // have to pass both indices.
+    @Throws(IllegalStateException::class)
+    public fun update(data: ByteArray): Sha256 = update(data, 0, data.size)
+
+    /**
      * Adds bytes of [data] to the message: the bytes from [startIndex] up to [endIndex], without
-     * the byte at [endIndex]. Without the two indices, it adds all of [data]. [endIndex] is an
-     * index. The last argument of `MessageDigest.update` in Java is a number of bytes.
+     * the byte at [endIndex]. Without [endIndex], it adds all bytes from [startIndex]. [endIndex]
+     * is an index. The last argument of `MessageDigest.update` in Java is a number of bytes.
      *
      * Returns this object, so that one expression can hold several calls. Throws an
      * [IndexOutOfBoundsException] unless 0 ≤ [startIndex] ≤ [endIndex] ≤ the size of [data].
      */
     @JvmOverloads
     @Throws(IndexOutOfBoundsException::class, IllegalStateException::class)
-    public fun update(data: ByteArray, startIndex: Int = 0, endIndex: Int = data.size): Sha256 {
+    public fun update(data: ByteArray, startIndex: Int, endIndex: Int = data.size): Sha256 {
         checkNotFinished()
         // Before the first change to this object, so that a refused call leaves the message as it
         // was. compress relies on this check, because Kotlin/JS does not check array indices.
@@ -196,7 +207,9 @@ public class Sha256 {
         public const val OUTPUT_SIZE: Int = 32
 
         /** The number of bytes in one block of the message, which HMAC needs to know. */
-        public const val BLOCK_SIZE: Int = 64
+        // Kotlin compiles an internal constant to a public field. @JvmSynthetic hides it from Java code.
+        @JvmSynthetic
+        internal const val BLOCK_SIZE: Int = 64
 
         /** The number of bytes that hold the length of the message in the last block. */
         private const val LENGTH_SIZE = 8

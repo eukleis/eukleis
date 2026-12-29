@@ -74,16 +74,26 @@ public class HmacSha256 private constructor(
     // annotation, such an exception ends a Swift program that calls the function.
 
     /**
+     * Adds all of [data] to the message.
+     *
+     * Returns this object, so that one expression can hold several calls.
+     */
+    // Not a default of startIndex below: Swift gets no default arguments, and a caller there would
+    // have to pass both indices.
+    @Throws(IllegalStateException::class)
+    public fun update(data: ByteArray): HmacSha256 = update(data, 0, data.size)
+
+    /**
      * Adds bytes of [data] to the message: the bytes from [startIndex] up to [endIndex], without
-     * the byte at [endIndex]. Without the two indices, it adds all of [data]. [endIndex] is an
-     * index. The last argument of `Mac.update` in Java is a number of bytes.
+     * the byte at [endIndex]. Without [endIndex], it adds all bytes from [startIndex]. [endIndex]
+     * is an index. The last argument of `Mac.update` in Java is a number of bytes.
      *
      * Returns this object, so that one expression can hold several calls. Throws an
      * [IndexOutOfBoundsException] unless 0 ≤ [startIndex] ≤ [endIndex] ≤ the size of [data].
      */
     @JvmOverloads
     @Throws(IndexOutOfBoundsException::class, IllegalStateException::class)
-    public fun update(data: ByteArray, startIndex: Int = 0, endIndex: Int = data.size): HmacSha256 {
+    public fun update(data: ByteArray, startIndex: Int, endIndex: Int = data.size): HmacSha256 {
         inner.update(data, startIndex, endIndex)
         return this
     }

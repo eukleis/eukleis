@@ -1,6 +1,6 @@
 # Axiomatic design review of the public API
 
-This page reviews the public API of `core`, `hashes`, `curves` and `ciphers` with Nam P. Suh's axiomatic design. It describes commit `18eed21de57eda5ffa60d7728e71cc7e9040ea5f`.
+This page reviews the public API of `core`, `hashes`, `curves` and `ciphers` with Nam P. Suh's axiomatic design. It describes commit `18eed21de57eda5ffa60d7728e71cc7e9040ea5f`. The changes that F2, F6 and F10 propose came after that commit.
 
 No coupling in the API has to be removed. `core` is uncoupled. `hashes`, `curves`, `ciphers` and the four modules taken together are decoupled, which also satisfies the method. One design is coupled: an object of `Sha256` or `HmacSha256`. It should stay that way, because `digest()` clears the state of the object.
 
@@ -285,15 +285,15 @@ The order is by importance. The sections above already accept the coupled hash o
 | | Finding | Verdict |
 |---|---|---|
 | F1 | No function encrypts without a nonce from the caller | add a class |
-| F2 | Swift has no defaults, also for the arguments that carry a security rule | change before the first release |
+| F2 | Swift has no defaults, also for the arguments that carry a security rule | change before the first release (done) |
 | F3 | No function checks an HMAC tag | add a function |
 | F4 | Swapped arrays give no error in `hashes` | KDoc |
 | F5 | `Aead` does not tell its nonce size | add a property |
-| F6 | `curves` hides the modules that its KDoc sends callers to | change the dependency |
+| F6 | `curves` hides the modules that its KDoc sends callers to | change the dependency (done) |
 | F7 | The recovery id is part of a signature but not of its bytes | KDoc |
 | F8 | Recovery does not mention the low-s rule | KDoc |
 | F9 | Keys in objects cannot be cleared | accept, KDoc |
-| F10 | `Sha256.BLOCK_SIZE` serves no caller | change before the first release |
+| F10 | `Sha256.BLOCK_SIZE` serves no caller | change before the first release (done) |
 | F11 | A `PublicKey` gives no `XOnlyPublicKey` | add when a caller needs it |
 
 ### F1. No function encrypts without a nonce from the caller

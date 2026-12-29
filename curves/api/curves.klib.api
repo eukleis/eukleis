@@ -37,8 +37,10 @@ abstract class <#A: dev.eukleis.curves/WeierstrassPublicKey<#A, #B>, #B: dev.euk
     final fun hashCode(): kotlin/Int // dev.eukleis.curves/WeierstrassPublicKey.hashCode|hashCode(){}[0]
     final fun toBytes(kotlin/Boolean = ...): kotlin/ByteArray // dev.eukleis.curves/WeierstrassPublicKey.toBytes|toBytes(kotlin.Boolean){}[0]
     final fun toString(): kotlin/String // dev.eukleis.curves/WeierstrassPublicKey.toString|toString(){}[0]
-    final fun verify(#B, kotlin/ByteArray, kotlin/Boolean = ...): kotlin/Boolean // dev.eukleis.curves/WeierstrassPublicKey.verify|verify(1:1;kotlin.ByteArray;kotlin.Boolean){}[0]
-    final fun verifyDigest(#B, kotlin/ByteArray, kotlin/Boolean = ...): kotlin/Boolean // dev.eukleis.curves/WeierstrassPublicKey.verifyDigest|verifyDigest(1:1;kotlin.ByteArray;kotlin.Boolean){}[0]
+    final fun verify(#B, kotlin/ByteArray): kotlin/Boolean // dev.eukleis.curves/WeierstrassPublicKey.verify|verify(1:1;kotlin.ByteArray){}[0]
+    final fun verify(#B, kotlin/ByteArray, kotlin/Boolean): kotlin/Boolean // dev.eukleis.curves/WeierstrassPublicKey.verify|verify(1:1;kotlin.ByteArray;kotlin.Boolean){}[0]
+    final fun verifyDigest(#B, kotlin/ByteArray): kotlin/Boolean // dev.eukleis.curves/WeierstrassPublicKey.verifyDigest|verifyDigest(1:1;kotlin.ByteArray){}[0]
+    final fun verifyDigest(#B, kotlin/ByteArray, kotlin/Boolean): kotlin/Boolean // dev.eukleis.curves/WeierstrassPublicKey.verifyDigest|verifyDigest(1:1;kotlin.ByteArray;kotlin.Boolean){}[0]
 }
 
 final object dev.eukleis.curves/Secp256k1 { // dev.eukleis.curves/Secp256k1|null[0]
@@ -46,7 +48,8 @@ final object dev.eukleis.curves/Secp256k1 { // dev.eukleis.curves/Secp256k1|null
         final val xOnlyPublicKey // dev.eukleis.curves/Secp256k1.PrivateKey.xOnlyPublicKey|{}xOnlyPublicKey[0]
             final fun <get-xOnlyPublicKey>(): dev.eukleis.curves/Secp256k1.XOnlyPublicKey // dev.eukleis.curves/Secp256k1.PrivateKey.xOnlyPublicKey.<get-xOnlyPublicKey>|<get-xOnlyPublicKey>(){}[0]
 
-        final fun signSchnorr(kotlin/ByteArray, kotlin/ByteArray = ...): kotlin/ByteArray // dev.eukleis.curves/Secp256k1.PrivateKey.signSchnorr|signSchnorr(kotlin.ByteArray;kotlin.ByteArray){}[0]
+        final fun signSchnorr(kotlin/ByteArray): kotlin/ByteArray // dev.eukleis.curves/Secp256k1.PrivateKey.signSchnorr|signSchnorr(kotlin.ByteArray){}[0]
+        final fun signSchnorr(kotlin/ByteArray, kotlin/ByteArray): kotlin/ByteArray // dev.eukleis.curves/Secp256k1.PrivateKey.signSchnorr|signSchnorr(kotlin.ByteArray;kotlin.ByteArray){}[0]
 
         final object Companion { // dev.eukleis.curves/Secp256k1.PrivateKey.Companion|null[0]
             final fun fromBytes(kotlin/ByteArray): dev.eukleis.curves/Secp256k1.PrivateKey // dev.eukleis.curves/Secp256k1.PrivateKey.Companion.fromBytes|fromBytes(kotlin.ByteArray){}[0]

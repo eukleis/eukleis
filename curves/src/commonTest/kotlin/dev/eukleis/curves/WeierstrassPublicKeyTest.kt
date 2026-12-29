@@ -27,7 +27,23 @@ class WeierstrassPublicKeyTest {
     }
 
     @Test
+    fun verifyWithRequireLowSIsNotImplementedYet() {
+        assertFailsWith<NotImplementedError> {
+            Secp256k1.PublicKey.fromBytes(publicKeyBytes)
+                .verify(Secp256k1.Signature.fromCompact(compactSignatureBytes), message, requireLowS = false)
+        }
+    }
+
+    @Test
     fun verifyDigestIsNotImplementedYet() {
+        assertFailsWith<NotImplementedError> {
+            Secp256k1.PublicKey.fromBytes(publicKeyBytes)
+                .verifyDigest(Secp256k1.Signature.fromDer(derSignatureBytes), digest)
+        }
+    }
+
+    @Test
+    fun verifyDigestWithRequireLowSIsNotImplementedYet() {
         assertFailsWith<NotImplementedError> {
             Secp256k1.PublicKey.fromBytes(publicKeyBytes)
                 .verifyDigest(Secp256k1.Signature.fromDer(derSignatureBytes), digest, requireLowS = false)

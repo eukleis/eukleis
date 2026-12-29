@@ -21,7 +21,6 @@ public final class dev/eukleis/curves/Secp256k1$PrivateKey : dev/eukleis/curves/
 	public final fun getXOnlyPublicKey ()Ldev/eukleis/curves/Secp256k1$XOnlyPublicKey;
 	public final fun signSchnorr ([B)[B
 	public final fun signSchnorr ([B[B)[B
-	public static synthetic fun signSchnorr$default (Ldev/eukleis/curves/Secp256k1$PrivateKey;[B[BILjava/lang/Object;)[B
 }
 
 public final class dev/eukleis/curves/Secp256k1$PrivateKey$Companion {
@@ -91,9 +90,7 @@ public abstract class dev/eukleis/curves/WeierstrassPublicKey {
 	public final fun toString ()Ljava/lang/String;
 	public final fun verify (Ldev/eukleis/curves/EcdsaSignature;[B)Z
 	public final fun verify (Ldev/eukleis/curves/EcdsaSignature;[BZ)Z
-	public static synthetic fun verify$default (Ldev/eukleis/curves/WeierstrassPublicKey;Ldev/eukleis/curves/EcdsaSignature;[BZILjava/lang/Object;)Z
 	public final fun verifyDigest (Ldev/eukleis/curves/EcdsaSignature;[B)Z
 	public final fun verifyDigest (Ldev/eukleis/curves/EcdsaSignature;[BZ)Z
-	public static synthetic fun verifyDigest$default (Ldev/eukleis/curves/WeierstrassPublicKey;Ldev/eukleis/curves/EcdsaSignature;[BZILjava/lang/Object;)Z
 }
 
