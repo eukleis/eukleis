@@ -14,6 +14,7 @@ Pure Kotlin Multiplatform cryptography, with an API modelled on [noble](https://
 | `ciphers` | `dev.eukleis:eukleis-ciphers` | AES-256-GCM, ChaCha20-Poly1305, XChaCha20-Poly1305 |
 | `bundle` | `dev.eukleis:eukleis` | All of the above in one dependency |
 | `testkit` | not published | Test helpers |
+| `benchmarks` | not published | Speed measurements |
 
 Targets: JVM (Android apps use this one too), iOS and macOS on arm64, Linux on x64 and arm64, JS and Wasm.
 

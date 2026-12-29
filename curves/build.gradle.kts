@@ -1,8 +1,22 @@
 plugins {
     id("eukleis.library")
+    id("eukleis.vectors")
 }
 
 description = "secp256k1 ECDSA, ECDH and BIP-340 Schnorr in pure Kotlin"
+
+// Not published files: modular_arithmetic.py in the same folder writes them.
+testVectors {
+    for ((name, path) in listOf(
+        "modularNumbers" to "modular-numbers.csv",
+        "modularPairs" to "modular-pairs.csv",
+        "modularLimbs" to "modular-limbs.csv",
+    )) {
+        csv(name, path) {
+            file = layout.projectDirectory.file("src/commonTest/vectors/$path")
+        }
+    }
+}
 
 kotlin {
     sourceSets {

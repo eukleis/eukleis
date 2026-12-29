@@ -12,6 +12,20 @@ To see what would be published, run `./gradlew publishToMavenLocal`.
 
 [Kover](https://github.com/Kotlin/kotlinx-kover) measures coverage from the JVM tests only. The coverage report merges `core`, `hashes`, `curves` and `ciphers`.
 
+## Benchmarks
+
+The `benchmarks` module measures the arithmetic below the curves. `check` compiles it and does not run it. Each command below runs it on one target. Run them one at a time, because two at once slow each other down.
+
+```sh
+./gradlew :benchmarks:jvmRun
+./gradlew :benchmarks:jsNodeProductionRun
+./gradlew :benchmarks:wasmJsNodeProductionRun
+./gradlew :benchmarks:runReleaseExecutableMacosArm64
+./gradlew :benchmarks:runReleaseExecutableLinuxX64
+```
+
+Each line of the output gives the fastest of 100 samples and their median. Compare the fastest samples: other work on the computer makes a sample slower and never faster. A median far above the fastest sample means that the computer was busy.
+
 ## API files
 
 Each published module keeps its public API in `api/`. `check` compares the code with those API files and fails if they differ. After you change the public API on purpose, run `updateKotlinAbi` and commit the API files.

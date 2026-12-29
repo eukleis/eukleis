@@ -29,6 +29,16 @@ testVectors {
 
 The first argument is the name of a property that the `generateTestVectors` task writes for `commonTest`, in the package `dev.eukleis.<module>`. The second argument is the path of the file under `vectors/`. A `where` line keeps the cases that have one of its values under that name, and a case must pass every `where` line. `gcmDecrypt256.rsp` has 7,875 cases, and the two lines above keep 375 of them. For a JSON list, such as the `flags` of a Wycheproof case, a `where` line keeps the cases whose list has one of the values as an element. To accept several values for one name, give them in one line, as in `where("result", "valid", "acceptable")`: a second `where` line for the same name is an error. The build fails when a file has no test case, when none passes its `where` lines, or when a `where` line names a value that no test case has.
 
+### Files that are not published
+
+No published file covers the arithmetic below the curves. `curves/src/commonTest/vectors/modular_arithmetic.py` computes its expected results with Python's integers and writes the three CSV files next to it. After you change the script, run it and commit the files that it writes:
+
+```sh
+python3 curves/src/commonTest/vectors/modular_arithmetic.py
+```
+
+A module reads such a file by setting `file`, as `curves/build.gradle.kts` does. `vectors/SOURCES.md` does not list these files.
+
 ## Running a test on every case
 
 A test reads the property and runs on every case. Here `sha256` stands for the function under test:
