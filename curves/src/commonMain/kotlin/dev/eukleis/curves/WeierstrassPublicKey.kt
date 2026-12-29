@@ -5,6 +5,8 @@ import dev.eukleis.curves.weierstrass.WeierstrassCurve
 import dev.eukleis.curves.weierstrass.compress
 import dev.eukleis.curves.weierstrass.decodePoint
 import dev.eukleis.curves.weierstrass.encodePoint
+import dev.eukleis.curves.weierstrass.verifyDigest
+import dev.eukleis.hashes.sha256
 import kotlin.jvm.JvmOverloads
 
 /**
@@ -19,12 +21,10 @@ import kotlin.jvm.JvmOverloads
  * @param K the public keys of the curve, which is the class that extends this one
  * @param S the ECDSA signatures of the curve
  */
-// bytes are the key in one of its two forms. curveRequiresLowS is the rule of the curve for verify
-// and verifyDigest without requireLowS.
+// bytes are the key in one of its two forms.
 public abstract class WeierstrassPublicKey<K : WeierstrassPublicKey<K, S>, S : EcdsaSignature<K, S>> internal constructor(
     private val curve: WeierstrassCurve<*, *>,
     bytes: ByteArray,
-    private val curveRequiresLowS: Boolean,
 ) {
     private val uncompressed: ByteArray = encodePoint(curve.decodePoint(bytes))
 
@@ -53,7 +53,7 @@ public abstract class WeierstrassPublicKey<K : WeierstrassPublicKey<K, S>, S : E
      * The curve also decides about a signature with a high s. On secp256k1 the answer is false. On
      * P-256 a high s is as good as a low one, because other signers for P-256 do not keep s low.
      */
-    public fun verify(signature: S, message: ByteArray): Boolean = verify(signature, message, curveRequiresLowS)
+    public fun verify(signature: S, message: ByteArray): Boolean = verify(signature, message, curve.requiresLowS)
 
     /**
      * Whether [signature] is an ECDSA signature of the digest of [message] by the private key of
@@ -63,7 +63,8 @@ public abstract class WeierstrassPublicKey<K : WeierstrassPublicKey<K, S>, S : E
      * valid signature (r, s), the pair (r, n - s) is valid too, and this rule accepts one of the
      * two. Pass false to accept signatures from a signer that does not keep s low.
      */
-    public fun verify(signature: S, message: ByteArray, requireLowS: Boolean): Boolean = TODO()
+    public fun verify(signature: S, message: ByteArray, requireLowS: Boolean): Boolean =
+        verifyDigest(signature, sha256(message), requireLowS)
 
     /**
      * Whether [signature] is an ECDSA signature of [digest] by the private key of this public
@@ -77,7 +78,7 @@ public abstract class WeierstrassPublicKey<K : WeierstrassPublicKey<K, S>, S : E
      * @throws IllegalArgumentException when [digest] does not have its size
      */
     @Throws(IllegalArgumentException::class)
-    public fun verifyDigest(signature: S, digest: ByteArray): Boolean = verifyDigest(signature, digest, curveRequiresLowS)
+    public fun verifyDigest(signature: S, digest: ByteArray): Boolean = verifyDigest(signature, digest, curve.requiresLowS)
 
     /**
      * Whether [signature] is an ECDSA signature of [digest] by the private key of this public
@@ -89,7 +90,8 @@ public abstract class WeierstrassPublicKey<K : WeierstrassPublicKey<K, S>, S : E
      * @throws IllegalArgumentException when [digest] does not have its size
      */
     @Throws(IllegalArgumentException::class)
-    public fun verifyDigest(signature: S, digest: ByteArray, requireLowS: Boolean): Boolean = TODO()
+    public fun verifyDigest(signature: S, digest: ByteArray, requireLowS: Boolean): Boolean =
+        curve.verifyDigest(uncompressed, digest, signature.toCompact(), requireLowS)
 
     /** Whether [other] is a public key of the same curve and the same point. */
     final override fun equals(other: Any?): Boolean =

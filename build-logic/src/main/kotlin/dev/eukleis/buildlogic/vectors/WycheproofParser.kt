@@ -13,14 +13,7 @@ import groovy.json.JsonSlurperClassic
  * that the value is a list. The `header` and `notes` of the file are left out.
  */
 internal fun parseWycheproof(text: String): ParsedVectors {
-    if (text.isBlank()) invalid("not valid JSON: the file is empty")
-    val root = try {
-        // JsonSlurper reads an integer of more than 64 bits as another number. This parser keeps it.
-        JsonSlurperClassic().parseText(text)
-    } catch (e: JsonException) {
-        invalid("not valid JSON: ${e.message}")
-    }
-    val file = root as? Map<*, *>
+    val file = parseJson(text) as? Map<*, *>
 
     val groups = file?.get("testGroups").asList("\"testGroups\"").map { entry ->
         val group = entry.asObject("a test group")
@@ -53,7 +46,19 @@ private fun Any?.asList(what: String): List<*> = this as? List<*> ?: invalid("$w
 
 private fun Any?.asObject(what: String): Map<*, *> = this as? Map<*, *> ?: invalid("$what is not a JSON object")
 
-private fun flatten(name: String, value: Any?, into: MutableMap<String, String>, lists: MutableSet<String>) {
+// JsonListsParser.kt uses the two functions below too.
+
+internal fun parseJson(text: String): Any? {
+    if (text.isBlank()) invalid("not valid JSON: the file is empty")
+    return try {
+        // JsonSlurper reads an integer of more than 64 bits as another number. This parser keeps it.
+        JsonSlurperClassic().parseText(text)
+    } catch (e: JsonException) {
+        invalid("not valid JSON: ${e.message}")
+    }
+}
+
+internal fun flatten(name: String, value: Any?, into: MutableMap<String, String>, lists: MutableSet<String>) {
     when (value) {
         is Map<*, *> -> for ((member, nested) in value) flatten("$name.$member", nested, into, lists)
         is List<*> -> {

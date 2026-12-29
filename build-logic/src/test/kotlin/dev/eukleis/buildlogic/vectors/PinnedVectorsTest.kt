@@ -50,17 +50,20 @@ class PinnedVectorsTest {
      */
     @Test
     fun `the converter finds the number of test cases that SOURCES_md lists for each file`() {
-        val formats = mapOf("json" to VectorFormat.WYCHEPROOF, "rsp" to VectorFormat.RSP, "csv" to VectorFormat.CSV)
+        fun formatOf(path: String): VectorFormat = when (path.substringAfterLast('.')) {
+            "json" -> if (path.startsWith("wycheproof/")) VectorFormat.WYCHEPROOF else VectorFormat.JSON_LISTS
+            "rsp" -> VectorFormat.RSP
+            "csv" -> VectorFormat.CSV
+            else -> throw AssertionError("$path: this test knows no format for the file name. Add its extension to `formatOf`")
+        }
 
         // `null` for a licence. Every other file has test cases, so a row cannot skip this check with `-`.
         val found = listed.map { row ->
-            val name = row.path.substringAfterLast('/')
-            val cases = if (name == "LICENSE") {
+            val cases = if (row.path.substringAfterLast('/') == "LICENSE") {
                 null
             } else {
-                val format = formats[name.substringAfterLast('.')]
-                    ?: throw AssertionError("${row.path}: this test knows no format for the file name. Add its extension to `formats`")
-                readVectors(VectorRequest(row.path, format), File(folder, row.path).readText()).groups.sumOf { it.cases.size }
+                val request = VectorRequest(row.path, formatOf(row.path))
+                readVectors(request, File(folder, row.path).readText()).groups.sumOf { it.cases.size }
             }
             row.path to cases
         }

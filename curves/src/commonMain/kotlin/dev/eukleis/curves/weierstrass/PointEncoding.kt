@@ -35,22 +35,34 @@ internal fun <E : ModularInteger<E>, S : ModularInteger<S>> WeierstrassCurve<E, 
     }
 
     val x = requireNotNull(fieldElementFromBytes(bytes, 1)) { "x of the public key is p or more" }
+    val point = if (isCompressed) {
+        pointWithX(x, isOdd = first - EVEN_Y)
+    } else {
+        val y = requireNotNull(fieldElementFromBytes(bytes, 1 + BYTES)) { "y of the public key is p or more" }
+        pointWith(x, y)
+    }
+    return requireNotNull(point) { "the public key is not a point of $name" }
+}
+
+/** The point with [x] and [y], or null when the curve has no such point. */
+private fun <E : ModularInteger<E>, S : ModularInteger<S>> WeierstrassCurve<E, S>.pointWith(x: E, y: E): Point<E>? {
     val squareOfY = newFieldElement()
     setToSquareOfY(squareOfY, x)
+    val square = newFieldElement()
+    square.setToSquare(y)
+    return if (square.isEqualTo(squareOfY) == 1) newPoint().also { it.setToAffine(x, y) } else null
+}
 
-    val y: E
-    val isPoint: Int
-    if (isCompressed) {
-        y = newFieldElement()
-        isPoint = setToSquareRoot(y, squareOfY)
-        if (y.isOdd() != first - EVEN_Y) y.setToNegation(y)
-    } else {
-        y = requireNotNull(fieldElementFromBytes(bytes, 1 + BYTES)) { "y of the public key is p or more" }
-        val square = newFieldElement()
-        square.setToSquare(y)
-        isPoint = square.isEqualTo(squareOfY)
-    }
-    require(isPoint == 1) { "the public key is not a point of $name" }
+/**
+ * The point with [x] whose y is odd when [isOdd] is 1 and even when it is 0, or null when the
+ * curve has no point with [x]. The point is no secret.
+ */
+internal fun <E : ModularInteger<E>, S : ModularInteger<S>> WeierstrassCurve<E, S>.pointWithX(x: E, isOdd: Int): Point<E>? {
+    val squareOfY = newFieldElement()
+    setToSquareOfY(squareOfY, x)
+    val y = newFieldElement()
+    if (setToSquareRoot(y, squareOfY) == 0) return null
+    if (y.isOdd() != isOdd) y.setToNegation(y)
     return newPoint().also { it.setToAffine(x, y) }
 }
 

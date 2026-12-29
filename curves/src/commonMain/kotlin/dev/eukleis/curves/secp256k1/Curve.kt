@@ -6,11 +6,12 @@ import dev.eukleis.curves.weierstrass.PointArithmetic
 import dev.eukleis.curves.weierstrass.WeierstrassCurve
 
 /** secp256k1: y² = x³ + 7 */
-internal object Curve : WeierstrassCurve<FieldElement, Scalar>("secp256k1") {
+internal object Curve : WeierstrassCurve<FieldElement, Scalar>("secp256k1", requiresLowS = true) {
     override val a = FieldElement()
     override val b = element("0000000000000000000000000000000000000000000000000000000000000007")
     override val baseX = element("79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798")
     override val baseY = element("483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8")
+    override val order = element("fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141")
 
     override fun newFieldElement() = FieldElement()
 
@@ -18,7 +19,11 @@ internal object Curve : WeierstrassCurve<FieldElement, Scalar>("secp256k1") {
 
     override fun setToSquareRoot(result: FieldElement, number: FieldElement) = result.setToSquareRoot(number)
 
-    override fun scalarFromBytes(bytes: ByteArray) = Scalar.fromBytes(bytes)
+    override fun newScalar() = Scalar()
+
+    override fun scalarFromBytes(bytes: ByteArray, offset: Int) = Scalar.fromBytes(bytes, offset)
+
+    override fun scalarFromBytesReduced(bytes: ByteArray) = Scalar.fromBytesReduced(bytes)
 
     override fun newArithmetic(): PointArithmetic<FieldElement> = Arithmetic()
 

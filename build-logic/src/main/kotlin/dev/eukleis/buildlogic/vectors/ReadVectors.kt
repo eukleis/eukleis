@@ -7,6 +7,9 @@ enum class VectorFormat {
     /** A JSON file in the layout of Project Wycheproof. */
     WYCHEPROOF,
 
+    /** A JSON file whose test cases are objects in lists. */
+    JSON_LISTS,
+
     /** A NIST CAVP response file. */
     RSP,
 
@@ -58,6 +61,7 @@ internal fun readVectors(request: VectorRequest, text: String): ParsedVectors {
     val all = try {
         when (request.format) {
             VectorFormat.WYCHEPROOF -> parseWycheproof(text)
+            VectorFormat.JSON_LISTS -> parseJsonLists(text)
             VectorFormat.RSP -> parseRsp(text)
             VectorFormat.CSV -> parseCsv(text, request.idColumn)
         }

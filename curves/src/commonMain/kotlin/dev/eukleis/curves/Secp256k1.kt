@@ -2,6 +2,7 @@ package dev.eukleis.curves
 
 import dev.eukleis.core.randomBytes
 import dev.eukleis.curves.secp256k1.Curve
+import dev.eukleis.curves.weierstrass.derToCompact
 import dev.eukleis.curves.weierstrass.newPrivateKey
 import kotlin.jvm.JvmOverloads
 import kotlin.jvm.JvmStatic
@@ -28,7 +29,7 @@ public object Secp256k1 {
      * the Schnorr signatures of BIP-340.
      */
     public class PrivateKey private constructor(bytes: ByteArray) :
-        WeierstrassPrivateKey<PublicKey, Signature>(Curve, bytes, PublicKey::fromBytes) {
+        WeierstrassPrivateKey<PublicKey, Signature>(Curve, bytes, PublicKey::fromBytes, Signature::fromCompact) {
         /** The public key that BIP-340 uses: the x-coordinate of [publicKey]. */
         public val xOnlyPublicKey: XOnlyPublicKey
             get() = TODO()
@@ -91,7 +92,7 @@ public object Secp256k1 {
      * [WeierstrassPublicKey] has the encoding and the verification.
      */
     public class PublicKey private constructor(bytes: ByteArray) :
-        WeierstrassPublicKey<PublicKey, Signature>(Curve, bytes, curveRequiresLowS = true) {
+        WeierstrassPublicKey<PublicKey, Signature>(Curve, bytes) {
         public companion object {
             /**
              * The public key that [bytes] hold in the encoding of SEC 1: 33 bytes in compressed
@@ -114,7 +115,8 @@ public object Secp256k1 {
      * [EcdsaSignature] has the encodings and the recovery of the public key. A Schnorr signature
      * of BIP-340 is not of this class: it is an array of 64 bytes.
      */
-    public class Signature private constructor() : EcdsaSignature<PublicKey, Signature>() {
+    public class Signature private constructor(compact: ByteArray, recoveryId: Int?) :
+        EcdsaSignature<PublicKey, Signature>(Curve, compact, recoveryId, PublicKey::fromBytes) {
         public companion object {
             /**
              * The signature that [bytes] hold in compact form: r and then s, 32 bytes each, with
@@ -130,7 +132,8 @@ public object Secp256k1 {
             @JvmStatic
             @JvmOverloads
             @Throws(IllegalArgumentException::class)
-            public fun fromCompact(bytes: ByteArray, recoveryId: Int? = null): Signature = TODO()
+            public fun fromCompact(bytes: ByteArray, recoveryId: Int? = null): Signature =
+                Signature(bytes.copyOf(), recoveryId)
 
             /**
              * The signature that [bytes] hold in ASN.1 DER: a sequence of the two integers r and
@@ -150,7 +153,8 @@ public object Secp256k1 {
             @JvmStatic
             @JvmOverloads
             @Throws(IllegalArgumentException::class)
-            public fun fromDer(bytes: ByteArray, recoveryId: Int? = null): Signature = TODO()
+            public fun fromDer(bytes: ByteArray, recoveryId: Int? = null): Signature =
+                Signature(derToCompact(bytes), recoveryId)
         }
     }
 

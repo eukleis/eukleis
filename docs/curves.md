@@ -1,8 +1,8 @@
 # `curves`
 
-This page covers the keys and ECDH of secp256k1 and P-256. ECDSA and the Schnorr signatures of BIP-340 are declared and have no code yet: each of their functions throws a `NotImplementedError`.
+This page covers the keys, ECDSA and ECDH of secp256k1 and P-256. The Schnorr signatures of BIP-340 are declared and have no code yet: each of their functions throws a `NotImplementedError`.
 
-`Secp256k1` and `P256` have the same functions for keys and ECDH. A key of one curve does not compile in a call for the other.
+`Secp256k1` and `P256` have the same functions for keys, ECDSA and ECDH. A key or a signature of one curve does not compile in a call for the other.
 
 ## Keys
 
@@ -32,6 +32,60 @@ Both functions throw an `IllegalArgumentException` for anything else. `PublicKey
 
 `toString()` of a private key names the curve and holds no part of the key. Two objects with the same private key are not equal. To compare private keys, pass their bytes to `equalBytes` of `core`.
 
+## ECDSA
+
+```kotlin
+import dev.eukleis.curves.Secp256k1
+
+val privateKey = Secp256k1.PrivateKey.generate()
+val signature = privateKey.sign(message)
+val sent = signature.toCompact()                      // 64 bytes
+
+// The other party has the message, the 64 bytes and the public key.
+val received = Secp256k1.Signature.fromCompact(sent)
+val isValid = privateKey.publicKey.verify(received, message)
+```
+
+`sign` and `verify` hash the message with SHA-256. For a protocol with another hash, compute the 32 bytes yourself and call `signDigest` and `verifyDigest`. A digest that arrived together with the signature proves nothing, so compute it from the message.
+
+`sign` takes its nonce from the key and the message, as RFC 6979 describes. It needs no random source, and one message always gives the same signature. The second argument is 32 bytes that go into the computation of the nonce. With random ones, from `randomBytes`, two signatures of one message differ. That adds protection against an attacker who disturbs the computation or measures it many times.
+
+### Two valid signatures for one message
+
+For every valid signature (r, s), the pair (r, n - s) is valid too, and anyone can compute it. So do not use the bytes of a signature as an id of a message or a transaction. A protocol can allow only the one whose s is at most half of n, the low s:
+
+| | `sign` | `verify(signature, message)` |
+|---|---|---|
+| `Secp256k1` | always makes a low s | refuses a high s |
+| `P256` | leaves s as it is, high for about every second signature | accepts both |
+
+`verify(signature, message, requireLowS)` sets the rule for one call, and `signature.isLowS` tells which of the two a signature is.
+
+The rule stops other people from changing a signature. It does not stop the holder of the private key, who can sign the same message again with another nonce and get another signature with a low s. So a signature with a low s is no id either.
+
+### Bytes of a signature
+
+| Form | Bytes | Functions | Used by |
+|---|---|---|---|
+| compact | r and then s: 64 bytes | `toCompact`, `fromCompact` | JSON Web Tokens |
+| DER | an ASN.1 sequence of r and s: at most 72 bytes | `toDer`, `fromDer` | TLS, passkeys, Bitcoin transactions |
+
+`fromCompact` and `fromDer` throw an `IllegalArgumentException` when r or s is 0, or n or more. `fromDer` also refuses every encoding that is not DER, such as a length in a longer form than needed or bytes after the sequence. `verify` gets an object of `Signature`, so a signature that cannot be read never reaches it. Catch the exception where you would return false.
+
+### The public key from a signature
+
+`signature.recoverPublicKey(message)` computes the public key of the signer. It needs the recovery id, a number from 0 to 3. A signature from `sign` has one in `recoveryId`. No form of the bytes holds it, so send it next to them, and pass it back as the second argument:
+
+```kotlin
+val recoveryId = signature.recoveryId
+val publicKey = Secp256k1.Signature.fromCompact(sent, recoveryId).recoverPublicKey(message)
+check(publicKey == privateKey.publicKey)
+```
+
+**A key that comes back proves nothing by itself.** Random numbers as r and s give some key about every second time, for any message. Compare it with the key or the address that you expect. For `recoverPublicKeyFromDigest`, compute the digest from the message yourself: anyone can make a digest and a signature that give the key they want. Recovery accepts a high s on both curves, so check `isLowS` too when the protocol allows only a low s.
+
+Ethereum adds 27 or another number to the recovery id, so subtract it first. Then refuse everything except 0 and 1, as Ethereum does. `fromCompact` also takes 2 and 3, which stand for an x-coordinate of n or more, and recovery can give a key for them.
+
 ## ECDH
 
 Two parties that know each other's public key compute the same 32 bytes:
@@ -56,4 +110,4 @@ ECDH does not tell who the other party is. Someone who can replace the public ke
 
 ## Side channels
 
-For a valid private key, no branch and no memory address depends on the key. The source code was checked for this. For the multiplication of points, so was the machine code for macOS and Linux. Nobody has checked the machine code that a JVM or a JavaScript engine makes while the program runs.
+For a valid private key, no branch and no memory address depends on the key, or on the nonce of a signature. One thing about a nonce shows: whether signing had to go on to the next one, which happens about once in 2^32 signatures on P-256. The refused nonce is not used. The source code was checked for this. For the multiplication of points, so was the machine code for macOS and Linux. For signing, so was the machine code for macOS. Nobody has checked the machine code that a JVM or a JavaScript engine makes while the program runs.

@@ -19,7 +19,17 @@ testVectors {
     // with keys in SEC 1, so the tests take the keys above out of their ASN.1 structure.
     wycheproof("p256EcdhWycheproof", "wycheproof/ecdh_secp256r1_ecpoint_test.json")
 
-    // Not published files: modular_arithmetic.py and curve_points.py in the same folder write them.
+    wycheproof("secp256k1EcdsaDerWycheproof", "wycheproof/ecdsa_secp256k1_sha256_test.json")
+    wycheproof("secp256k1EcdsaP1363Wycheproof", "wycheproof/ecdsa_secp256k1_sha256_p1363_test.json")
+    wycheproof("secp256k1EcdsaBitcoinWycheproof", "wycheproof/ecdsa_secp256k1_sha256_bitcoin_test.json")
+    wycheproof("p256EcdsaDerWycheproof", "wycheproof/ecdsa_secp256r1_sha256_test.json")
+    wycheproof("p256EcdsaP1363Wycheproof", "wycheproof/ecdsa_secp256r1_sha256_p1363_test.json")
+    jsonLists("tinySecp256k1Ecdsa", "tiny-secp256k1/ecdsa.json")
+    rsp("p256Rfc6979", "rfc/rfc6979-p256-sha256.rsp")
+    rsp("p256Rfc6979Rejection", "cctv/rfc6979-p256-rejection.rsp")
+
+    // Not published files: modular_arithmetic.py, curve_points.py and ecdsa.py in the same folder
+    // write them.
     for ((name, path) in listOf(
         "modularNumbers" to "modular-numbers.csv",
         "modularPairs" to "modular-pairs.csv",
@@ -27,6 +37,9 @@ testVectors {
         "pointSums" to "point-sums.csv",
         "pointMultiples" to "point-multiples.csv",
         "pointDoubleMultiples" to "point-double-multiples.csv",
+        "ecdsaSignatures" to "ecdsa-signatures.csv",
+        "ecdsaNonces" to "ecdsa-nonces.csv",
+        "ecdsaRecoveries" to "ecdsa-recoveries.csv",
     )) {
         csv(name, path) {
             file = layout.projectDirectory.file("src/commonTest/vectors/$path")

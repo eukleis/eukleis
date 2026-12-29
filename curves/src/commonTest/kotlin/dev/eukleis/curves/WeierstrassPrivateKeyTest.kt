@@ -5,6 +5,7 @@ import dev.eukleis.testkit.hex
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 
 /** The tests of the private keys, which every curve shares. A class for each curve extends this one. */
 internal abstract class WeierstrassPrivateKeyTest<K : WeierstrassPublicKey<K, S>, S : EcdsaSignature<K, S>>(
@@ -105,20 +106,64 @@ internal abstract class WeierstrassPrivateKeyTest<K : WeierstrassPublicKey<K, S>
         }
     }
 
-    // Dummy tests: signing has no code yet. Each one calls a stub as a user of the library would,
-    // and expects the error of a stub.
-
     @Test
-    fun signIsNotImplementedYet() {
-        assertFailsWith<NotImplementedError> { curve.privateKeyFromBytes(privateKeyBytes).sign(message) }
+    fun theSignaturesOfDigestsMatch() {
+        curve.forEachCaseOf(ecdsaSignatures) { case ->
+            val extraEntropy = case["extraEntropy"].ifEmpty { null }?.let(::hex)
+            val signature = privateKey(case["d"]).signDigest(case.bytes("digest"), extraEntropy)
+
+            assertEquals(case["r"] + case["s"], bytesToHex(signature.toCompact()))
+            assertEquals(case.int("recoveryId"), signature.recoveryId)
+        }
+    }
+
+    // Without extra entropy too, so that both functions have the same default.
+    @Test
+    fun aSignatureOfAMessageIsOneOfItsSha256Digest() {
+        val privateKey = curve.privateKeyFromBytes(privateKeyBytes)
+        val extraEntropy = ByteArray(32) { 0x11 }
+
+        assertEquals(privateKey.signDigest(digest), privateKey.sign(message))
+        assertEquals(privateKey.signDigest(digest, extraEntropy), privateKey.sign(message, extraEntropy))
+        assertNotEquals(privateKey.sign(message), privateKey.sign(message, extraEntropy))
     }
 
     @Test
-    fun signDigestIsNotImplementedYet() {
-        val extraEntropy = ByteArray(32) { 0x11 }
-
-        assertFailsWith<NotImplementedError> {
-            curve.privateKeyFromBytes(privateKeyBytes).signDigest(digest, extraEntropy)
+    fun aNewKeyVerifiesItsSignatures() {
+        val privateKey = curve.generatePrivateKey()
+        for (size in listOf(0, 1, 32, 1000)) {
+            val message = ByteArray(size) { it.toByte() }
+            assertEquals(true, privateKey.publicKey.verify(privateKey.sign(message), message), "$size bytes")
         }
+    }
+
+    @Test
+    fun otherLengthsOfADigestAndOfExtraEntropyAreRefused() {
+        val privateKey = curve.privateKeyFromBytes(privateKeyBytes)
+        for (size in listOf(0, 20, 31, 33, 64)) {
+            val bytes = ByteArray(size)
+            val ofDigest = assertFailsWith<IllegalArgumentException> { privateKey.signDigest(bytes) }
+            assertEquals("a digest has 32 bytes, not $size", ofDigest.message)
+
+            for (sign in listOf({ privateKey.signDigest(digest, bytes) }, { privateKey.sign(message, bytes) })) {
+                val ofExtraEntropy = assertFailsWith<IllegalArgumentException> { sign() }
+                assertEquals("the extra entropy has 32 bytes, not $size", ofExtraEntropy.message)
+            }
+        }
+    }
+
+    // Signing overwrites its secrets, and none of these arrays is its own.
+    @Test
+    fun signingChangesNoArrayOfTheCallerAndNoKey() {
+        val privateKey = curve.privateKeyFromBytes(privateKeyBytes)
+        val message = ByteArray(32) { 1 }
+        val extraEntropy = ByteArray(32) { 2 }
+        val first = privateKey.signDigest(message, extraEntropy)
+        privateKey.sign(message, extraEntropy)
+
+        assertEquals("01".repeat(32), bytesToHex(message))
+        assertEquals("02".repeat(32), bytesToHex(extraEntropy))
+        assertEquals(bytesToHex(privateKeyBytes), bytesToHex(privateKey.toBytes()))
+        assertEquals(first, privateKey.signDigest(message, extraEntropy))
     }
 }

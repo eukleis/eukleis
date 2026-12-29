@@ -1,6 +1,8 @@
 package dev.eukleis.curves
 
 import dev.eukleis.core.bytesToHex
+import dev.eukleis.hashes.sha256
+import dev.eukleis.testkit.VectorCase
 import dev.eukleis.testkit.hex
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -118,36 +120,85 @@ internal abstract class WeierstrassPublicKeyTest<K : WeierstrassPublicKey<K, S>,
         assertEquals("${curve.name} public key 03$x", publicKey("03$x").toString())
     }
 
-    // Dummy tests: signatures have no code yet. Each one calls a stub as a user of the library
-    // would, and expects the error of a stub.
+    /** The key of a Wycheproof case for ECDSA. */
+    private fun publicKey(case: VectorCase): K = curve.publicKeyFromBytes(case.bytes("publicKey.uncompressed"))
 
-    private fun publicKey(): K = curve.pointWithSmallX.let { (x, y) -> publicKey("04$x$y") }
-
+    // Wycheproof does not ask for a low s in these two files.
     @Test
-    fun verifyIsNotImplementedYet() {
-        assertFailsWith<NotImplementedError> {
-            publicKey().verify(curve.signatureFromCompact(compactSignatureBytes), message)
+    fun theSignaturesOfWycheproofGetTheirResults() {
+        for ((vectors, read) in listOf(
+            curve.ecdsaDerVectors to curve.signatureFromDer,
+            curve.ecdsaP1363Vectors to curve.signatureFromCompact,
+        )) {
+            vectors.forEachCase { case ->
+                val isValid = signatureOrNull { read(case.bytes("sig"), null) }
+                    ?.let { publicKey(case).verify(it, case.bytes("msg"), requireLowS = false) }
+                assertEquals(case["result"] == "valid", isValid ?: false)
+            }
         }
     }
 
     @Test
-    fun verifyWithRequireLowSIsNotImplementedYet() {
-        assertFailsWith<NotImplementedError> {
-            publicKey().verify(curve.signatureFromCompact(compactSignatureBytes), message, requireLowS = false)
+    fun theCallerOrTheCurveDecidesAboutAHighS() {
+        val kinds = HashSet<Boolean>()
+        // One group of valid cases, because all of them take 14 s on JS.
+        curve.ecdsaDerVectors.forEachCase({ it["result"] == "valid" && "SpecialCaseHash" in it.list("flags") }) { case ->
+            val publicKey = publicKey(case)
+            val signature = curve.signatureFromDer(case.bytes("sig"), null)
+            val message = case.bytes("msg")
+            val isLow = signature.isLowS
+            kinds += isLow
+
+            assertEquals(isLow || !curve.requiresLowS, publicKey.verify(signature, message), "verify")
+            assertEquals(isLow, publicKey.verify(signature, message, requireLowS = true), "verify, true")
+            assertEquals(true, publicKey.verify(signature, message, requireLowS = false), "verify, false")
+
+            val digest = sha256(message)
+            assertEquals(isLow || !curve.requiresLowS, publicKey.verifyDigest(signature, digest), "verifyDigest")
+            assertEquals(isLow, publicKey.verifyDigest(signature, digest, requireLowS = true), "verifyDigest, true")
+            assertEquals(true, publicKey.verifyDigest(signature, digest, requireLowS = false), "verifyDigest, false")
+        }
+        assertEquals(setOf(true, false), kinds)
+    }
+
+    @Test
+    fun aSignatureIsOfOneDigestAndOneKey() {
+        // Not the point with the other y of the key: a signature of the digest 0 is of both keys.
+        val otherKey = curve.pointWithSmallX.let { (x, y) -> publicKey("04$x$y") }
+        curve.forEachCaseOf(ecdsaSignatures) { case ->
+            val signature = curve.signatureFromCompact(case.bytes("r") + case.bytes("s"), null)
+            val publicKey = curve.privateKeyFromBytes(case.bytes("d")).publicKey
+            val digest = case.bytes("digest")
+            assertEquals(true, publicKey.verifyDigest(signature, digest))
+
+            val otherDigest = digest.copyOf().also { it[31] = (it[31] + 1).toByte() }
+            assertEquals(false, otherKey.verifyDigest(signature, digest), "another key")
+            assertEquals(false, publicKey.verifyDigest(signature, otherDigest), "another digest")
         }
     }
 
     @Test
-    fun verifyDigestIsNotImplementedYet() {
-        assertFailsWith<NotImplementedError> {
-            publicKey().verifyDigest(curve.signatureFromCompact(compactSignatureBytes), digest)
-        }
-    }
-
-    @Test
-    fun verifyDigestWithRequireLowSIsNotImplementedYet() {
-        assertFailsWith<NotImplementedError> {
-            publicKey().verifyDigest(curve.signatureFromCompact(compactSignatureBytes), digest, requireLowS = false)
+    fun otherLengthsOfADigestAreRefused() {
+        val (x, y) = curve.pointWithSmallX
+        val signature = curve.signatureFromCompact(ByteArray(64) { 1 }, null)
+        for (size in listOf(0, 20, 31, 33, 64)) {
+            val message = "a digest has 32 bytes, not $size"
+            for (verify in listOf<(ByteArray) -> Boolean>(
+                { publicKey("04$x$y").verifyDigest(signature, it) },
+                { publicKey("04$x$y").verifyDigest(signature, it, requireLowS = true) },
+                { publicKey("04$x$y").verifyDigest(signature, it, requireLowS = false) },
+            )) {
+                val failure = assertFailsWith<IllegalArgumentException> { verify(ByteArray(size)) }
+                assertEquals(message, failure.message)
+            }
         }
     }
 }
+
+/** The signature that [read] returns, or null when it refuses the bytes. */
+internal fun <S> signatureOrNull(read: () -> S): S? =
+    try {
+        read()
+    } catch (_: IllegalArgumentException) {
+        null
+    }

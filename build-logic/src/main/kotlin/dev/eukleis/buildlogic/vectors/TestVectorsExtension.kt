@@ -37,6 +37,14 @@ abstract class TestVectorsExtension @Inject constructor(private val objects: Obj
         add(VectorFormat.WYCHEPROOF, propertyName, path, configure)
     }
 
+    /**
+     * A JSON file whose test cases are objects in lists, such as the file of tiny-secp256k1.
+     * The parameter `list` of a case is the path of its list, such as `invalid.sign`.
+     */
+    fun jsonLists(propertyName: String, path: String, configure: Action<in VectorSpec> = Action {}) {
+        add(VectorFormat.JSON_LISTS, propertyName, path, configure)
+    }
+
     /** A NIST CAVP response file, or a file written in that layout. */
     fun rsp(propertyName: String, path: String, configure: Action<in VectorSpec> = Action {}) {
         add(VectorFormat.RSP, propertyName, path, configure)

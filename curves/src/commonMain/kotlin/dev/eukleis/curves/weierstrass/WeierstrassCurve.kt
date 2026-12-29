@@ -7,10 +7,15 @@ import dev.eukleis.curves.modular.ModularInteger
  * point G.
  *
  * @property name the name of the curve in texts for the caller
+ * @property requiresLowS the rule of the curve about s of an ECDSA signature: whether signing makes
+ * s at most half of n, and verifying refuses a larger s when the caller does not decide
  * @param E the class of the numbers mod p
  * @param S the class of the numbers mod n
  */
-internal abstract class WeierstrassCurve<E : ModularInteger<E>, S : ModularInteger<S>>(val name: String) {
+internal abstract class WeierstrassCurve<E : ModularInteger<E>, S : ModularInteger<S>>(
+    val name: String,
+    val requiresLowS: Boolean,
+) {
     protected abstract val a: E
 
     protected abstract val b: E
@@ -20,6 +25,9 @@ internal abstract class WeierstrassCurve<E : ModularInteger<E>, S : ModularInteg
 
     /** y of G */
     protected abstract val baseY: E
+
+    /** n, which is below p on both curves */
+    abstract val order: E
 
     /**
      * The first use makes the table. That takes some milliseconds in a new JVM, and about 0.1 s
@@ -51,8 +59,17 @@ internal abstract class WeierstrassCurve<E : ModularInteger<E>, S : ModularInteg
         result.setToSum(result, b)
     }
 
-    /** The scalar that 32 bytes hold, with the highest first, or null when their number is n or more. */
-    abstract fun scalarFromBytes(bytes: ByteArray): S?
+    /** A new scalar, which is 0. */
+    abstract fun newScalar(): S
+
+    /**
+     * The scalar that the 32 bytes from [offset] hold, with the highest first, or null when their
+     * number is n or more.
+     */
+    abstract fun scalarFromBytes(bytes: ByteArray, offset: Int = 0): S?
+
+    /** The number that 32 bytes hold, with the highest first, mod n. */
+    abstract fun scalarFromBytesReduced(bytes: ByteArray): S
 
     abstract fun newArithmetic(): PointArithmetic<E>
 

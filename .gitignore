@@ -2,6 +2,7 @@
 .kotlin/
 build/
 node_modules/
+__pycache__/
 local.properties
 
 .idea/

@@ -2,6 +2,7 @@ package dev.eukleis.curves
 
 import dev.eukleis.core.randomBytes
 import dev.eukleis.curves.p256.Curve
+import dev.eukleis.curves.weierstrass.derToCompact
 import dev.eukleis.curves.weierstrass.newPrivateKey
 import kotlin.jvm.JvmOverloads
 import kotlin.jvm.JvmStatic
@@ -27,7 +28,7 @@ public object P256 {
      * [WeierstrassPrivateKey] has the public key, the export, ECDH and ECDSA.
      */
     public class PrivateKey private constructor(bytes: ByteArray) :
-        WeierstrassPrivateKey<PublicKey, Signature>(Curve, bytes, PublicKey::fromBytes) {
+        WeierstrassPrivateKey<PublicKey, Signature>(Curve, bytes, PublicKey::fromBytes, Signature::fromCompact) {
         public companion object {
             /**
              * A new private key from `randomBytes` of `eukleis-core`. Every number from 1 to n-1
@@ -59,7 +60,7 @@ public object P256 {
      * [WeierstrassPublicKey] has the encoding and the verification.
      */
     public class PublicKey private constructor(bytes: ByteArray) :
-        WeierstrassPublicKey<PublicKey, Signature>(Curve, bytes, curveRequiresLowS = false) {
+        WeierstrassPublicKey<PublicKey, Signature>(Curve, bytes) {
         public companion object {
             /**
              * The public key that [bytes] hold in the encoding of SEC 1: 33 bytes in compressed
@@ -81,7 +82,8 @@ public object P256 {
      *
      * [EcdsaSignature] has the encodings and the recovery of the public key.
      */
-    public class Signature private constructor() : EcdsaSignature<PublicKey, Signature>() {
+    public class Signature private constructor(compact: ByteArray, recoveryId: Int?) :
+        EcdsaSignature<PublicKey, Signature>(Curve, compact, recoveryId, PublicKey::fromBytes) {
         public companion object {
             /**
              * The signature that [bytes] hold in compact form: r and then s, 32 bytes each, with
@@ -95,7 +97,8 @@ public object P256 {
             @JvmStatic
             @JvmOverloads
             @Throws(IllegalArgumentException::class)
-            public fun fromCompact(bytes: ByteArray, recoveryId: Int? = null): Signature = TODO()
+            public fun fromCompact(bytes: ByteArray, recoveryId: Int? = null): Signature =
+                Signature(bytes.copyOf(), recoveryId)
 
             /**
              * The signature that [bytes] hold in ASN.1 DER: a sequence of the two integers r and
@@ -113,7 +116,8 @@ public object P256 {
             @JvmStatic
             @JvmOverloads
             @Throws(IllegalArgumentException::class)
-            public fun fromDer(bytes: ByteArray, recoveryId: Int? = null): Signature = TODO()
+            public fun fromDer(bytes: ByteArray, recoveryId: Int? = null): Signature =
+                Signature(derToCompact(bytes), recoveryId)
         }
     }
 }

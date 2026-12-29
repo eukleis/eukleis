@@ -1,0 +1,14 @@
+# An ECDSA signature on P-256 with SHA-256 whose first nonce of RFC 6979 is n or more, from
+# RFC6979/README.md of the Community Cryptography Test Vectors.
+# The README prints it as text. This file holds the same values in the layout of NIST's response
+# files, under the names of RFC 6979. x is the private key, Ux and Uy are the public key, and k is
+# the second nonce, which the signature uses. message is text, not hex.
+
+Count = 1
+x = c9afa9d845ba75166b5c215767b1d6934e50c3db36e89b127b8a622b120f6721
+Ux = 60fed4ba255a9d31c961eb74c6356d68c049b8923b61fa6ce669622e60f29fb6
+Uy = 7903fe1008b8bc99a41ae9e95628bc64f2f1b20c2d7e9f5177a3c294d4462299
+message = wv[vnX
+k = 2ae40df9d9dab61d688de3dcb9867a98ecc70dd4d6c0f6c228b6e4e0b18b29bc
+r = efd9073b652e76da1b5a019c0e4a2e3fa529b035a6abb91ef67f0ed7a1f21234
+s = 3db4706c9d9f4a4fe13bb5e08ef0fab53a57dbab2061c83a35fa411c68d2ba33

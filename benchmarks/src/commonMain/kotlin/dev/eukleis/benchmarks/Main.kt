@@ -12,8 +12,11 @@ import dev.eukleis.curves.weierstrass.WeierstrassCurve
 import dev.eukleis.curves.weierstrass.multiply
 import dev.eukleis.curves.weierstrass.multiplyAndAddVariableTime
 import dev.eukleis.curves.weierstrass.multiplyBase
+import dev.eukleis.curves.weierstrass.publicKeyOf
+import dev.eukleis.curves.weierstrass.signDigest
+import dev.eukleis.curves.weierstrass.verifyDigest
 
-/** Measures the arithmetic of the curves and the multiplications of points. */
+/** Measures the arithmetic of the curves, the multiplications of points, and ECDSA. */
 public fun main() {
     val x = ByteArray(32) { (7 * it + 1).toByte() }
     val y = ByteArray(32) { (11 * it + 5).toByte() }
@@ -43,6 +46,17 @@ private fun <E : ModularInteger<E>, S : ModularInteger<S>> measureCurve(name: St
     }
     measure("$name a*G + b*P", operations = 1) {
         curve.multiplyAndAddVariableTime(a, b, point).x.limbs[0]
+    }
+
+    val privateKey = a.toBytes()
+    val publicKey = curve.publicKeyOf(privateKey)
+    val digest = b.toBytes()
+    val signature = curve.signDigest(privateKey, digest, extraEntropy = null).compact
+    measure("$name sign", operations = 1) {
+        curve.signDigest(privateKey, digest, extraEntropy = null).recoveryId
+    }
+    measure("$name verify", operations = 1) {
+        if (curve.verifyDigest(publicKey, digest, signature, requireLowS = false)) 1 else 0
     }
 }
 

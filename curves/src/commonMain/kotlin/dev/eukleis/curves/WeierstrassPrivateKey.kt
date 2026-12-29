@@ -4,6 +4,8 @@ import dev.eukleis.curves.weierstrass.WeierstrassCurve
 import dev.eukleis.curves.weierstrass.publicKeyOf
 import dev.eukleis.curves.weierstrass.requirePrivateKey
 import dev.eukleis.curves.weierstrass.sharedSecret
+import dev.eukleis.curves.weierstrass.signDigest
+import dev.eukleis.hashes.sha256
 import kotlin.jvm.JvmOverloads
 
 /**
@@ -27,6 +29,7 @@ public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : 
     private val curve: WeierstrassCurve<*, *>,
     private val bytes: ByteArray,
     publicKeyFromBytes: (ByteArray) -> K,
+    private val signatureFromCompact: (ByteArray, Int?) -> S,
 ) {
     init {
         curve.requirePrivateKey(bytes)
@@ -77,12 +80,13 @@ public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : 
      *
      * @param extraEntropy bytes that go into the nonce as the additional data of RFC 6979,
      * section 3.6, or null for none. On both curves they are 32 bytes. With random bytes here,
-     * two signatures of one message differ.
+     * two signatures of one message differ. That adds protection against an attacker who disturbs
+     * the computation or measures it many times.
      * @throws IllegalArgumentException when [extraEntropy] does not have that size
      */
     @JvmOverloads
     @Throws(IllegalArgumentException::class)
-    public fun sign(message: ByteArray, extraEntropy: ByteArray? = null): S = TODO()
+    public fun sign(message: ByteArray, extraEntropy: ByteArray? = null): S = signDigest(sha256(message), extraEntropy)
 
     /**
      * Signs [digest] with ECDSA: the bytes that the caller computed from a message with a hash
@@ -97,7 +101,10 @@ public abstract class WeierstrassPrivateKey<K : WeierstrassPublicKey<K, S>, S : 
      */
     @JvmOverloads
     @Throws(IllegalArgumentException::class)
-    public fun signDigest(digest: ByteArray, extraEntropy: ByteArray? = null): S = TODO()
+    public fun signDigest(digest: ByteArray, extraEntropy: ByteArray? = null): S {
+        val signature = curve.signDigest(bytes, digest, extraEntropy)
+        return signatureFromCompact(signature.compact, signature.recoveryId)
+    }
 
     /** A text that names the curve and holds no part of the key. */
     final override fun toString(): String = "${curve.name} private key"

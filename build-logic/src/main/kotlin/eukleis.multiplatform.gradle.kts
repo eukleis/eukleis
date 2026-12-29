@@ -26,8 +26,9 @@ kotlin {
             testTask {
                 useMocha {
                     // The default is 2 s. A multiplication of a point takes some milliseconds on
-                    // JS, and one test makes hundreds of them.
-                    timeout = "60s"
+                    // JS, and one test makes thousands of them. The slowest test takes about 7 s,
+                    // and on a computer with much other work it took 53 s.
+                    timeout = "300s"
                 }
             }
         }

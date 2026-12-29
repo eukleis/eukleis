@@ -2,7 +2,7 @@
 
 The files in this folder are copies of published test vectors. The build compiles them into the tests, see [Test vectors](../docs/test-vectors.md).
 
-A file outside `rfc/` has the same bytes as the published file. A file in `rfc/` holds values from the text of an RFC, because the RFC has no file to copy.
+A file outside `rfc/` and `cctv/` has the same bytes as the published file. A file in those two folders holds values from a published text, because the publisher has no data file to copy.
 
 `./gradlew check` compares every file here with its row in the tables below. It fails when a file is missing from the tables, when its SHA-256 differs, or when the build finds another number of test cases in it. Only a file named `LICENSE` has `-` in the last column. Every other file needs its number of test cases.
 
@@ -22,6 +22,8 @@ A file outside `rfc/` has the same bytes as the published file. A file in `rfc/`
 | `wycheproof/ecdsa_secp256k1_sha256_bitcoin_test.json` | `d3729ce83ff9740c45e74921009a4061eff6c09185b8dd1225ccd06ac57048a4` | 464 |
 | `wycheproof/ecdsa_secp256k1_sha256_p1363_test.json` | `7a339efc7134fb2495cd32afdbd692e0f86427d3c24e9073f6a7d858bb8788d2` | 252 |
 | `wycheproof/ecdsa_secp256k1_sha256_test.json` | `43db761c0a2eae71fb0755d355d5130e28ce64a5b07846cf27e7072082597a81` | 476 |
+| `wycheproof/ecdsa_secp256r1_sha256_p1363_test.json` | `c60de693930e386c3a5472d08081623ef8504decc54b38ac01ec6b2a2575c986` | 262 |
+| `wycheproof/ecdsa_secp256r1_sha256_test.json` | `182db4f3e230f6f9fa9f800d2a614dede30284b8e8438bbfe1171905402e9332` | 484 |
 | `wycheproof/hkdf_sha256_test.json` | `bb2b462a38b251cb52a2aede706d6d4b62b26864f4e80c95497507ddb07c5f1e` | 86 |
 | `wycheproof/hmac_sha256_test.json` | `2d201cfa61d1bf95e6f5d07d96634b4a348b31e8eaa277ad7c8d09677b7a743f` | 174 |
 | `wycheproof/xchacha20_poly1305_test.json` | `a79de072571b90eb40c3a63ce0c7f75dcb4b62323c8870228e1f61dcc61d63a9` | 315 |
@@ -56,6 +58,33 @@ A file outside `rfc/` has the same bytes as the published file. A file in `rfc/`
 |---|---|---|
 | `bip-340/test-vectors.csv` | `34c9d1d9c3a88d524bc80778540dc43f8306ec249a7485293063c376db851c2d` | 19 |
 
+## tiny-secp256k1
+
+- Origin: <https://github.com/bitcoinjs/tiny-secp256k1>, file `tests/fixtures/ecdsa.json`
+- Commit: `e1fd7a77bb0ca87fb4726fb1fd4f424f30a04db9` of 2026-10-26
+- Licence: MIT. `tiny-secp256k1/LICENSE` is the copy from the same commit.
+
+RFC 6979 has no test vectors for secp256k1. This file has deterministic signatures of 32-byte digests on that curve, with a low s and the recovery id. `d` is the private key, and `m` is the digest. noble-curves has a version of the file without the recovery ids.
+
+The 2,062 test cases are 2,020 signatures in the list `valid`, 5 digests in `extraEntropy`, and 37 inputs in `invalid.sign`, `invalid.verify` and `invalid.recover` that a library has to refuse. A case of `extraEntropy` has six signatures of one digest, five of them with extra entropy. The file does not hold the extra entropy itself: `tests/ecdsa.js` of the same commit does.
+
+| File | SHA-256 | Test cases |
+|---|---|---|
+| `tiny-secp256k1/LICENSE` | `ae6f2b755062444d218c8de466a0c73b686f89285855353a2eae0ade5933d661` | - |
+| `tiny-secp256k1/ecdsa.json` | `b830aa30d0ab3b6c51440caffac9206b24ae5450a387a2db73789f5ce795595d` | 2062 |
+
+## Community Cryptography Test Vectors
+
+- Origin: <https://github.com/C2SP/CCTV>, file `RFC6979/README.md`
+- Commit: `fd8cecee5f7746d0c6b8c3f4530c8976d629cbfa` of 2023-12-22, the last commit that changed the file. The values were read from the file at `main` on 2026-12-30.
+- Licence: neither the file nor its folder states one, and the repository has no licence for all of its files. The file here holds the numbers and the message of the test vector, and none of the other text.
+
+The signature is on P-256 with SHA-256. Its first nonce of RFC 6979 is n or more, so a signer has to take the second one. For a random message, that happens about once in 2^32 signatures. A script read the values from the text and recomputed both nonces and the signature with Python's integers and its `hmac` module. All matched.
+
+| File | SHA-256 | Test cases |
+|---|---|---|
+| `cctv/rfc6979-p256-rejection.rsp` | `add8e57ae97ef69f8e14140abdc62a56976985b8b32c5a0e854e56db59f3bdca` | 1 |
+
 ## RFC 4231
 
 - Origin: section 4 of <https://www.rfc-editor.org/rfc/rfc4231.txt>, the HMAC-SHA-256 value of each of the seven test cases
@@ -80,11 +109,24 @@ The file uses the layout of NIST's response files and the names of the RFC. `Cou
 |---|---|---|
 | `rfc/rfc5869-hkdf-sha256.rsp` | `3268880d549fb2e9f28effe3b731e307ebc88831dcf5b487de0886bc8f5c535d` | 3 |
 
+## RFC 6979
+
+- Origin: appendix A.2.5 of <https://www.rfc-editor.org/rfc/rfc6979.txt>, the two signatures on P-256 with SHA-256
+- Commit: none. An RFC does not change after publication.
+- Licence: the RFC is Copyright (c) 2013 IETF Trust and the persons identified as the document authors, and subject to BCP 78. The file holds the keys, messages and numbers of the test vectors, and none of the RFC's prose.
+
+The file uses the layout of NIST's response files and the names of the RFC. A script read the values from the text of the RFC. It recomputed the public key, the nonces and the signatures with Python's integers and its `hmac` module, and all matched.
+
+| File | SHA-256 | Test cases |
+|---|---|---|
+| `rfc/rfc6979-p256-sha256.rsp` | `6e14ffcdd44e9cc2ac54b9c61c3a7906e502ee08e7a70083890ce4fddf7b0f8d` | 2 |
+
 ## Adding or changing a file
 
 1. Put the published copy in this folder, without opening it in an editor that changes line endings.
 2. Add or update its origin, its commit or download date, and its row above. `shasum -a 256 vectors/<file>` prints the SHA-256.
 3. Count its test cases with a tool other than the build, and write the number into the row. The check exists to catch a build that drops test cases, so a number taken from the build proves nothing.
    - Wycheproof file: `jq '[.testGroups[].tests[]] | length' vectors/<file>`
+   - Other JSON file, whose test cases are objects in lists: `jq '[.. | arrays | .[] | objects] | length' vectors/<file>`
    - Response file whose test cases start with `Count`: `grep -c '^Count = ' vectors/<file>`
 4. Run `./gradlew check`.
