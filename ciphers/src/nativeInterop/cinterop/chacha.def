@@ -99,21 +99,22 @@ HELPER void add_key_stream(const uint32_t *first_state, uint8_t *text, int32_t s
     memcpy(state, first_state, sizeof(state));
     state[COUNTER] = 1;
     int64_t at = 0;
-    for (; size - at >= LANES * BLOCK_SIZE; at += LANES * BLOCK_SIZE) {
-        xor_lanes(state, text + at);
+    /* 8 blocks take about as long as 2 single ones with AVX2, and as 4 with SSE2. */
+    for (; size - at > 3 * BLOCK_SIZE; at += LANES * BLOCK_SIZE) {
+        /* The end of the text goes through last. A second call of xor_lanes for it would double the stack of a debug program. */
+        uint8_t last[LANES * BLOCK_SIZE];
+        int64_t last_size = size - at < LANES * BLOCK_SIZE ? size - at : 0;
+        if (last_size) {
+            memset(last, 0, sizeof(last));
+            memcpy(last, text + at, last_size);
+        }
+        xor_lanes(state, last_size ? last : text + at);
+        if (last_size) memcpy(text + at, last, last_size);
         state[COUNTER] += LANES;
     }
-    /* 8 blocks take about as long as 2 single ones with AVX2, and as 4 with SSE2. */
-    if (size - at > 3 * BLOCK_SIZE) {
-        uint8_t last[LANES * BLOCK_SIZE] = {0};
-        memcpy(last, text + at, size - at);
-        xor_lanes(state, last);
-        memcpy(text + at, last, size - at);
-    } else {
-        for (; at < size; at += BLOCK_SIZE) {
-            xor_block(state, text + at, size - at < BLOCK_SIZE ? size - at : BLOCK_SIZE);
-            state[COUNTER]++;
-        }
+    for (; at < size; at += BLOCK_SIZE) {
+        xor_block(state, text + at, size - at < BLOCK_SIZE ? size - at : BLOCK_SIZE);
+        state[COUNTER]++;
     }
 }
 
@@ -260,12 +261,13 @@ ENTRY void make_tag(
 
 /*
  * Overwrites the part of the stack that the functions above have used. They leave the key, key
- * stream, text and powers of r there, also in copies that only the compiler makes. In a release
- * program that part is smaller than 3 KiB. In a debug program it is larger, and some of it stays.
- * The empty assembly keeps the compiler from leaving the zeros out.
+ * stream, text and powers of r there, also in copies that only the compiler makes. That part is
+ * smaller than 4 KiB, in release and in debug programs. Only a debug program on an x64 processor
+ * without AVX2 uses up to 6 KiB, and some of it stays there. The empty assembly keeps the compiler
+ * from leaving the zeros out.
  */
 ENTRY void clear_stack(void) {
-    uint8_t bytes[3072];
+    uint8_t bytes[4096];
     memset(bytes, 0, sizeof(bytes));
     __asm__ volatile("" : : "r"(bytes) : "memory");
 }

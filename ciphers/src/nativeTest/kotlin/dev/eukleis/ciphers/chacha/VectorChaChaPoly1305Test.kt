@@ -2,6 +2,8 @@
 
 package dev.eukleis.ciphers.chacha
 
+import dev.eukleis.ciphers.ChaCha20Poly1305
+import dev.eukleis.ciphers.XChaCha20Poly1305
 import dev.eukleis.ciphers.chacha.vectors.eukleis_poly1305
 import dev.eukleis.ciphers.rfc8439Poly1305
 import dev.eukleis.core.bytesToHex
@@ -25,7 +27,8 @@ class VectorChaChaPoly1305Test {
     // The Kotlin code gives the same results, only slower. So no test of a result notices which one runs.
     @Test
     fun theCiphersUseTheVectors() {
-        assertIs<VectorChaChaPoly1305>(fastestChaChaPoly1305(nonceSize = 12, ByteArray(32), ::ChaCha20))
+        assertIs<VectorChaChaPoly1305>(ChaCha20Poly1305(ByteArray(32)).algorithm)
+        assertIs<VectorChaChaPoly1305>(XChaCha20Poly1305(ByteArray(32)).algorithm)
     }
 
     // The C code computes 8 blocks of the key stream at a time, which are 512 bytes, and up to 3
