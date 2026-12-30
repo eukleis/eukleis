@@ -6,6 +6,8 @@ import dev.eukleis.ciphers.Aead
 import dev.eukleis.ciphers.Aes256Gcm
 import dev.eukleis.ciphers.ChaCha20Poly1305
 import dev.eukleis.ciphers.XChaCha20Poly1305
+import dev.eukleis.ciphers.aes.AesGcm
+import dev.eukleis.ciphers.aes.hardwareAesGcm
 import dev.eukleis.core.InternalEukleisApi
 import dev.eukleis.core.bytesToHex
 import dev.eukleis.core.equalBytes
@@ -27,8 +29,15 @@ import dev.eukleis.hashes.sha256
 private val key = ByteArray(32) { (7 * it + 90).toByte() }
 private val otherKey = ByteArray(32) { (5 * it + 40).toByte() }
 
-/** Long enough for each way that the ciphers take: pairs of blocks, single blocks, and a part of one. */
+/** Long enough for each way that the ciphers take: several blocks at once, single blocks, and a part of one. */
 private val message = ByteArray(300) { (3 * it).toByte() }
+
+/** AES-256-GCM with the AES instructions. The program ends on a processor that has none. */
+private class HardwareAes256Gcm(key: ByteArray) :
+    Aead(checkNotNull(hardwareAesGcm(Aes256Gcm.NONCE_SIZE, key)) { "this processor has no AES instructions" })
+
+/** AES-256-GCM in Kotlin code. */
+private class KotlinAes256Gcm(key: ByteArray) : Aead(AesGcm(Aes256Gcm.NONCE_SIZE, key))
 
 /** Each case computes something from a secret and returns a result that depends on the secret. */
 internal val cases: Map<String, () -> ByteArray> = buildMap {
@@ -53,7 +62,9 @@ internal val cases: Map<String, () -> ByteArray> = buildMap {
 
     putCipher("chaCha20Poly1305", ChaCha20Poly1305.NONCE_SIZE, ::ChaCha20Poly1305)
     putCipher("xChaCha20Poly1305", XChaCha20Poly1305.NONCE_SIZE, ::XChaCha20Poly1305)
-    putCipher("aes256Gcm", Aes256Gcm.NONCE_SIZE, ::Aes256Gcm)
+    // Aes256Gcm uses only one of the two on a computer. So each has cases of its own.
+    putCipher("aes256Gcm-instructions", Aes256Gcm.NONCE_SIZE, ::HardwareAes256Gcm)
+    putCipher("aes256Gcm-kotlin", Aes256Gcm.NONCE_SIZE, ::KotlinAes256Gcm)
 
     put("secp256k1-privateKey") { Secp256k1.PrivateKey.fromBytes(secretNumber(key)).toBytes() }
     putCurve("secp256k1", dev.eukleis.curves.secp256k1.Curve)

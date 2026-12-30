@@ -29,14 +29,19 @@
    src:ChaChaPoly1305.kt:44
 }
 {
-   aes256Gcm-right-tag-decrypts
+   aes256Gcm-kotlin-right-tag-decrypts
    Memcheck:Cond
    src:AesGcm.kt:49
 }
 {
-   aes256Gcm-right-tag-returns
+   aes256Gcm-kotlin-right-tag-returns
    Memcheck:Cond
    src:AesGcm.kt:51
+}
+{
+   aes256Gcm-instructions-right-tag
+   Memcheck:Cond
+   src:HardwareAesGcm.native.kt:49
 }
 {
    aead-right-tag

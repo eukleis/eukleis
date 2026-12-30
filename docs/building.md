@@ -41,11 +41,19 @@ constanttime/check.sh constanttime/build/bin/linuxX64/releaseExecutable/constant
 
 `constanttime/accepted.supp` lists the branches and addresses that may depend on a secret, such as the branch after the comparison of a tag. A comment says why they show no secret. An entry with `src:` names a line of the source code. When you move such a line, the check fails and prints the new number for the entry. After you add code that handles a secret, add a case to `Cases.kt`.
 
+`Aes256Gcm` runs C code or Kotlin code, depending on the processor. Each of the two has cases of its own. The cases for the C code need a processor with AES instructions.
+
 The check covers what the Kotlin/Native compiler makes for Linux, for the inputs of the cases. It does not notice:
 
 - a branch or an address in the code for the JVM, JS, Wasm and Apple systems
 - an instruction that takes longer for some numbers than for others
 - some branches that depend on whether a private key or a nonce is below n. Valgrind knows one bit of these numbers, which proves that they are. So it can miss a comparison of the first four bytes, as one number, with those of n
+
+## C code
+
+`Aes256Gcm` uses the AES instructions of the processor on native targets. The C code for them is in `ciphers/src/nativeInterop/cinterop/aes.def`, one file for x64 and arm64, and the Kotlin/Native compiler builds it. There is nothing else to install.
+
+The compiler builds C for Apple targets only on a Mac. So on Linux, `check` leaves out the Apple targets of `ciphers`, `bundle` and `benchmarks`, and takes their public API from the other targets.
 
 ## API files
 
