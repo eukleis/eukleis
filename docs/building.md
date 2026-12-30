@@ -47,6 +47,12 @@ The check covers what the Kotlin/Native compiler makes for Linux, for the inputs
 - an instruction that takes longer for some numbers than for others
 - some branches that depend on whether a private key or a nonce is below n. Valgrind knows one bit of these numbers, which proves that they are. So it can miss a comparison of the first four bytes, as one number, with those of n
 
+## C code
+
+`Aes256Gcm` uses the AES instructions of the processor on native targets. The C code for them is in `ciphers/src/nativeInterop/cinterop/aes.def`, one file for x64 and arm64, and the Kotlin/Native compiler builds it. There is nothing else to install.
+
+The compiler builds C for Apple targets only on a Mac. So on Linux, `check` leaves out the Apple targets of `ciphers`, `bundle` and `benchmarks`, and takes their public API from the other targets.
+
 ## API files
 
 Each published module keeps its public API in `api/`. `check` compares the code with those API files and fails if they differ. After you change the public API on purpose, run `updateKotlinAbi` and commit the API files.

@@ -5,12 +5,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-class Aes256GcmTest {
+class Aes256GcmTest : Aes256GcmVectorsTest(::Aes256Gcm)
+
+/** The published messages. [Aes256Gcm] uses the instructions of the processor where it can, so the Kotlin code has a test class too. */
+abstract class Aes256GcmVectorsTest(private val cipherOf: (key: ByteArray) -> Aead) {
     @Test
     fun theMessagesOfNistMatch() {
         var count = 0
         aes256GcmEncrypt.forEachCase { case ->
-            val encrypted = Aes256Gcm(case.bytes("Key")).encrypt(case.bytes("PT"), case.bytes("IV"), case.bytes("AAD"))
+            val encrypted = cipherOf(case.bytes("Key")).encrypt(case.bytes("PT"), case.bytes("IV"), case.bytes("AAD"))
             assertEquals(case["CT"] + case["Tag"], bytesToHex(encrypted))
             count++
         }
@@ -23,7 +26,7 @@ class Aes256GcmTest {
         var valid = 0
         var invalid = 0
         aes256GcmDecrypt.forEachCase { case ->
-            val cipher = Aes256Gcm(case.bytes("Key"))
+            val cipher = cipherOf(case.bytes("Key"))
             val ciphertext = case.bytes("CT") + case.bytes("Tag")
             if ("FAIL" in case) {
                 assertFailsWith<InvalidCiphertextException> { cipher.decrypt(ciphertext, case.bytes("IV"), case.bytes("AAD")) }
@@ -38,7 +41,7 @@ class Aes256GcmTest {
 
     @Test
     fun theMessagesOfWycheproofGetTheirResults() {
-        assertWycheproof(aes256GcmWycheproof, Aes256Gcm.NONCE_SIZE, valid = 39, ::Aes256Gcm)
+        assertWycheproof(aes256GcmWycheproof, Aes256Gcm.NONCE_SIZE, valid = 39, cipherOf)
     }
 
     // The messages in the files above have at most 33 blocks. This one has 65,543, so the counter
@@ -46,7 +49,7 @@ class Aes256GcmTest {
     @Test
     fun aMessageOfOneMebibyteMatches() {
         val message = ByteArray((1 shl 20) + 100)
-        val ciphertext = Aes256Gcm(ByteArray(32) { it.toByte() }).encrypt(message, nonce = ByteArray(12))
+        val ciphertext = cipherOf(ByteArray(32) { it.toByte() }).encrypt(message, nonce = ByteArray(12))
         val end = ciphertext.copyOfRange(message.size - 20, ciphertext.size)
         assertEquals("e358c78feddc5aeab1466efb3438696450d72ab3" + "bfa11e35a5710de1d10c55a9f0967a5d", bytesToHex(end))
     }

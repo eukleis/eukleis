@@ -35,7 +35,7 @@ The ciphertext has the encrypted bytes and then the tag, so it is 16 bytes longe
 
 Use `XChaCha20Poly1305` unless a protocol prescribes another cipher. `ChaCha20Poly1305` is the cipher of RFC 8439, and `Aes256Gcm` the one of NIST SP 800-38D. TLS 1.3 uses both, and makes each nonce from the number of the message.
 
-`Aes256Gcm` takes only keys of 32 bytes, nonces of 12 bytes and tags of 16 bytes. It is the slowest of the three. [AES-256-GCM](#aes-256-gcm) says why, and which ciphers of the platforms are faster.
+`Aes256Gcm` takes only keys of 32 bytes, nonces of 12 bytes and tags of 16 bytes. On native targets it uses the AES instructions of the processor. On the JVM, JS and Wasm it is the slowest of the three. [AES-256-GCM](#aes-256-gcm) says why, and which ciphers of the platforms are faster.
 
 A password is not a key. It needs a password hash, and Eukleis has none. The shared secret of a key exchange is not a key either. Pass it to `hkdfSha256` of `hashes` first.
 
@@ -90,19 +90,35 @@ On the JVM, the cipher of the JDK, `Cipher.getInstance("ChaCha20-Poly1305")`, is
 
 ### AES-256-GCM
 
-`Aes256Gcm` on the same computer:
+On macOS, iOS and Linux, `Aes256Gcm` uses the AES instructions of the processor. On an Intel Xeon with Linux, next to the Kotlin code that runs where a processor has no such instructions:
+
+| Linux x64 | 256 KiB | 64 bytes | New object |
+|---|---|---|---|
+| AES instructions | 2,690 MB/s | 300 ns | 0.2 µs |
+| Kotlin code | 113 MB/s | 1,110 ns | 1.8 µs |
+
+The speed on macOS, on iOS and on Linux arm64 is not measured yet.
+
+On the other targets it is Kotlin code. On the M5 Pro:
 
 | | 256 KiB | 64 bytes | New object |
 |---|---|---|---|
 | JVM | 200 MB/s | 620 ns | 1.0 µs |
-| macOS | 205 MB/s | 660 ns | 1.2 µs |
 | JS | 60 MB/s | 2,250 ns | 2.5 µs |
 | Wasm | 110 MB/s | 1,220 ns | 4.4 µs |
 
 A new object computes the round keys of AES once. So keep the object for the next message under the same key, which the check of the nonces needs too.
 
-AES replaces each byte by another one, and software often looks it up in a table. The time of a lookup can tell other programs on the computer something about the key. `Aes256Gcm` has no table. It computes the bytes with logic operations, for four blocks at once and on JS for two. It computes the hash of GCM without a table too.
+AES replaces each byte by another one, and software often looks it up in a table. The time of a lookup can tell other programs on the computer something about the key. `Aes256Gcm` has no table. The AES instructions need none. The Kotlin code computes the bytes with logic operations, for four blocks at once and on JS for two. It computes the hash of GCM without a table too.
 
-No branch and no memory address in `Aes256Gcm` depends on the key or on the bytes of a message. One thing shows: whether the tag was right in `decrypt`. The source code was checked for this, and so was the machine code for macOS. CI [checks the machine code](building.md#secrets-in-the-machine-code) for Linux x64 after each change. Nobody has checked the machine code that a JVM, a JavaScript engine or a Wasm engine makes while the program runs. The hash multiplies secret numbers, so its time can depend on them where the processor does not multiply in constant time. [BearSSL's list of processors](https://www.bearssl.org/ctmul.html) has no answer for 64-bit ARM.
+No branch and no memory address in `Aes256Gcm` depends on the key or on the bytes of a message. One thing shows: whether the tag was right in `decrypt`. The source code was checked for this, in Kotlin and in C. So was the machine code of the Kotlin code for macOS, and of the C code for Linux on x64 and arm64. CI [checks the machine code](building.md#secrets-in-the-machine-code) for Linux x64 after each change. Nobody has checked the machine code that a JVM, a JavaScript engine or a Wasm engine makes while the program runs. In the Kotlin code, the hash multiplies secret numbers, so its time can depend on them where the processor does not multiply in constant time. [BearSSL's list of processors](https://www.bearssl.org/ctmul.html) has no answer for 64-bit ARM.
 
-Most processors have instructions for AES and for this hash. Common Kotlin code cannot use them, and the ciphers of the platforms can. On the JVM, `Cipher.getInstance("AES/GCM/NoPadding")` encrypts 256 KiB at 5,240 MB/s, which is 26 times as fast. Its result has the same bytes as the one of `Aes256Gcm`, so the two parties can use different ones. Browsers and Node have AES-GCM in `crypto.subtle`, and Apple systems have it in CryptoKit. Use those for large data, and `Aes256Gcm` where one cipher has to run on every target.
+#### Why the JVM does not use the AES instructions
+
+Kotlin code cannot use the instructions itself. On native targets, `Aes256Gcm` calls a small piece of C for them. On the JVM, only the cipher of the JDK has them: `Cipher.getInstance("AES/GCM/NoPadding")` encrypts 256 KiB at 5,240 MB/s on the M5 Pro, which is 26 times as fast as `Aes256Gcm`.
+
+`Aes256Gcm` does not call that cipher, because it is not safe from the start. HotSpot, the usual JVM, first runs the Java code of the JDK, and compiles it after many calls. Only its second compiler, C2, puts in the AES instructions. Until then, AES in JDK 21 reads tables at places that depend on the key. On a processor without the instructions, it always does.
+
+Use the cipher of the JDK for large data when no other program on the computer can measure such times, or when they do not matter to you. Its result has the same bytes as the one of `Aes256Gcm`, so the two parties can use different ones.
+
+Browsers and Node have AES-GCM in `crypto.subtle`. It returns a promise, and `encrypt` returns the result itself, so `Aes256Gcm` cannot call it. Use it for large data on JS and Wasm.

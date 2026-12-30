@@ -1,6 +1,6 @@
 # Eukleis
 
-Pure Kotlin Multiplatform cryptography, with an API modelled on [noble](https://paulmillr.com/noble/). Say "YOO-klice", from Greek *eu* (good) and *kleis* (key).
+Kotlin Multiplatform cryptography, with an API modelled on [noble](https://paulmillr.com/noble/). It is written in Kotlin, and uses the AES instructions of the processor [where possible](#hardware-acceleration). Say "YOO-klice", from Greek *eu* (good) and *kleis* (key).
 
 > **Status:** early development, and nothing has been audited. `core`, `hashes`, `curves` and `ciphers` have every function that the table below lists.
 
@@ -18,6 +18,25 @@ Pure Kotlin Multiplatform cryptography, with an API modelled on [noble](https://
 | `constanttime` | not published | Check that the machine code has no branch that depends on a secret |
 
 Targets: JVM (Android apps use this one too), iOS and macOS on arm64, Linux on x64 and arm64, JS and Wasm.
+
+## Hardware acceleration
+
+Most processors have instructions for AES. They are much faster than other code for it, and read no table whose timing can tell something about the key. `Aes256Gcm` uses them where it can:
+
+| Target | `Aes256Gcm` runs on |
+|---|---|
+| macOS, iOS | the AES instructions |
+| Linux on x64 and arm64 | the AES instructions, or Kotlin code when the processor has none |
+| JVM, with Android | Kotlin code |
+| JS, Wasm | Kotlin code |
+
+The results are the same everywhere. On Linux x64, the instructions make long messages 24 times as fast.
+
+**Why the JVM stays on Kotlin code.** A JVM program reaches the instructions only through the cipher of the JDK. HotSpot, the usual JVM, uses them only once it has compiled that cipher, after many calls. Until then the JDK takes bytes from tables, at places that depend on the key. The time of such a read can tell other programs on the computer something about the key. The Kotlin code is slower, but has no such tables. If speed matters more to you, use the cipher of the JDK: [`ciphers`](docs/ciphers.md#aes-256-gcm) says how, and the two can read each other's messages.
+
+**Why JS and Wasm do too.** Browsers offer AES in `crypto.subtle`, which returns a promise. `encrypt` returns the result itself.
+
+The other algorithms are Kotlin code on every target.
 
 ## Documentation
 
