@@ -1,0 +1,47 @@
+package dev.eukleis.ciphers.chacha
+
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class ChaChaPoly1305ClearingTest {
+    private val nonce = ByteArray(12) { 7 }
+    private val plaintext = ByteArray(100) { 7 }
+    private val streams = mutableListOf<ChaCha20>()
+    private val cipher = ChaChaPoly1305(nonceSize = 12, key = ByteArray(32) { 7 }) { key, nonce ->
+        ChaCha20(key, nonce).also { streams += it }
+    }
+
+    @Test
+    fun encryptClearsItsKeyStream() {
+        cipher.encrypt(plaintext, nonce, ByteArray(0))
+
+        assertTheOnlyStreamIsClear()
+    }
+
+    @Test
+    fun decryptClearsItsKeyStream() {
+        val ciphertext = cipher.encrypt(plaintext, nonce, ByteArray(0))
+        streams.clear()
+
+        assertContentEquals(plaintext, cipher.decrypt(ciphertext, nonce, ByteArray(0)))
+
+        assertTheOnlyStreamIsClear()
+    }
+
+    @Test
+    fun decryptClearsItsKeyStreamWhenTheTagIsWrong() {
+        val ciphertext = cipher.encrypt(plaintext, nonce, ByteArray(0))
+        ciphertext[ciphertext.lastIndex]++
+        streams.clear()
+
+        assertNull(cipher.decrypt(ciphertext, nonce, ByteArray(0)))
+
+        assertTheOnlyStreamIsClear()
+    }
+
+    private fun assertTheOnlyStreamIsClear() {
+        assertEquals(mapOf("state" to 0, "block" to 0), nonZeroElements(streams.single()))
+    }
+}
