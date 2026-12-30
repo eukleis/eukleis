@@ -9,9 +9,9 @@ import dev.eukleis.ciphers.aes.instructions.eukleis_aes_gcm_add_key_stream
 import dev.eukleis.ciphers.aes.instructions.eukleis_aes_gcm_is_available
 import dev.eukleis.ciphers.aes.instructions.eukleis_aes_gcm_make_key
 import dev.eukleis.ciphers.aes.instructions.eukleis_aes_gcm_make_tag
+import dev.eukleis.ciphers.start
 import dev.eukleis.core.InternalEukleisApi
 import dev.eukleis.core.equalBytes
-import kotlinx.cinterop.CValuesRef
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.refTo
 
@@ -61,6 +61,3 @@ private class HardwareAesGcm(override val nonceSize: Int, key: ByteArray) : Aead
         return tag
     }
 }
-
-/** The address of the first byte. An empty array has none, and [refTo] throws for it. */
-private fun ByteArray.start(): CValuesRef<*>? = if (isEmpty()) null else refTo(0)

@@ -1,6 +1,6 @@
 # Axiomatic design review of the public API
 
-This page reviews the public API of `core`, `hashes`, `curves` and `ciphers` with Nam P. Suh's axiomatic design. It describes commit `18eed21de57eda5ffa60d7728e71cc7e9040ea5f`. The changes that F2, F6, F8 and F10 propose came after that commit. So did the C code for AES on native targets, and constraint C1 no longer holds for it.
+This page reviews the public API of `core`, `hashes`, `curves` and `ciphers` with Nam P. Suh's axiomatic design. It describes commit `18eed21de57eda5ffa60d7728e71cc7e9040ea5f`. The changes that F2, F6, F8 and F10 propose came after that commit. So did the C code for the ciphers on native targets, and constraint C1 no longer holds for it.
 
 No coupling in the API has to be removed. `core` is uncoupled. `hashes`, `curves`, `ciphers` and the four modules taken together are decoupled, which also satisfies the method. One design is coupled: an object of `Sha256` or `HmacSha256`. It should stay that way, because `digest()` clears the state of the object.
 

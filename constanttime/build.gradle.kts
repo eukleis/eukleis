@@ -10,9 +10,9 @@ apply(plugin = "org.jetbrains.kotlin.multiplatform")
 
 description = "Runs the code that handles secrets, for a check with Valgrind. Not published."
 
-// The arithmetic of curves is internal, and so are the two versions of AES-256-GCM in ciphers. Only
-// code of the same module can call them. So this module compiles a copy of the sources of both
-// modules in place of a dependency on them.
+// The arithmetic of curves is internal, and so are the versions of each cipher in ciphers. Only code
+// of the same module can call them. So this module compiles a copy of the sources of both modules in
+// place of a dependency on them.
 val copyCommonSources = tasks.register<Sync>("copyCommonSources") {
     val root = isolated.rootProject.projectDirectory
     from(root.dir("ciphers/src/commonMain/kotlin"), root.dir("curves/src/commonMain/kotlin"))
@@ -26,8 +26,10 @@ val copyLinuxSources = tasks.register<Sync>("copyLinuxSources") {
 
 configure<KotlinMultiplatformExtension> {
     for (target in listOf(linuxX64(), linuxArm64())) {
-        target.compilations.getByName("main").cinterops.create("aes") {
-            definitionFile.set(isolated.rootProject.projectDirectory.file("ciphers/src/nativeInterop/cinterop/aes.def"))
+        for (name in listOf("aes", "chacha")) {
+            target.compilations.getByName("main").cinterops.create(name) {
+                definitionFile.set(isolated.rootProject.projectDirectory.file("ciphers/src/nativeInterop/cinterop/$name.def"))
+            }
         }
         target.binaries.executable {
             entryPoint = "dev.eukleis.constanttime.main"

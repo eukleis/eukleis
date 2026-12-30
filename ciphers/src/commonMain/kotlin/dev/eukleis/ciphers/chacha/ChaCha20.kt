@@ -19,7 +19,8 @@ private const val COUNTER = 12
  * @param nonce 12 bytes
  */
 internal class ChaCha20(key: ByteArray, nonce: ByteArray, counter: Int = 0) {
-    private val state = initialState(key)
+    /** The state of section 2.3 of RFC 8439, for the next block. [clear] overwrites it. */
+    internal val state: IntArray = initialState(key)
 
     /** The words of the current block of the key stream. */
     private val block = IntArray(16)

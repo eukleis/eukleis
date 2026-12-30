@@ -32,7 +32,10 @@ import kotlin.jvm.JvmOverloads
  * Several threads can use one object at the same time. An object holds its key, which never
  * changes, and the nonces that [encrypt] got.
  */
-public abstract class Aead internal constructor(private val algorithm: AeadAlgorithm) {
+public abstract class Aead internal constructor(
+    /** Internal for a test, which checks that a cipher uses the fastest version on its target. */
+    internal val algorithm: AeadAlgorithm,
+) {
     private val usedNonces = NonceSet()
 
     // Each function below carries @Throws for the exceptions that its KDoc names. Without the

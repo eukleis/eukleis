@@ -76,28 +76,44 @@ All arguments are byte arrays, so the compiler accepts them in a wrong order. Na
 | | 256 KiB | 64 bytes |
 |---|---|---|
 | JVM | 730 MB/s | 280 ns |
-| macOS | 700 MB/s | 450 ns |
 | JS | 620 MB/s | 910 ns |
 | Wasm | 400 MB/s | 580 ns |
 
+On macOS, iOS and Linux, the cipher uses the vectors of the processor (SIMD) to compute 8 blocks of ChaCha20 at once. The M5 Pro with macOS, and an Intel Xeon and an Arm Neoverse N2 with Linux, next to the Kotlin code that ran there before:
+
+| | 256 KiB | 64 bytes |
+|---|---|---|
+| macOS, with NEON | 1,620 MB/s | 370 ns |
+| macOS, Kotlin code | 690 MB/s | 470 ns |
+| Linux x64, with AVX2 | 1,270 MB/s | 520 ns |
+| Linux x64, Kotlin code | 350 MB/s | 710 ns |
+| Linux arm64, with NEON | 610 MB/s | 1,170 ns |
+| Linux arm64, Kotlin code | 210 MB/s | 1,800 ns |
+
+An x64 processor without AVX2 uses SSE2, which is slower than AVX2. The speed on iOS is not measured yet.
+
 The `benchmarks` module measures both sizes. [Benchmarks](building.md#benchmarks) says how to run it.
 
-`decrypt` takes about as long. `XChaCha20Poly1305` needs 90 to 210 ns more for each message, because it derives a second key.
+`decrypt` takes about as long. Only for 64 bytes on macOS it takes longer, 460 ns. `XChaCha20Poly1305` needs 90 to 400 ns more for each message, because it derives a second key.
 
 On Wasm, a compiler option of the application brings the 580 ns down to about 390 ns. [Speed on Wasm](curves.md#speed-on-wasm) describes it and what it costs.
 
 On the JVM, the cipher of the JDK, `Cipher.getInstance("ChaCha20-Poly1305")`, is 1.9 times as fast for large messages: 1,370 MB/s for 256 KiB. The JDK has machine code of its own for this processor. With that code switched off, it reaches 520 MB/s. If you encrypt large data on the JVM, use the cipher of the JDK. It has no XChaCha20-Poly1305.
 
+`ChaCha20Poly1305` does not call that cipher itself. For 64 bytes, the one of the JDK takes 3 times as long on the Xeon. It also makes its own copies of the key, and Eukleis cannot overwrite those.
+
 ### AES-256-GCM
 
-On macOS, iOS and Linux, `Aes256Gcm` uses the AES instructions of the processor. On an Intel Xeon with Linux, next to the Kotlin code that runs where a processor has no such instructions:
+On macOS, iOS and Linux, `Aes256Gcm` uses the AES instructions of the processor. The same three computers, and the Kotlin code that runs where a processor has no such instructions:
 
-| Linux x64 | 256 KiB | 64 bytes | New object |
+| | 256 KiB | 64 bytes | New object |
 |---|---|---|---|
-| AES instructions | 2,690 MB/s | 300 ns | 0.2 µs |
-| Kotlin code | 113 MB/s | 1,110 ns | 1.8 µs |
+| macOS, AES instructions | 3,190 MB/s | 260 ns | 0.3 µs |
+| Linux x64, AES instructions | 2,690 MB/s | 300 ns | 0.2 µs |
+| Linux arm64, AES instructions | 1,080 MB/s | 870 ns | 0.7 µs |
+| Linux x64, Kotlin code | 113 MB/s | 1,110 ns | 1.8 µs |
 
-The speed on macOS, on iOS and on Linux arm64 is not measured yet.
+The speed on iOS is not measured yet.
 
 On the other targets it is Kotlin code. On the M5 Pro:
 
