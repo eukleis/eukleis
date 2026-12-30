@@ -19,14 +19,24 @@
 
 # Whether the tag is right. The caller gets the message or an exception.
 {
-   chaCha20Poly1305-right-tag-decrypts
+   chaCha20Poly1305-kotlin-right-tag-decrypts
    Memcheck:Cond
    src:ChaChaPoly1305.kt:42
 }
 {
-   chaCha20Poly1305-right-tag-returns
+   chaCha20Poly1305-kotlin-right-tag-returns
    Memcheck:Cond
    src:ChaChaPoly1305.kt:44
+}
+{
+   chaCha20Poly1305-vectors-right-tag-decrypts
+   Memcheck:Cond
+   src:VectorChaChaPoly1305.native.kt:63
+}
+{
+   chaCha20Poly1305-vectors-right-tag-returns
+   Memcheck:Cond
+   src:VectorChaChaPoly1305.native.kt:65
 }
 {
    aes256Gcm-kotlin-right-tag-decrypts

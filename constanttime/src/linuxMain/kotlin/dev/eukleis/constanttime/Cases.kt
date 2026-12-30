@@ -8,6 +8,10 @@ import dev.eukleis.ciphers.ChaCha20Poly1305
 import dev.eukleis.ciphers.XChaCha20Poly1305
 import dev.eukleis.ciphers.aes.AesGcm
 import dev.eukleis.ciphers.aes.hardwareAesGcm
+import dev.eukleis.ciphers.chacha.ChaCha20
+import dev.eukleis.ciphers.chacha.ChaChaPoly1305
+import dev.eukleis.ciphers.chacha.VectorChaChaPoly1305
+import dev.eukleis.ciphers.chacha.processorHasAvx2
 import dev.eukleis.core.InternalEukleisApi
 import dev.eukleis.core.bytesToHex
 import dev.eukleis.core.equalBytes
@@ -31,6 +35,15 @@ private val otherKey = ByteArray(32) { (5 * it + 40).toByte() }
 
 /** Long enough for each way that the ciphers take: several blocks at once, single blocks, and a part of one. */
 private val message = ByteArray(300) { (3 * it).toByte() }
+private val longMessage = ByteArray(700) { (3 * it).toByte() }
+
+/** ChaCha20-Poly1305 with the vectors of the processor. */
+private class VectorChaCha20Poly1305(key: ByteArray, usesAvx2: Boolean) :
+    Aead(VectorChaChaPoly1305(ChaCha20Poly1305.NONCE_SIZE, key, ::ChaCha20, usesAvx2))
+
+/** ChaCha20-Poly1305 in Kotlin code. */
+private class KotlinChaCha20Poly1305(key: ByteArray) :
+    Aead(ChaChaPoly1305(ChaCha20Poly1305.NONCE_SIZE, key, ::ChaCha20))
 
 /** AES-256-GCM with the AES instructions. The program ends on a processor that has none. */
 private class HardwareAes256Gcm(key: ByteArray) :
@@ -60,7 +73,14 @@ internal val cases: Map<String, () -> ByteArray> = buildMap {
     put("hmacSha256-longKey") { hmacSha256(secret(message), message) }
     put("hkdfSha256") { hkdfSha256(secret(key), salt = null, info = message, length = 80) }
 
-    putCipher("chaCha20Poly1305", ChaCha20Poly1305.NONCE_SIZE, ::ChaCha20Poly1305)
+    // ChaCha20Poly1305 uses only one of these on a computer.
+    putCipher("chaCha20Poly1305-kotlin", ChaCha20Poly1305.NONCE_SIZE, ::KotlinChaCha20Poly1305)
+    for (usesAvx2 in setOf(false, processorHasAvx2)) {
+        val name = "chaCha20Poly1305-" + if (usesAvx2) "avx2" else "baseline"
+        putCipher(name, ChaCha20Poly1305.NONCE_SIZE, { VectorChaCha20Poly1305(it, usesAvx2) })
+        // 8 blocks at once, and then single blocks. The other message has only the first of the two.
+        putCipher("$name-long", ChaCha20Poly1305.NONCE_SIZE, { VectorChaCha20Poly1305(it, usesAvx2) }, longMessage)
+    }
     putCipher("xChaCha20Poly1305", XChaCha20Poly1305.NONCE_SIZE, ::XChaCha20Poly1305)
     // Aes256Gcm uses only one of the two on a computer. So each has cases of its own.
     putCipher("aes256Gcm-instructions", Aes256Gcm.NONCE_SIZE, ::HardwareAes256Gcm)
@@ -76,12 +96,17 @@ internal val cases: Map<String, () -> ByteArray> = buildMap {
     putCurve("p256", dev.eukleis.curves.p256.Curve)
 }
 
-private fun MutableMap<String, () -> ByteArray>.putCipher(name: String, nonceSize: Int, cipherOf: (key: ByteArray) -> Aead) {
+private fun MutableMap<String, () -> ByteArray>.putCipher(
+    name: String,
+    nonceSize: Int,
+    cipherOf: (key: ByteArray) -> Aead,
+    plaintext: ByteArray = message,
+) {
     val nonce = ByteArray(nonceSize)
     val associatedData = message.copyOf(20)
-    put("$name-encrypt") { cipherOf(secret(key)).encrypt(secret(message), nonce, associatedData) }
+    put("$name-encrypt") { cipherOf(secret(key)).encrypt(secret(plaintext), nonce, associatedData) }
     put("$name-decrypt") {
-        val ciphertext = cipherOf(key).encrypt(message, nonce, associatedData)
+        val ciphertext = cipherOf(key).encrypt(plaintext, nonce, associatedData)
         cipherOf(secret(key)).decrypt(ciphertext, nonce, associatedData)
     }
 }

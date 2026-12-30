@@ -5,7 +5,7 @@ plugins {
     id("eukleis.vectors")
 }
 
-description = "AES-256-GCM, ChaCha20-Poly1305 and XChaCha20-Poly1305 in Kotlin, with the AES instructions of the processor on native targets"
+description = "AES-256-GCM, ChaCha20-Poly1305 and XChaCha20-Poly1305 in Kotlin, with the AES instructions and the vectors of the processor on native targets"
 
 testVectors {
     rsp("rfc8439ChaCha20Block", "rfc/rfc8439-chacha20-poly1305.rsp") {
@@ -66,9 +66,10 @@ kotlin {
         }
     }
 
-    // The C code in src/nativeInterop/cinterop/aes.def, which uses the AES instructions
+    // The C code in src/nativeInterop/cinterop: aes.def uses the AES instructions of the processor,
+    // and chacha.def its vectors.
     for (target in listOf(linuxX64(), linuxArm64(), macosArm64(), iosArm64(), iosSimulatorArm64())) {
-        target.compilations.getByName("main").cinterops.create("aes")
+        for (name in listOf("aes", "chacha")) target.compilations.getByName("main").cinterops.create(name)
     }
 
     compilerOptions {

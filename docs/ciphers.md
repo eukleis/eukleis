@@ -76,17 +76,29 @@ All arguments are byte arrays, so the compiler accepts them in a wrong order. Na
 | | 256 KiB | 64 bytes |
 |---|---|---|
 | JVM | 730 MB/s | 280 ns |
-| macOS | 700 MB/s | 450 ns |
 | JS | 620 MB/s | 910 ns |
 | Wasm | 400 MB/s | 580 ns |
 
+On macOS, iOS and Linux, the cipher uses the vectors of the processor (SIMD) to compute 8 blocks of ChaCha20 at once. An Intel Xeon and an Arm Neoverse N2 with Linux, next to the Kotlin code that ran there before:
+
+| | 256 KiB | 64 bytes |
+|---|---|---|
+| Linux x64, with AVX2 | 1,270 MB/s | 520 ns |
+| Linux x64, Kotlin code | 350 MB/s | 710 ns |
+| Linux arm64, with NEON | 610 MB/s | 1,050 ns |
+| Linux arm64, Kotlin code | 210 MB/s | 1,580 ns |
+
+An x64 processor without AVX2 uses SSE2, which is slower than AVX2. The speed on macOS and iOS is not measured yet.
+
 The `benchmarks` module measures both sizes. [Benchmarks](building.md#benchmarks) says how to run it.
 
-`decrypt` takes about as long. `XChaCha20Poly1305` needs 90 to 210 ns more for each message, because it derives a second key.
+`decrypt` takes about as long. `XChaCha20Poly1305` needs 90 to 370 ns more for each message, because it derives a second key.
 
 On Wasm, a compiler option of the application brings the 580 ns down to about 390 ns. [Speed on Wasm](curves.md#speed-on-wasm) describes it and what it costs.
 
 On the JVM, the cipher of the JDK, `Cipher.getInstance("ChaCha20-Poly1305")`, is 1.9 times as fast for large messages: 1,370 MB/s for 256 KiB. The JDK has machine code of its own for this processor. With that code switched off, it reaches 520 MB/s. If you encrypt large data on the JVM, use the cipher of the JDK. It has no XChaCha20-Poly1305.
+
+`ChaCha20Poly1305` does not call that cipher itself. For 64 bytes, the one of the JDK takes 3 times as long on the Xeon. It also makes its own copies of the key, and Eukleis cannot overwrite those.
 
 ### AES-256-GCM
 
