@@ -21,9 +21,10 @@ internal class ChaChaPoly1305(
     private val streamOf: (key: ByteArray, nonce: ByteArray) -> ChaCha20,
 ) : AeadAlgorithm {
     override fun encrypt(plaintext: ByteArray, nonce: ByteArray, associatedData: ByteArray): ByteArray {
+        // Before the key stream, because nothing clears the stream when there is no memory for this array.
+        val result = plaintext.copyOf(plaintext.size + TAG_SIZE)
         val stream = streamOf(key, nonce)
         val poly1305 = poly1305(stream)
-        val result = plaintext.copyOf(plaintext.size + TAG_SIZE)
         stream.xor(result, plaintext.size)
         stream.clear()
         tag(poly1305, associatedData, result, plaintext.size).copyInto(result, plaintext.size)
