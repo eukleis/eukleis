@@ -44,7 +44,7 @@ public fun main() {
 private fun measureCipher(name: String, nonceSize: Int, cipherOf: (key: ByteArray) -> Aead) {
     val key = ByteArray(32) { (7 * it + 1).toByte() }
     val nonce = ByteArray(nonceSize) { (11 * it + 5).toByte() }
-    for (size in listOf(64, 8192)) {
+    for (size in listOf(64, 8192, 262144)) {
         val plaintext = ByteArray(size) { (13 * it + 3).toByte() }
         // A new object for each message, because an object encrypts under a nonce only once.
         measure("$name encrypt $size bytes", operations = 1) {

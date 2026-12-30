@@ -29,7 +29,7 @@ internal fun measure(name: String, operations: Int, run: () -> Int) {
     }
 
     val samples = List(SAMPLES) { time(calls, run).toDouble(DurationUnit.NANOSECONDS) / calls / operations }.sorted()
-    println("${name.padEnd(38)}${text(samples.first())} ns   median ${text(samples[SAMPLES / 2])} ns")
+    println("${name.padEnd(40)}${text(samples.first())} ns   median ${text(samples[SAMPLES / 2])} ns")
 }
 
 private const val SAMPLES = 100

@@ -19,14 +19,44 @@ class Poly1305Test {
         assertEquals(8, count)
     }
 
-    // The largest sums and products, and a text without a pattern. Python's integers gave the tags.
+    // A key and a text of ones only, as one part and as parts of one block, and then a text without
+    // a pattern. Python's integers gave the tags.
     @Test
     fun theTagsOfLongTextsMatch() {
         val ones = ByteArray(32) { -1 }
         assertEquals("2827279b4c1d3e6b93286238199e131a", tag(ones, ByteArray(4096) { -1 }))
+        assertEquals("2827279b4c1d3e6b93286238199e131a", tag(ones, *Array(256) { ByteArray(16) { -1 } }))
 
         val key = ByteArray(32) { it.toByte() }
         assertEquals("a7c9892ffafc3b9e8082cb9f917e5bc5", tag(key, ByteArray(4096) { (it * it + 3 * it).toByte() }))
+    }
+
+    // From 128 bytes on, the code takes two blocks at a time. Python's integers gave the tags.
+    @Test
+    fun theTagsOfTextsWithAbout128BytesMatch() {
+        val tags = mapOf(
+            127 to "763371e10eda4d93a9660bcd096654ac",
+            128 to "16ef4ad9240ea0033813d6b5108b97b5",
+            144 to "05ea61fda6ce623268428461026ca6df",
+            160 to "13b76a979db3e2ad3065333169cd50b1",
+            175 to "c5791cff1ec309e6d01eb05b6c4d372f",
+        )
+        val key = ByteArray(32) { it.toByte() }
+        for ((size, tag) in tags) {
+            assertEquals(tag, tag(key, ByteArray(size) { (it * it + 3 * it).toByte() }), "$size bytes")
+        }
+    }
+
+    // Parts of one block take the code for single blocks. The first part stands for associated data.
+    @Test
+    fun aLongPartGivesTheTagOfItsBlocks() {
+        val key = ByteArray(32) { (it * it + 100).toByte() }
+        val first = ByteArray(16) { (it + 1).toByte() }
+        for (count in 1..20) {
+            val part = ByteArray(16 * count) { (it * it + 7 * it).toByte() }
+            val blocks = Array(count) { part.copyOfRange(16 * it, 16 * it + 16) }
+            assertEquals(tag(key, first, *blocks), tag(key, first, part), "$count blocks")
+        }
     }
 
     // At the end, the limbs can hold a number below 0 or above p, and the code takes the multiple of

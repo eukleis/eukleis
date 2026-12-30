@@ -72,13 +72,15 @@ All arguments are byte arrays, so the compiler accepts them in a wrong order. Na
 
 | | 256 KiB | 64 bytes |
 |---|---|---|
-| JVM | 470 MB/s | 330 ns |
-| macOS | 440 MB/s | 510 ns |
-| JS | 460 MB/s | 970 ns |
-| Wasm | 420 MB/s | 580 ns |
+| JVM | 730 MB/s | 280 ns |
+| macOS | 700 MB/s | 450 ns |
+| JS | 620 MB/s | 910 ns |
+| Wasm | 400 MB/s | 580 ns |
 
-`decrypt` takes about as long. `XChaCha20Poly1305` needs 70 to 200 ns more for each message, because it derives a second key.
+The `benchmarks` module measures both sizes. [Benchmarks](building.md#benchmarks) says how to run it.
 
-On Wasm, a compiler option of the application brings the 580 ns down to about 420 ns. [Speed on Wasm](curves.md#speed-on-wasm) describes it and what it costs.
+`decrypt` takes about as long. `XChaCha20Poly1305` needs 90 to 210 ns more for each message, because it derives a second key.
 
-On the JVM, the cipher of the JDK, `Cipher.getInstance("ChaCha20-Poly1305")`, is about three times as fast for large messages: 1,340 MB/s for 256 KiB. The JDK has machine code of its own for this processor. With that code switched off, it reaches 450 MB/s. If you encrypt large data on the JVM, use the cipher of the JDK. It has no XChaCha20-Poly1305.
+On Wasm, a compiler option of the application brings the 580 ns down to about 390 ns. [Speed on Wasm](curves.md#speed-on-wasm) describes it and what it costs.
+
+On the JVM, the cipher of the JDK, `Cipher.getInstance("ChaCha20-Poly1305")`, is 1.9 times as fast for large messages: 1,370 MB/s for 256 KiB. The JDK has machine code of its own for this processor. With that code switched off, it reaches 520 MB/s. If you encrypt large data on the JVM, use the cipher of the JDK. It has no XChaCha20-Poly1305.
