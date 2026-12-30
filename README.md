@@ -32,7 +32,7 @@ Most processors have instructions for AES. They are much faster than other code 
 
 The results are the same everywhere. On Linux x64, the instructions make long messages 24 times as fast.
 
-**Why the JVM stays on Kotlin code.** A JVM program reaches the instructions only through the cipher of the JDK. HotSpot, the usual JVM, uses them only once it has compiled that cipher, after many calls. Until then the JDK takes bytes from tables, at places that depend on the key. The time of such a read can tell other programs on the computer something about the key. The Kotlin code is slower, but has no such tables. If speed matters more to you, use the cipher of the JDK: [`ciphers`](docs/ciphers.md#aes-256-gcm) says how, and the two can read each other's messages.
+**Why the JVM stays on Kotlin code.** Kotlin code on a JVM cannot use the instructions itself, and the cipher of the JDK can. But HotSpot, the usual JVM, uses them only once it has compiled that cipher, after many calls. Until then the JDK takes bytes from tables, at places that depend on the key. The time of such a read can tell other programs on the computer something about the key. The Kotlin code is slower, but has no such tables. If speed matters more to you, use the cipher of the JDK: [`ciphers`](docs/ciphers.md#aes-256-gcm) says how, and the two can read each other's messages. Android has neither HotSpot nor that cipher, but it uses the same artifact, and so the Kotlin code too.
 
 **Why JS and Wasm do too.** Browsers offer AES in `crypto.subtle`, which returns a promise. `encrypt` returns the result itself.
 

@@ -1,5 +1,6 @@
 package dev.eukleis.ciphers.aes
 
+import dev.eukleis.ciphers.aesGcm
 import dev.eukleis.core.bytesToHex
 import kotlin.random.Random
 import kotlin.test.Test
@@ -16,7 +17,14 @@ class HardwareAesGcmTest {
     // Every processor that runs these tests has the instructions. If this fails, the check for them is wrong.
     private val hardware = assertNotNull(hardwareAesGcm(nonceSize = 12, key))
 
-    // The C code computes 8 blocks at a time, which are 128 bytes, and then single blocks.
+    // The Kotlin code gives the same results, only slower. So no test of a result notices which one runs.
+    @Test
+    fun aes256GcmUsesTheInstructions() {
+        assertEquals(hardware::class, aesGcm(key)::class)
+    }
+
+    // The C code computes 8 blocks at a time, which are 128 bytes, and then single blocks. No test
+    // has a text of 512 MiB or more, whose size in bits does not fit into 32 bits.
     @Test
     fun messagesOfEveryLengthMatch() {
         for (size in 0..300) assertSame(random.nextBytes(size), associatedData = ByteArray(0))

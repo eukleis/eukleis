@@ -115,10 +115,12 @@ No branch and no memory address in `Aes256Gcm` depends on the key or on the byte
 
 #### Why the JVM does not use the AES instructions
 
-Kotlin code cannot use the instructions itself. On native targets, `Aes256Gcm` calls a small piece of C for them. On the JVM, only the cipher of the JDK has them: `Cipher.getInstance("AES/GCM/NoPadding")` encrypts 256 KiB at 5,240 MB/s on the M5 Pro, which is 26 times as fast as `Aes256Gcm`.
+Kotlin code cannot use the instructions itself. On native targets, `Aes256Gcm` calls a small piece of C for them. On the JVM, the cipher of the JDK has them: `Cipher.getInstance("AES/GCM/NoPadding")` encrypts 256 KiB at 5,240 MB/s on the M5 Pro, which is 26 times as fast as `Aes256Gcm`.
 
 `Aes256Gcm` does not call that cipher, because it is not safe from the start. HotSpot, the usual JVM, first runs the Java code of the JDK, and compiles it after many calls. Only its second compiler, C2, puts in the AES instructions. Until then, AES in JDK 21 reads tables at places that depend on the key. On a processor without the instructions, it always does.
 
 Use the cipher of the JDK for large data when no other program on the computer can measure such times, or when they do not matter to you. Its result has the same bytes as the one of `Aes256Gcm`, so the two parties can use different ones.
+
+On Android, the same call gives another cipher, normally the one of [Conscrypt](https://github.com/google/conscrypt), which comes with the system and calls the C library BoringSSL. So the reason above does not apply there. `Aes256Gcm` is still Kotlin code on Android, because Android apps use the same artifact as other JVM programs. Nobody has measured the two ciphers there.
 
 Browsers and Node have AES-GCM in `crypto.subtle`. It returns a promise, and `encrypt` returns the result itself, so `Aes256Gcm` cannot call it. Use it for large data on JS and Wasm.

@@ -36,7 +36,8 @@ constructor(key: ByteArray) : Aead(aesGcm(key)) {
     }
 }
 
-private fun aesGcm(key: ByteArray): AeadAlgorithm {
+/** The version of the algorithm for this processor. It is internal for a test. */
+internal fun aesGcm(key: ByteArray): AeadAlgorithm {
     requireKeySize(key, Aes256Gcm.KEY_SIZE)
     return hardwareAesGcm(Aes256Gcm.NONCE_SIZE, key) ?: AesGcm(Aes256Gcm.NONCE_SIZE, key)
 }

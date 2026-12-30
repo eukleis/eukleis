@@ -8,9 +8,9 @@ import dev.eukleis.ciphers.AeadAlgorithm
  *
  * Only Kotlin/Native has it, because it can call C. The other targets always get null:
  *
- * - A JVM program reaches the instructions only through the cipher of the JDK. HotSpot uses them
- *   once its second compiler, C2, has compiled that cipher. Until then the JDK 21 reads tables, at
- *   places that depend on the key.
+ * - On the JVM, the cipher of the JDK can use the instructions. HotSpot does so once its second
+ *   compiler, C2, has compiled that cipher. Until then the JDK 21 reads tables, at places that
+ *   depend on the key. Android has another runtime and another cipher, but the same artifact.
  * - Browsers have them in `crypto.subtle`, which returns a promise, and `encrypt` returns bytes.
  *
  * @param key 32 bytes. The object does not keep the array.

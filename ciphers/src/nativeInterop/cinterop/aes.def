@@ -20,13 +20,16 @@ typedef uint64_t Halves __attribute__((vector_size(16)));
  * The part for each processor. aes_round is SubBytes, ShiftRows, MixColumns, and the XOR with the
  * round key. last_round leaves out MixColumns. multiply_low and multiply_high multiply the low and
  * the high halves of two blocks as polynomials.
+ *
+ * INSTRUCTIONS has noinline so that such a function has a part of the stack of its own, which
+ * clear_stack overwrites afterwards.
  */
 #if defined(__x86_64__)
 
 #include <cpuid.h>
 #include <immintrin.h>
 
-#define INSTRUCTIONS __attribute__((target("aes,pclmul,ssse3")))
+#define INSTRUCTIONS __attribute__((noinline, target("aes,pclmul,ssse3")))
 #define HELPER static inline __attribute__((always_inline, target("aes,pclmul,ssse3")))
 
 static int32_t has_instructions(void) {
@@ -48,7 +51,7 @@ HELPER Block multiply_high(Block x, Block y) { return (Block)_mm_clmulepi64_si12
 #include <sys/auxv.h>
 #endif
 
-#define INSTRUCTIONS __attribute__((target("aes")))
+#define INSTRUCTIONS __attribute__((noinline, target("aes")))
 #define HELPER static inline __attribute__((always_inline, target("aes")))
 
 static int32_t has_instructions(void) {
@@ -89,12 +92,6 @@ HELPER Block reverse_bytes(Block x) {
 
 HELPER Block swap_halves(Block x) {
     return __builtin_shufflevector(x, x, 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7);
-}
-
-/* Overwrites bytes with zeros. The empty assembly keeps the compiler from leaving that out. */
-HELPER void clear(uint8_t *bytes, int size) {
-    memset(bytes, 0, size);
-    __asm__ volatile("" : : "r"(bytes) : "memory");
 }
 
 /* AES for the first count blocks of x */
@@ -228,8 +225,6 @@ static INSTRUCTIONS void add_key_stream(const uint8_t *key, const uint8_t *nonce
             memcpy(last, text + at, size - at);
             for (int i = 0; i < BATCH; i++) store(last + 16 * i, load(last + 16 * i) ^ x[i]);
             memcpy(text + at, last, size - at);
-            /* It holds the text, and key stream after it. */
-            clear(last, sizeof(last));
         }
     }
 }
@@ -254,6 +249,17 @@ static INSTRUCTIONS void make_tag(
 }
 
 /*
+ * Overwrites the part of the stack that the functions above have used, which is less than 1 KiB.
+ * They leave key stream, text and powers of the key of GHASH there, also in copies that only the
+ * compiler makes. The empty assembly keeps the compiler from leaving the zeros out.
+ */
+static __attribute__((noinline)) void clear_stack(void) {
+    uint8_t bytes[1024];
+    memset(bytes, 0, sizeof(bytes));
+    __asm__ volatile("" : : "r"(bytes) : "memory");
+}
+
+/*
  * The functions for Kotlin. The tool cinterop leaves out a function that has a target attribute, so
  * these only call the functions above.
  */
@@ -262,11 +268,15 @@ static INSTRUCTIONS void make_tag(
 static int32_t eukleis_aes_gcm_is_available(void) { return has_instructions(); }
 
 /* Writes EUKLEIS_AES_GCM_KEY_SIZE bytes to result, which the next two functions take as their key. key has 32 bytes. */
-static void eukleis_aes_gcm_make_key(const void *key, void *result) { make_key(key, result); }
+static void eukleis_aes_gcm_make_key(const void *key, void *result) {
+    make_key(key, result);
+    clear_stack();
+}
 
 /* Encrypts or decrypts text in place. nonce has 12 bytes. */
 static void eukleis_aes_gcm_add_key_stream(const void *key, const void *nonce, void *text, int32_t size) {
     add_key_stream(key, nonce, text, size);
+    clear_stack();
 }
 
 /* Writes the tag of the associated data and the encrypted text, 16 bytes, to result. */
@@ -277,4 +287,5 @@ static void eukleis_aes_gcm_make_tag(
     void *result
 ) {
     make_tag(key, nonce, associated_data, associated_data_size, text, text_size, result);
+    clear_stack();
 }
