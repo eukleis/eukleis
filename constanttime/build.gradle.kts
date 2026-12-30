@@ -10,15 +10,25 @@ apply(plugin = "org.jetbrains.kotlin.multiplatform")
 
 description = "Runs the code that handles secrets, for a check with Valgrind. Not published."
 
-// The arithmetic of curves is internal, and only code of the same module can call it. So this
-// module compiles a copy of the sources of curves in place of a dependency on it.
-val copyCurvesSources = tasks.register<Sync>("copyCurvesSources") {
-    from(isolated.rootProject.projectDirectory.dir("curves/src/commonMain/kotlin"))
-    into(layout.buildDirectory.dir("generated/curves/commonMain/kotlin"))
+// The arithmetic of curves is internal, and so are the two versions of AES-256-GCM in ciphers. Only
+// code of the same module can call them. So this module compiles a copy of the sources of both
+// modules in place of a dependency on them.
+val copyCommonSources = tasks.register<Sync>("copyCommonSources") {
+    val root = isolated.rootProject.projectDirectory
+    from(root.dir("ciphers/src/commonMain/kotlin"), root.dir("curves/src/commonMain/kotlin"))
+    into(layout.buildDirectory.dir("generated/commonMain/kotlin"))
+}
+val copyLinuxSources = tasks.register<Sync>("copyLinuxSources") {
+    val root = isolated.rootProject.projectDirectory
+    from(root.dir("ciphers/src/word64Main/kotlin"), root.dir("ciphers/src/nativeMain/kotlin"))
+    into(layout.buildDirectory.dir("generated/linuxMain/kotlin"))
 }
 
 configure<KotlinMultiplatformExtension> {
     for (target in listOf(linuxX64(), linuxArm64())) {
+        target.compilations.getByName("main").cinterops.create("aes") {
+            definitionFile.set(isolated.rootProject.projectDirectory.file("ciphers/src/nativeInterop/cinterop/aes.def"))
+        }
         target.binaries.executable {
             entryPoint = "dev.eukleis.constanttime.main"
             // With debug information, Valgrind names the function and the line of each report, for
@@ -29,14 +39,19 @@ configure<KotlinMultiplatformExtension> {
 
     compilerOptions {
         allWarningsAsErrors.set(true)
+        // As in ciphers, for its expected class Word.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
     sourceSets.named("commonMain") {
-        kotlin.srcDir(copyCurvesSources)
+        kotlin.srcDir(copyCommonSources)
         dependencies {
-            implementation(project(":ciphers"))
             implementation(project(":core"))
             implementation(project(":hashes"))
         }
+    }
+    // The Kotlin plugin makes this source set after it has read this script.
+    sourceSets.matching { it.name == "linuxMain" }.configureEach {
+        kotlin.srcDir(copyLinuxSources)
     }
 }
