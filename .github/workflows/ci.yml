@@ -32,8 +32,9 @@ jobs:
       # Also checks the Gradle wrapper jar against Gradle's published checksums.
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          # The open-source cache. The default, `enhanced`, is a commercial library.
-          cache-provider: basic
+          # Starts from the last run on main. The open-source cache, `basic`, starts empty after each
+          # change of a build file. `enhanced` is a commercial library, free for public repositories.
+          cache-provider: enhanced
       # JVM, JS, Wasm and Linux x64 tests, and the public API check. Then the programs for the next
       # job.
       - run: ./gradlew check linkDebugTestLinuxArm64 :constanttime:linkReleaseExecutableLinuxArm64
@@ -92,7 +93,7 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-provider: basic
+          cache-provider: enhanced
       # The Linux job runs everything else, except for iosArm64 of ciphers. That target has no
       # tests, and Linux cannot compile the C code for it.
       - run: ./gradlew macosArm64Test iosSimulatorArm64Test :ciphers:compileKotlinIosArm64
