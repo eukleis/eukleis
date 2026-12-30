@@ -34,12 +34,38 @@ jobs:
         with:
           # The open-source cache. The default, `enhanced`, is a commercial library.
           cache-provider: basic
-      # JVM, JS, Wasm and Linux x64 tests, and the public API check.
-      - run: ./gradlew check
+      # JVM, JS, Wasm and Linux x64 tests, and the public API check. Then the test programs for the
+      # next job.
+      - run: ./gradlew check linkDebugTestLinuxArm64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-arm64-tests
+          path: '*/build/bin/linuxArm64/debugTest/test.kexe'
+          if-no-files-found: error
+          retention-days: 1
       # Fails when a branch or a memory address in the machine code depends on a secret.
       - run: ./gradlew :constanttime:linkReleaseExecutableLinuxX64
       - run: sudo apt-get update && sudo apt-get install --yes valgrind libc6-dbg
       - run: constanttime/check.sh constanttime/build/bin/linuxX64/releaseExecutable/constanttime.kexe
+
+  linux-arm64:
+    name: Linux arm64
+    # Kotlin 2.5.0 has no native compiler that runs on such a machine, so the Linux job builds the
+    # test programs, and this job only runs them.
+    needs: linux
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-arm64-tests
+      # An artifact does not keep the permission to run a file.
+      - run: |
+          for test in */build/bin/linuxArm64/debugTest/test.kexe; do
+            echo "$test"
+            chmod +x "$test"
+            "$test"
+          done
 
   apple:
     name: Apple silicon
