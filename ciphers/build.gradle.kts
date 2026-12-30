@@ -66,10 +66,21 @@ kotlin {
         }
     }
 
-    // The C code in src/nativeInterop/cinterop: aes.def uses the AES instructions of the processor,
-    // and chacha.def its vectors.
+    // The C code in src/nativeInterop/cinterop: aes.h uses the AES instructions of the processor, and
+    // chacha.h its vectors. A .def file has the functions that Kotlin calls. Those in
+    // src/nativeTest/cinterop are for tests only.
     for (target in listOf(linuxX64(), linuxArm64(), macosArm64(), iosArm64(), iosSimulatorArm64())) {
-        for (name in listOf("aes", "chacha")) target.compilations.getByName("main").cinterops.create(name)
+        for (name in listOf("aes", "chacha")) {
+            target.compilations.getByName("main").cinterops.create(name) {
+                includeDirs("src/nativeInterop/cinterop")
+            }
+        }
+        for (name in listOf("leftovers", "poly1305")) {
+            target.compilations.getByName("test").cinterops.create(name) {
+                definitionFile = layout.projectDirectory.file("src/nativeTest/cinterop/$name.def")
+                includeDirs("src/nativeInterop/cinterop")
+            }
+        }
     }
 
     compilerOptions {

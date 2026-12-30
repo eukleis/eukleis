@@ -51,9 +51,19 @@ The check covers what the Kotlin/Native compiler makes for Linux, for the inputs
 
 ## C code
 
-On native targets, the ciphers call C code in `ciphers/src/nativeInterop/cinterop`. `aes.def` uses the AES instructions of the processor, and `chacha.def` its vectors. Each is one file for x64 and arm64, and the Kotlin/Native compiler builds it. There is nothing else to install.
+On native targets, the ciphers call C code in `ciphers/src/nativeInterop/cinterop`. `aes.h` uses the AES instructions of the processor, and `chacha.h` its vectors. Each is one file for x64 and arm64, and the Kotlin/Native compiler builds it. There is nothing else to install.
 
 The compiler builds C for Apple targets only on a Mac. So on Linux, `check` leaves out the Apple targets of `ciphers`, `bundle` and `benchmarks`, and takes their public API from the other targets.
+
+`aes.def` and `chacha.def` hold the functions that Kotlin calls. Kotlin cannot make a C function `internal`, so a program that uses `ciphers` can call them too. Their packages start with `dev.eukleis.ciphers.internal`, and they can change in every version. The files under `api/` do not list them, so `check` does not notice a new one. Put every other function into a header, where Kotlin does not see it. A function that only tests need goes into a `.def` file in `ciphers/src/nativeTest/cinterop`.
+
+### What the C code clears
+
+The C code leaves copies of secrets on the stack and in the registers of the processor: keys, key stream and text. So each function in `aes.def` and `chacha.def` that gets a secret ends with `clear_stack`. It sets that part of the stack to zero, and every register that a function may change. The size of that part is a number in the code. A new compiler version or a larger function can need more.
+
+`HardwareAesGcmClearingTest` and `VectorChaChaPoly1305ClearingTest` notice that. They call each function with several random keys, and compare what it leaves on the stack and in the vector registers. A byte that changes with the key fails the test. The tests run in debug programs, which use more of the stack than release programs. When you add a function that gets a secret, add it to these tests.
+
+Kotlin code cannot do this. It overwrites its arrays of keys and key stream after use, but copies can stay on the stack and in registers. On the JVM, JS and Wasm, all code is Kotlin. On native targets, `hashes` and `curves` are Kotlin, and so are the code around the C functions and `Aes256Gcm` on a processor without AES instructions. On every target, a cipher object keeps its key in memory, and nothing overwrites the key when the object is no longer used.
 
 ## API files
 

@@ -4,11 +4,11 @@ package dev.eukleis.ciphers.aes
 
 import dev.eukleis.ciphers.AeadAlgorithm
 import dev.eukleis.ciphers.TAG_SIZE
-import dev.eukleis.ciphers.aes.instructions.EUKLEIS_AES_GCM_KEY_SIZE
-import dev.eukleis.ciphers.aes.instructions.eukleis_aes_gcm_add_key_stream
-import dev.eukleis.ciphers.aes.instructions.eukleis_aes_gcm_is_available
-import dev.eukleis.ciphers.aes.instructions.eukleis_aes_gcm_make_key
-import dev.eukleis.ciphers.aes.instructions.eukleis_aes_gcm_make_tag
+import dev.eukleis.ciphers.internal.aes.EUKLEIS_AES_GCM_KEY_SIZE
+import dev.eukleis.ciphers.internal.aes.eukleis_aes_gcm_add_key_stream
+import dev.eukleis.ciphers.internal.aes.eukleis_aes_gcm_is_available
+import dev.eukleis.ciphers.internal.aes.eukleis_aes_gcm_make_key
+import dev.eukleis.ciphers.internal.aes.eukleis_aes_gcm_make_tag
 import dev.eukleis.ciphers.start
 import dev.eukleis.core.InternalEukleisApi
 import dev.eukleis.core.equalBytes
@@ -22,7 +22,7 @@ internal actual fun hardwareAesGcm(nonceSize: Int, key: ByteArray): AeadAlgorith
     if (processorHasInstructions) HardwareAesGcm(nonceSize, key) else null
 
 /**
- * GCM with the functions of `aes.def`, which holds the C code.
+ * GCM with the functions of `aes.def`, which call the C code in `aes.h`.
  *
  * An object keeps the round keys and the key of GHASH, and nothing of a message. So several
  * threads can use it at the same time.

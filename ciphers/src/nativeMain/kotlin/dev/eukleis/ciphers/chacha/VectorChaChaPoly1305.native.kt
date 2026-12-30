@@ -4,10 +4,10 @@ package dev.eukleis.ciphers.chacha
 
 import dev.eukleis.ciphers.AeadAlgorithm
 import dev.eukleis.ciphers.TAG_SIZE
-import dev.eukleis.ciphers.chacha.vectors.eukleis_chacha20_add_key_stream
-import dev.eukleis.ciphers.chacha.vectors.eukleis_chacha20_has_avx2
-import dev.eukleis.ciphers.chacha.vectors.eukleis_chacha20_poly1305_encrypt
-import dev.eukleis.ciphers.chacha.vectors.eukleis_chacha20_poly1305_make_tag
+import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_add_key_stream
+import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_has_avx2
+import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_poly1305_encrypt
+import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_poly1305_make_tag
 import dev.eukleis.ciphers.start
 import dev.eukleis.core.InternalEukleisApi
 import dev.eukleis.core.equalBytes
@@ -24,7 +24,7 @@ internal actual fun vectorChaChaPoly1305(
 ): AeadAlgorithm? = VectorChaChaPoly1305(nonceSize, key, streamOf, processorHasAvx2)
 
 /**
- * ChaCha20-Poly1305 with the functions of `chacha.def`, which holds the C code.
+ * ChaCha20-Poly1305 with the functions of `chacha.def`, which call the C code in `chacha.h`.
  *
  * @param streamOf makes the state of the key stream. The C code computes the stream itself.
  * @param usesAvx2 whether the C code uses AVX2. Without it, the code runs on every processor.

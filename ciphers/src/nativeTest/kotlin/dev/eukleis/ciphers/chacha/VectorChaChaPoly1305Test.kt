@@ -4,7 +4,7 @@ package dev.eukleis.ciphers.chacha
 
 import dev.eukleis.ciphers.ChaCha20Poly1305
 import dev.eukleis.ciphers.XChaCha20Poly1305
-import dev.eukleis.ciphers.chacha.vectors.eukleis_poly1305
+import dev.eukleis.ciphers.poly1305.eukleis_poly1305
 import dev.eukleis.ciphers.rfc8439Poly1305
 import dev.eukleis.core.bytesToHex
 import dev.eukleis.testkit.hex

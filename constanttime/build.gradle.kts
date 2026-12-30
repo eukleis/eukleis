@@ -26,9 +26,11 @@ val copyLinuxSources = tasks.register<Sync>("copyLinuxSources") {
 
 configure<KotlinMultiplatformExtension> {
     for (target in listOf(linuxX64(), linuxArm64())) {
+        val folder = isolated.rootProject.projectDirectory.dir("ciphers/src/nativeInterop/cinterop")
         for (name in listOf("aes", "chacha")) {
             target.compilations.getByName("main").cinterops.create(name) {
-                definitionFile.set(isolated.rootProject.projectDirectory.file("ciphers/src/nativeInterop/cinterop/$name.def"))
+                definitionFile.set(folder.file("$name.def"))
+                includeDirs(folder)
             }
         }
         target.binaries.executable {

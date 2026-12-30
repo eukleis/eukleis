@@ -1,0 +1,14 @@
+package = dev.eukleis.ciphers.poly1305
+headers = chacha.h
+# Kotlin sees only what this file declares below, and nothing from a header.
+headerFilter = none
+---
+/*
+ * Writes the tag of text, and of zeros up to the end of a block, for a key of the test's choice. The
+ * library takes each key from the key stream instead. This function leaves secrets on the stack.
+ */
+static void eukleis_poly1305(const void *key, const void *text, int32_t text_size, void *result) {
+    Number powers[BATCH];
+    make_powers(key, text_size, powers);
+    finish(add_bytes((Number){0, 0, 0}, powers, text, text_size), key, result);
+}
