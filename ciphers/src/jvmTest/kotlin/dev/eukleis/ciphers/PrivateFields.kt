@@ -1,4 +1,4 @@
-package dev.eukleis.ciphers.chacha
+package dev.eukleis.ciphers
 
 import java.lang.reflect.Modifier
 
@@ -13,6 +13,7 @@ internal fun nonZeroElements(instance: Any): Map<String, Int> =
             field.isAccessible = true
             field.name to when (val array = field.get(instance)) {
                 is IntArray -> array.count { it != 0 }
+                is LongArray -> array.count { it != 0L }
                 is DoubleArray -> array.count { it != 0.0 }
                 else -> error("${field.name} is an array of another type")
             }

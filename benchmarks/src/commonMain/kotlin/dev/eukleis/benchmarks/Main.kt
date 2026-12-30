@@ -1,6 +1,7 @@
 package dev.eukleis.benchmarks
 
 import dev.eukleis.ciphers.Aead
+import dev.eukleis.ciphers.Aes256Gcm
 import dev.eukleis.ciphers.ChaCha20Poly1305
 import dev.eukleis.ciphers.XChaCha20Poly1305
 import dev.eukleis.curves.modular.ModularInteger
@@ -27,6 +28,7 @@ import dev.eukleis.curves.weierstrass.xOf
 public fun main() {
     measureCipher("ChaCha20-Poly1305", ChaCha20Poly1305.NONCE_SIZE, ::ChaCha20Poly1305)
     measureCipher("XChaCha20-Poly1305", XChaCha20Poly1305.NONCE_SIZE, ::XChaCha20Poly1305)
+    measureCipher("AES-256-GCM", Aes256Gcm.NONCE_SIZE, ::Aes256Gcm)
 
     val x = ByteArray(32) { (7 * it + 1).toByte() }
     val y = ByteArray(32) { (11 * it + 5).toByte() }

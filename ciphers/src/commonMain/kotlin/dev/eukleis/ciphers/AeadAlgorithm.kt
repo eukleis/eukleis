@@ -26,6 +26,11 @@ internal interface AeadAlgorithm {
 
 /** A copy of [key], which the caller cannot change or overwrite. Throws unless it has [size] bytes. */
 internal fun copyOfKey(key: ByteArray, size: Int): ByteArray {
-    require(key.size == size) { "a key has $size bytes, not ${key.size}" }
+    requireKeySize(key, size)
     return key.copyOf()
+}
+
+/** Throws an [IllegalArgumentException] unless [key] has [size] bytes. */
+internal fun requireKeySize(key: ByteArray, size: Int) {
+    require(key.size == size) { "a key has $size bytes, not ${key.size}" }
 }

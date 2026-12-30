@@ -30,10 +30,11 @@ A file outside `rfc/` and `cctv/` has the same bytes as the published file. A fi
 
 ## NIST CAVP
 
-- Origin: three archives of NIST's Cryptographic Algorithm Validation Program, the first two downloaded on 2026-12-28 and the third on 2026-12-29:
+- Origin: four archives of NIST's Cryptographic Algorithm Validation Program, the first two downloaded on 2026-12-28, the third on 2026-12-29 and the fourth on 2026-12-30:
   - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/shs/shabytetestvectors.zip>, SHA-256 `929ef80b7b3418aca026643f6f248815913b60e01741a44bba9e118067f4c9b8`, for the `SHA256` files
   - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/mac/gcmtestvectors.zip>, SHA-256 `f9fc479e134cde2980b3bb7cddbcb567b2cd96fd753835243ed067699f26a023`, for the `gcm` files
   - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/dss/186-4ecdsatestvectors.zip>, SHA-256 `fe47cc92b4cee418236125c9ffbcd9bb01c8c34e74a4ba195d954bcb72824752`, for `KeyPair.rsp`
+  - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/aes/KAT_AES.zip>, SHA-256 `a203b16c9246b2ebae31dee5de21a606be80cf78ceabaca37150236fa098eb60`, for the `ECB` files
 - Commit: none. NIST publishes the archives without version numbers. The first lines of each file give its CAVS version and the date NIST generated it.
 - Licence: the files state none. NIST is an agency of the United States government, and 17 U.S.C. 105 gives works of that government no copyright protection in the United States.
 
@@ -41,6 +42,10 @@ A file outside `rfc/` and `cctv/` has the same bytes as the published file. A fi
 
 | File | SHA-256 | Test cases |
 |---|---|---|
+| `nist-cavp/ECBGFSbox256.rsp` | `6b0800d4d666d57abaaa4ede64c9dbdbf5ab2239a13adcac5ce516516dedf526` | 10 |
+| `nist-cavp/ECBKeySbox256.rsp` | `010a648bfc725f0ea2bd6e9892c88498cd71d805bac84c3f93199e1d919aba03` | 32 |
+| `nist-cavp/ECBVarKey256.rsp` | `41026476e854b2e941804726300da7222c5f7ee5b28490a1e52c4ebfbb9dfc11` | 512 |
+| `nist-cavp/ECBVarTxt256.rsp` | `0be3b50f6b3e28e34e16f72d1acbcea4e3c240d725a32b30917b9e560e8ef24e` | 256 |
 | `nist-cavp/KeyPair.rsp` | `a85cc17bf78868326dffde6ebfc298987fe187606d406ba5dd417d491d67411d` | 165 |
 | `nist-cavp/SHA256LongMsg.rsp` | `6fac36f37360bcf74ffcf4465c18e30d6d5a04cc90885b901fc3130c16060974` | 64 |
 | `nist-cavp/SHA256Monte.rsp` | `29ea30c6bb4b84e425fb8c1d731c6bb852dac935825f2bd1143e5d3c4f10bfb9` | 101 |
@@ -152,5 +157,5 @@ The layout is that of the RFC 8439 file, and the same script read and recomputed
 3. Count its test cases with a tool other than the build, and write the number into the row. The check exists to catch a build that drops test cases, so a number taken from the build proves nothing.
    - Wycheproof file: `jq '[.testGroups[].tests[]] | length' vectors/<file>`
    - Other JSON file, whose test cases are objects in lists: `jq '[.. | arrays | .[] | objects] | length' vectors/<file>`
-   - Response file whose test cases start with `Count`: `grep -c '^Count = ' vectors/<file>`
+   - Response file whose test cases start with `Count` or `COUNT`: `grep -ci '^count = ' vectors/<file>`
 4. Run `./gradlew check`.

@@ -1,5 +1,6 @@
 package dev.eukleis.ciphers.chacha
 
+import dev.eukleis.ciphers.nonZeroElements
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

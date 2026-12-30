@@ -1,5 +1,8 @@
 package dev.eukleis.ciphers
 
+import dev.eukleis.ciphers.aes.Aes256
+import dev.eukleis.ciphers.aes.AesGcm
+import dev.eukleis.ciphers.aes.GhashKey
 import dev.eukleis.core.bytesToHex
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CyclicBarrier
@@ -57,6 +60,35 @@ class AeadThreadsTest {
         }
     }
 
+    // An array that an object used for each message would mix the messages of the threads.
+    @Test
+    fun threadsThatShareACipherGetTheirOwnCiphertexts() {
+        for (cipherOf in listOf(::ChaCha20Poly1305, ::Aes256Gcm)) {
+            val messages = 2000
+            val shared = cipherOf(key)
+            val ciphertexts = inThreads { number, wait ->
+                wait()
+                List(messages) { shared.encrypt(plaintext(number, it), nonce(messages * number + it)) }
+            }
+            for (number in 0 until THREADS) for (message in 0 until messages) {
+                val nonce = nonce(messages * number + message)
+                val expected = cipherOf(key).encrypt(plaintext(number, message), nonce)
+                assertEquals(bytesToHex(expected), bytesToHex(ciphertexts[number][message]), "${shared::class.simpleName}, $number, $message")
+            }
+        }
+    }
+
+    // The test above needs two threads that use such an array at the same time, and that takes luck.
+    // This one finds the array itself.
+    @Test
+    fun theObjectsOfAesThatThreadsShareHoldNoArrayButTheKeys() {
+        assertEquals(emptySet(), nonZeroElements(AesGcm(nonceSize = 12, key)).keys)
+        assertEquals(setOf("roundKeys"), nonZeroElements(Aes256(key)).keys)
+        assertEquals(setOf("words"), nonZeroElements(GhashKey(ByteArray(16))).keys)
+    }
+
+    private fun plaintext(number: Int, message: Int): ByteArray = ByteArray(100) { (number + message * it).toByte() }
+
     // If the object remembered one nonce and encrypted under another one, it would later encrypt
     // a second message under the other one.
     @Test
@@ -85,9 +117,12 @@ class AeadThreadsTest {
     // The tag must cover the same bytes that the function decrypts.
     @Test
     fun aCiphertextThatChangesDuringTheCallGivesThePlaintextOrNothing() {
+        for (cipher in listOf(ChaCha20Poly1305(key), Aes256Gcm(key))) assertDecryptsWhatTheTagCovers(cipher)
+    }
+
+    private fun assertDecryptsWhatTheTagCovers(cipher: Aead) {
         val nonce = ByteArray(12)
         val plaintext = ByteArray(256) { it.toByte() }
-        val cipher = ChaCha20Poly1305(key)
         val ciphertext = cipher.encrypt(plaintext, nonce)
         val changed = ciphertext.copyOf().also { for (index in plaintext.indices) it[index] = (it[index] + 1).toByte() }
 

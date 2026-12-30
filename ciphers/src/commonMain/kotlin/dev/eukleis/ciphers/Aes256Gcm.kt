@@ -1,5 +1,7 @@
 package dev.eukleis.ciphers
 
+import dev.eukleis.ciphers.aes.AesGcm
+
 /**
  * AES-256 in Galois/Counter Mode, which NIST SP 800-38D defines: a key of 32 bytes, a nonce of 12
  * bytes and a tag of 16 bytes.
@@ -17,7 +19,7 @@ package dev.eukleis.ciphers
 public class Aes256Gcm
 // Without @Throws, the exception for a key of another size ends a Swift program.
 @Throws(IllegalArgumentException::class)
-constructor(key: ByteArray) : Aead(aes256Gcm(key)) {
+constructor(key: ByteArray) : Aead(aesGcm(key)) {
     public companion object {
         /** The number of bytes in a key. */
         public const val KEY_SIZE: Int = 32
@@ -30,5 +32,7 @@ constructor(key: ByteArray) : Aead(aes256Gcm(key)) {
     }
 }
 
-// A stub until AES-256-GCM has its code. The constructor calls it, so the constructor throws.
-private fun aes256Gcm(key: ByteArray): AeadAlgorithm = TODO()
+private fun aesGcm(key: ByteArray): AeadAlgorithm {
+    requireKeySize(key, Aes256Gcm.KEY_SIZE)
+    return AesGcm(Aes256Gcm.NONCE_SIZE, key)
+}

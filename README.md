@@ -2,7 +2,7 @@
 
 Pure Kotlin Multiplatform cryptography, with an API modelled on [noble](https://paulmillr.com/noble/). Say "YOO-klice", from Greek *eu* (good) and *kleis* (key).
 
-> **Status:** early development, and nothing has been audited. `core`, `hashes` and `curves` work, and so do the two ChaCha20 ciphers of `ciphers`. AES-256-GCM is only declared: the constructor of `Aes256Gcm` throws a `NotImplementedError`.
+> **Status:** early development, and nothing has been audited. `core`, `hashes`, `curves` and `ciphers` have every function that the table below lists.
 
 ## Modules
 
@@ -25,7 +25,7 @@ For users of the library:
 - [`core`](docs/core.md): the four functions, and the random source of each platform
 - [`hashes`](docs/hashes.md): SHA-256, HMAC-SHA256 and HKDF-SHA256, and the speed of SHA-256 on the JVM
 - [`curves`](docs/curves.md): keys, ECDSA and ECDH on secp256k1 and P-256, the Schnorr signatures of BIP-340, and the speed on Wasm
-- [`ciphers`](docs/ciphers.md): XChaCha20-Poly1305 and ChaCha20-Poly1305, and the rules for nonces
+- [`ciphers`](docs/ciphers.md): XChaCha20-Poly1305, ChaCha20-Poly1305 and AES-256-GCM, the rules for nonces, and the speed
 
 For contributors:
 

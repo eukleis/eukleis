@@ -1,6 +1,6 @@
 # `ciphers`
 
-This page covers XChaCha20-Poly1305 and ChaCha20-Poly1305. `Aes256Gcm` has the same functions and is only declared: its constructor throws a `NotImplementedError`.
+The module has three ciphers with the same functions: XChaCha20-Poly1305, ChaCha20-Poly1305 and AES-256-GCM.
 
 ```kotlin
 import dev.eukleis.ciphers.InvalidCiphertextException
@@ -31,14 +31,17 @@ The ciphertext has the encrypted bytes and then the tag, so it is 16 bytes longe
 |---|---|---|---|
 | `XChaCha20Poly1305` | 32 bytes | 24 bytes | for any number of messages |
 | `ChaCha20Poly1305` | 32 bytes | 12 bytes | for at most 2^32 messages under one key |
+| `Aes256Gcm` | 32 bytes | 12 bytes | for at most 2^32 messages under one key |
 
-Use `XChaCha20Poly1305` unless a protocol prescribes another cipher. `ChaCha20Poly1305` is the cipher of RFC 8439. TLS 1.3 uses it, and makes each nonce from the number of the message.
+Use `XChaCha20Poly1305` unless a protocol prescribes another cipher. `ChaCha20Poly1305` is the cipher of RFC 8439, and `Aes256Gcm` the one of NIST SP 800-38D. TLS 1.3 uses both, and makes each nonce from the number of the message.
+
+`Aes256Gcm` takes only keys of 32 bytes, nonces of 12 bytes and tags of 16 bytes. It is the slowest of the three. [AES-256-GCM](#aes-256-gcm) says why, and which ciphers of the platforms are faster.
 
 A password is not a key. It needs a password hash, and Eukleis has none. The shared secret of a key exchange is not a key either. Pass it to `hkdfSha256` of `hashes` first.
 
 ## One nonce, one message
 
-Two messages under one key and one nonce break both ciphers. An attacker who sees them learns the XOR of the two messages and can forge others. So `encrypt` remembers each nonce it got and throws an `IllegalStateException` for one that comes again. It does so for the same message too, and when two threads pass one nonce at the same time.
+Two messages under one key and one nonce break every cipher here. An attacker who sees them learns the XOR of the two messages and can forge others. With AES-256-GCM, the attacker can then change every other message under that key too, whatever its nonce is. So `encrypt` remembers each nonce it got and throws an `IllegalStateException` for one that comes again. It does so for the same message too, and when two threads pass one nonce at the same time.
 
 An object knows only its own nonces. It cannot notice these mistakes:
 
@@ -84,3 +87,22 @@ The `benchmarks` module measures both sizes. [Benchmarks](building.md#benchmarks
 On Wasm, a compiler option of the application brings the 580 ns down to about 390 ns. [Speed on Wasm](curves.md#speed-on-wasm) describes it and what it costs.
 
 On the JVM, the cipher of the JDK, `Cipher.getInstance("ChaCha20-Poly1305")`, is 1.9 times as fast for large messages: 1,370 MB/s for 256 KiB. The JDK has machine code of its own for this processor. With that code switched off, it reaches 520 MB/s. If you encrypt large data on the JVM, use the cipher of the JDK. It has no XChaCha20-Poly1305.
+
+### AES-256-GCM
+
+`Aes256Gcm` on the same computer:
+
+| | 256 KiB | 64 bytes | New object |
+|---|---|---|---|
+| JVM | 200 MB/s | 620 ns | 1.0 µs |
+| macOS | 205 MB/s | 660 ns | 1.2 µs |
+| JS | 60 MB/s | 2,250 ns | 2.5 µs |
+| Wasm | 110 MB/s | 1,220 ns | 4.4 µs |
+
+A new object computes the round keys of AES once. So keep the object for the next message under the same key, which the check of the nonces needs too.
+
+AES replaces each byte by another one, and software often looks it up in a table. The time of a lookup can tell other programs on the computer something about the key. `Aes256Gcm` has no table. It computes the bytes with logic operations, for four blocks at once and on JS for two. It computes the hash of GCM without a table too.
+
+No branch and no memory address in `Aes256Gcm` depends on the key or on the bytes of a message. One thing shows: whether the tag was right in `decrypt`. The source code was checked for this, and so was the machine code for macOS. Nobody has checked the machine code that a JVM, a JavaScript engine or a Wasm engine makes while the program runs. The hash multiplies secret numbers, so its time can depend on them where the processor does not multiply in constant time. [BearSSL's list of processors](https://www.bearssl.org/ctmul.html) has no answer for 64-bit ARM.
+
+Most processors have instructions for AES and for this hash. Common Kotlin code cannot use them, and the ciphers of the platforms can. On the JVM, `Cipher.getInstance("AES/GCM/NoPadding")` encrypts 256 KiB at 5,240 MB/s, which is 26 times as fast. Its result has the same bytes as the one of `Aes256Gcm`, so the two parties can use different ones. Browsers and Node have AES-GCM in `crypto.subtle`, and Apple systems have it in CryptoKit. Use those for large data, and `Aes256Gcm` where one cipher has to run on every target.

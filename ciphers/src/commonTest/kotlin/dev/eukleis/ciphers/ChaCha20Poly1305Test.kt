@@ -27,7 +27,10 @@ internal fun assertMatches(case: VectorCase, cipher: Aead) {
     assertEquals(case["Plaintext"], bytesToHex(cipher.decrypt(encrypted, case.bytes("Nonce"), case.bytes("AAD"))))
 }
 
-/** Encrypts and decrypts each valid case of [file], and expects that [Aead.decrypt] refuses the others. */
+/**
+ * Encrypts and decrypts each valid case of [file], and expects that [Aead.decrypt] refuses the
+ * others. A case with a nonce of another size is not valid here, whatever the file says.
+ */
 internal fun assertWycheproof(file: VectorFile, nonceSize: Int, valid: Int, cipherOf: (key: ByteArray) -> Aead) {
     var count = 0
     file.forEachCase { case ->
@@ -35,7 +38,7 @@ internal fun assertWycheproof(file: VectorFile, nonceSize: Int, valid: Int, ciph
         val nonce = case.bytes("iv")
         val associatedData = case.bytes("aad")
         val ciphertext = case.bytes("ct") + case.bytes("tag")
-        if (case["result"] == "valid") {
+        if (case["result"] == "valid" && nonce.size == nonceSize) {
             val encrypted = cipher.encrypt(case.bytes("msg"), nonce, associatedData)
             assertEquals(bytesToHex(ciphertext), bytesToHex(encrypted), case["comment"])
             assertEquals(case["msg"], bytesToHex(cipher.decrypt(ciphertext, nonce, associatedData)), case["comment"])

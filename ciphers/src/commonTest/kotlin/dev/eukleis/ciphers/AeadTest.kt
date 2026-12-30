@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/** What every cipher does, whatever its algorithm is. Each test runs with each cipher that has its code. */
+/** What every cipher does, whatever its algorithm is. Each test runs with each cipher. */
 class AeadTest {
     private class Cipher(val name: String, val nonceSize: Int, val of: (key: ByteArray) -> Aead) {
         /** The nonce whose last bytes hold [number]. */
@@ -18,6 +18,7 @@ class AeadTest {
     private val ciphers = listOf(
         Cipher("ChaCha20-Poly1305", 12, ::ChaCha20Poly1305),
         Cipher("XChaCha20-Poly1305", 24, ::XChaCha20Poly1305),
+        Cipher("AES-256-GCM", 12, ::Aes256Gcm),
     )
     private val key = ByteArray(32) { it.toByte() }
     private val plaintext = "attack at dawn".encodeToByteArray()

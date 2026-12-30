@@ -3,7 +3,9 @@ noble cryptography or its author.
 
 Its API is modelled on noble cryptography by Paul Miller. The licence below
 applies to any code in this repository that is ported from noble-curves,
-noble-ciphers, noble-hashes or noble-secp256k1.
+noble-ciphers, noble-hashes or noble-secp256k1. BearSSL by Thomas Pornin has
+the same licence. The ciphers module follows its code in GHASH and in parts of
+AES.
 
 ------------------------------------------------------------------------------
 
@@ -11,7 +13,7 @@ The MIT License (MIT)
 
 Copyright (c) 2022 Paul Miller (https://paulmillr.com)
 Copyright (c) 2019 Paul Miller (https://paulmillr.com) [noble-secp256k1]
-Copyright (c) 2016 Thomas Pornin <pornin@bolet.org> [noble-ciphers]
+Copyright (c) 2016 Thomas Pornin <pornin@bolet.org> [noble-ciphers, BearSSL]
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

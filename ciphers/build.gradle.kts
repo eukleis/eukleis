@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+
 plugins {
     id("eukleis.library")
     id("eukleis.vectors")
@@ -32,9 +34,43 @@ testVectors {
     }
     wycheproof("chaCha20Poly1305Wycheproof", "wycheproof/chacha20_poly1305_test.json")
     wycheproof("xChaCha20Poly1305Wycheproof", "wycheproof/xchacha20_poly1305_test.json")
+    rsp("aes256GfSbox", "nist-cavp/ECBGFSbox256.rsp")
+    rsp("aes256KeySbox", "nist-cavp/ECBKeySbox256.rsp")
+    rsp("aes256VarKey", "nist-cavp/ECBVarKey256.rsp")
+    rsp("aes256VarTxt", "nist-cavp/ECBVarTxt256.rsp")
+    // Not a published file: ghash.py in the same folder computes the results.
+    csv("ghashResults", "ghash.csv") {
+        file = layout.projectDirectory.file("src/commonTest/vectors/ghash.csv")
+    }
+    for ((name, path) in mapOf("aes256GcmEncrypt" to "gcmEncryptExtIV256.rsp", "aes256GcmDecrypt" to "gcmDecrypt256.rsp")) {
+        rsp(name, "nist-cavp/$path") {
+            where("IVlen", "96")
+            where("Taglen", "128")
+        }
+    }
+    wycheproof("aes256GcmWycheproof", "wycheproof/aes_gcm_test.json") {
+        where("keySize", "256")
+    }
 }
 
 kotlin {
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            // The targets that compute with 64-bit numbers at full speed: all but JS
+            group("word64") {
+                withJvm()
+                withNative()
+                withWasmJs()
+            }
+        }
+    }
+
+    compilerOptions {
+        // Without it, the compiler warns that an expected class is a Beta feature. Word is one.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     sourceSets {
         commonMain.dependencies {
             // api, so that code that depends on ciphers alone can call randomBytes of core. A
