@@ -85,14 +85,14 @@ On macOS, iOS and Linux, the cipher uses the vectors of the processor (SIMD) to 
 |---|---|---|
 | Linux x64, with AVX2 | 1,270 MB/s | 520 ns |
 | Linux x64, Kotlin code | 350 MB/s | 710 ns |
-| Linux arm64, with NEON | 610 MB/s | 1,050 ns |
-| Linux arm64, Kotlin code | 210 MB/s | 1,580 ns |
+| Linux arm64, with NEON | 610 MB/s | 1,170 ns |
+| Linux arm64, Kotlin code | 210 MB/s | 1,800 ns |
 
 An x64 processor without AVX2 uses SSE2, which is slower than AVX2. The speed on macOS and iOS is not measured yet.
 
 The `benchmarks` module measures both sizes. [Benchmarks](building.md#benchmarks) says how to run it.
 
-`decrypt` takes about as long. `XChaCha20Poly1305` needs 90 to 370 ns more for each message, because it derives a second key.
+`decrypt` takes about as long. `XChaCha20Poly1305` needs 90 to 400 ns more for each message, because it derives a second key.
 
 On Wasm, a compiler option of the application brings the 580 ns down to about 390 ns. [Speed on Wasm](curves.md#speed-on-wasm) describes it and what it costs.
 
@@ -109,7 +109,7 @@ On macOS, iOS and Linux, `Aes256Gcm` uses the AES instructions of the processor.
 | AES instructions | 2,690 MB/s | 300 ns | 0.2 µs |
 | Kotlin code | 113 MB/s | 1,110 ns | 1.8 µs |
 
-The speed on macOS, on iOS and on Linux arm64 is not measured yet.
+With the AES instructions, the Neoverse N2 with Linux reaches 1,080 MB/s for 256 KiB, and needs 1,520 ns for 64 bytes. The speed on macOS and iOS is not measured yet.
 
 On the other targets it is Kotlin code. On the M5 Pro:
 
