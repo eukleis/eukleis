@@ -30,7 +30,7 @@ Each line of the output gives the fastest of 100 samples and their median. Compa
 
 The `constanttime` module checks that no branch and no memory address in the machine code depends on a secret. A test of a result cannot notice that, and a new compiler version can turn harmless source code into such a branch.
 
-The program of the module runs the code that handles secrets, such as signing and encrypting. Its secrets are in memory that Valgrind takes for uninitialised. Valgrind follows this memory through the program and reports each branch and each address that depends on it. CI runs the check on Linux x64, after the tests. The first of these commands works on a Mac too. The second one needs Linux, with Valgrind and the debug symbols of glibc. Those are the packages `valgrind` and `libc6-dbg` on Debian and Ubuntu.
+The program of the module runs the code that handles secrets, such as signing and encrypting. Its secrets are in memory that Valgrind takes for uninitialised. Valgrind follows this memory through the program and reports each branch and each address that depends on it. CI runs the check on Linux x64 and arm64, after the tests. The commands below are for x64. For arm64, replace `LinuxX64` with `LinuxArm64` and `linuxX64` with `linuxArm64`. The first command works on a Mac too. The second one needs Linux, with Valgrind and the debug symbols of glibc. Those are the packages `valgrind` and `libc6-dbg` on Debian and Ubuntu.
 
 ```sh
 ./gradlew :constanttime:linkReleaseExecutableLinuxX64

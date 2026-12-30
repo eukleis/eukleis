@@ -34,13 +34,17 @@ jobs:
         with:
           # The open-source cache. The default, `enhanced`, is a commercial library.
           cache-provider: basic
-      # JVM, JS, Wasm and Linux x64 tests, and the public API check. Then the test programs for the
-      # next job.
-      - run: ./gradlew check linkDebugTestLinuxArm64
+      # JVM, JS, Wasm and Linux x64 tests, and the public API check. Then the programs for the next
+      # job.
+      - run: ./gradlew check linkDebugTestLinuxArm64 :constanttime:linkReleaseExecutableLinuxArm64
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux-arm64-tests
-          path: '*/build/bin/linuxArm64/debugTest/test.kexe'
+          path: |
+            */build/bin/linuxArm64/debugTest/test.kexe
+            constanttime/build/bin/linuxArm64/releaseExecutable/constanttime.kexe
+            constanttime/check.sh
+            constanttime/accepted.supp
           if-no-files-found: error
           retention-days: 1
       # Fails when a branch or a memory address in the machine code depends on a secret.
@@ -51,7 +55,7 @@ jobs:
   linux-arm64:
     name: Linux arm64
     # Kotlin 2.5.0 has no native compiler that runs on such a machine, so the Linux job builds the
-    # test programs, and this job only runs them.
+    # programs, and this job only runs them.
     needs: linux
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
@@ -66,6 +70,12 @@ jobs:
             chmod +x "$test"
             "$test"
           done
+      # The compiler can put a branch into the code for arm64 that the code for x64 does not have.
+      - run: sudo apt-get update && sudo apt-get install --yes valgrind libc6-dbg
+      - run: |
+          program=constanttime/build/bin/linuxArm64/releaseExecutable/constanttime.kexe
+          chmod +x "$program"
+          sh constanttime/check.sh "$program"
 
   apple:
     name: Apple silicon
