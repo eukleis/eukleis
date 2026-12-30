@@ -59,7 +59,7 @@ class OptInTest {
             println(bytes.readLongLE(0))
             bytes.writeLongBE(0, 1L)
             bytes.writeLongLE(0, 1L)
-            println(constantTimeSelect(1, 2, 3))
+            println(maskOf(1))
         }
     """.trimIndent()
 
@@ -133,12 +133,13 @@ class OptInTest {
 
     @Test
     fun `Java code can call the public functions and no internal helper`() {
-        // Java has no opt-in, so the helpers are hidden from it. Line 6 has the first call of a
-        // helper, and line 14 the ninth. Java finds the public functions on the class Bytes.
+        // Java has no opt-in, so the helpers are hidden from it. Line 7 has the first call of a
+        // helper, and line 15 the ninth. Java finds the public functions on the class Bytes.
         val errors = javaErrors(
             """
             import dev.eukleis.core.Bytes;
             import dev.eukleis.core.EndianKt;
+            import dev.eukleis.core.MaskKt;
 
             class Snippet {
                 static void callEveryHelper(byte[] bytes) {
@@ -150,7 +151,7 @@ class OptInTest {
                     EndianKt.readLongLE(bytes, 0);
                     EndianKt.writeLongBE(bytes, 0, 1L);
                     EndianKt.writeLongLE(bytes, 0, 1L);
-                    Bytes.constantTimeSelect(1, 2, 3);
+                    MaskKt.maskOf(1);
                 }
 
                 static boolean callEveryPublicFunction() {
@@ -162,7 +163,7 @@ class OptInTest {
         )
 
         // The code that the Java compiler gives a call of a method it cannot see.
-        assertEquals((6..14).map { "$it: compiler.err.cant.resolve.location.args" }, errors)
+        assertEquals((7..15).map { "$it: compiler.err.cant.resolve.location.args" }, errors)
     }
 
     @Test

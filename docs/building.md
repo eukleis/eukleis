@@ -26,6 +26,27 @@ The `benchmarks` module measures the three ciphers, the arithmetic of the curves
 
 Each line of the output gives the fastest of 100 samples and their median. Compare the fastest samples: other work on the computer makes a sample slower and never faster. A median far above the fastest sample means that the computer was busy.
 
+## Secrets in the machine code
+
+The `constanttime` module checks that no branch and no memory address in the machine code depends on a secret. A test of a result cannot notice that, and a new compiler version can turn harmless source code into such a branch.
+
+The program of the module runs the code that handles secrets, such as signing and encrypting. Its secrets are in memory that Valgrind takes for uninitialised. Valgrind follows this memory through the program and reports each branch and each address that depends on it. CI runs the check on Linux x64, after the tests. The first of these commands works on a Mac too. The second one needs Linux, with Valgrind and the debug symbols of glibc. Those are the packages `valgrind` and `libc6-dbg` on Debian and Ubuntu.
+
+```sh
+./gradlew :constanttime:linkReleaseExecutableLinuxX64
+constanttime/check.sh constanttime/build/bin/linuxX64/releaseExecutable/constanttime.kexe
+```
+
+`check.sh` runs each case twice. The second run is a control, with a branch that depends on the last byte of the result. When Valgrind does not report that branch, it has lost track of the secrets, and the check fails. In a case with two secrets, the control does not show that Valgrind has followed both.
+
+`constanttime/accepted.supp` lists the branches and addresses that may depend on a secret, such as the branch after the comparison of a tag. A comment says why they show no secret. An entry with `src:` names a line of the source code. When you move such a line, the check fails and prints the new number for the entry. After you add code that handles a secret, add a case to `Cases.kt`.
+
+The check covers what the Kotlin/Native compiler makes for Linux, for the inputs of the cases. It does not notice:
+
+- a branch or an address in the code for the JVM, JS, Wasm and Apple systems
+- an instruction that takes longer for some numbers than for others
+- some branches that depend on whether a private key or a nonce is below n. Valgrind knows one bit of these numbers, which proves that they are. So it can miss a comparison of the first four bytes, as one number, with those of n
+
 ## API files
 
 Each published module keeps its public API in `api/`. `check` compares the code with those API files and fails if they differ. After you change the public API on purpose, run `updateKotlinAbi` and commit the API files.

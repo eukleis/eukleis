@@ -1,7 +1,10 @@
+@file:OptIn(InternalEukleisApi::class)
+
 package dev.eukleis.curves.weierstrass
 
+import dev.eukleis.core.InternalEukleisApi
+import dev.eukleis.core.maskOf
 import dev.eukleis.curves.modular.ModularInteger
-import dev.eukleis.curves.modular.maskOf
 
 // The multiplications for secret scalars. The same instructions run and the same memory addresses
 // are read for every scalar: a digit never decides a branch or an index, only a mask from maskOf.

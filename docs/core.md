@@ -38,4 +38,4 @@ On the JVM, `SecureRandom` picks the generator from the security configuration o
 
 ## Internal helpers
 
-The other public declarations of `core` carry `@InternalEukleisApi`: reads and writes of big-endian and little-endian numbers, and a constant-time select. They exist for the other Eukleis modules and can change in any release. Kotlin code that calls one does not compile unless it opts in to `InternalEukleisApi`. Java source code that calls one does not compile.
+The other public declarations of `core` carry `@InternalEukleisApi`: reads and writes of big-endian and little-endian numbers, and masks that select between two numbers without a branch. They exist for the other Eukleis modules and can change in any release. Kotlin code that calls one does not compile unless it opts in to `InternalEukleisApi`. Java source code that calls one does not compile.

@@ -1,0 +1,111 @@
+@file:OptIn(InternalEukleisApi::class)
+
+package dev.eukleis.constanttime
+
+import dev.eukleis.ciphers.Aead
+import dev.eukleis.ciphers.Aes256Gcm
+import dev.eukleis.ciphers.ChaCha20Poly1305
+import dev.eukleis.ciphers.XChaCha20Poly1305
+import dev.eukleis.core.InternalEukleisApi
+import dev.eukleis.core.bytesToHex
+import dev.eukleis.core.equalBytes
+import dev.eukleis.core.hexToBytes
+import dev.eukleis.core.maskOf
+import dev.eukleis.curves.P256
+import dev.eukleis.curves.Secp256k1
+import dev.eukleis.curves.modular.ModularInteger
+import dev.eukleis.curves.secp256k1.signSchnorr
+import dev.eukleis.curves.weierstrass.DeterministicNonces
+import dev.eukleis.curves.weierstrass.WeierstrassCurve
+import dev.eukleis.curves.weierstrass.publicKeyOf
+import dev.eukleis.curves.weierstrass.sharedSecret
+import dev.eukleis.curves.weierstrass.signDigest
+import dev.eukleis.hashes.hkdfSha256
+import dev.eukleis.hashes.hmacSha256
+import dev.eukleis.hashes.sha256
+
+private val key = ByteArray(32) { (7 * it + 90).toByte() }
+private val otherKey = ByteArray(32) { (5 * it + 40).toByte() }
+
+/** Long enough for each way that the ciphers take: pairs of blocks, single blocks, and a part of one. */
+private val message = ByteArray(300) { (3 * it).toByte() }
+
+/** Each case computes something from a secret and returns a result that depends on the secret. */
+internal val cases: Map<String, () -> ByteArray> = buildMap {
+    // Valgrind reports both cases when maskOf returns -condition. In a table that is one array of
+    // numbers, the compiler made no branch from that mask.
+    put("maskOf-table") {
+        val table = Array(8) { entry -> IntArray(10) { entry * it } }
+        byteArrayOf(readEntry(table, secret(key)[0].toInt() and 7).sum().toByte())
+    }
+    put("maskOf-copy") { chooseArray(key.copyOf(), otherKey, secret(key)[0].toInt() and 1) }
+
+    put("equalBytes") { byteArrayOf(if (equalBytes(secret(key), otherKey)) 1 else 0) }
+    // encodeToByteArray would branch on each character.
+    put("bytesToHex") { bytesToHex(secret(key)).let { hex -> ByteArray(hex.length) { hex[it].code.toByte() } } }
+    put("hexToBytes") { hexToBytes(bytesToHex(secret(key))) }
+
+    put("sha256") { sha256(secret(message)) }
+    put("hmacSha256") { hmacSha256(secret(key), message) }
+    // HMAC hashes a key of more than 64 bytes first.
+    put("hmacSha256-longKey") { hmacSha256(secret(message), message) }
+    put("hkdfSha256") { hkdfSha256(secret(key), salt = null, info = message, length = 80) }
+
+    putCipher("chaCha20Poly1305", ChaCha20Poly1305.NONCE_SIZE, ::ChaCha20Poly1305)
+    putCipher("xChaCha20Poly1305", XChaCha20Poly1305.NONCE_SIZE, ::XChaCha20Poly1305)
+    putCipher("aes256Gcm", Aes256Gcm.NONCE_SIZE, ::Aes256Gcm)
+
+    put("secp256k1-privateKey") { Secp256k1.PrivateKey.fromBytes(secretNumber(key)).toBytes() }
+    putCurve("secp256k1", dev.eukleis.curves.secp256k1.Curve)
+    put("secp256k1-schnorr") {
+        val publicKey = dev.eukleis.curves.secp256k1.Curve.publicKeyOf(key)
+        signSchnorr(secretNumber(key), publicKey, message, auxRand = secret(otherKey))
+    }
+    put("p256-privateKey") { P256.PrivateKey.fromBytes(secretNumber(key)).toBytes() }
+    putCurve("p256", dev.eukleis.curves.p256.Curve)
+}
+
+private fun MutableMap<String, () -> ByteArray>.putCipher(name: String, nonceSize: Int, cipherOf: (key: ByteArray) -> Aead) {
+    val nonce = ByteArray(nonceSize)
+    val associatedData = message.copyOf(20)
+    put("$name-encrypt") { cipherOf(secret(key)).encrypt(secret(message), nonce, associatedData) }
+    put("$name-decrypt") {
+        val ciphertext = cipherOf(key).encrypt(message, nonce, associatedData)
+        cipherOf(secret(key)).decrypt(ciphertext, nonce, associatedData)
+    }
+}
+
+private fun <E : ModularInteger<E>, S : ModularInteger<S>> MutableMap<String, () -> ByteArray>.putCurve(
+    name: String,
+    curve: WeierstrassCurve<E, S>,
+) {
+    put("$name-publicKey") { curve.publicKeyOf(secretNumber(key)) }
+    put("$name-sharedSecret") { curve.sharedSecret(secretNumber(key), curve.publicKeyOf(otherKey)) }
+    // Valgrind does not see that such a nonce is below n. So the case after this one signs with
+    // another nonce, and no case runs both parts together.
+    put("$name-nonce") {
+        val nonces = DeterministicNonces(secret(key), otherKey, extraEntropy = secret(otherKey))
+        nonces.next() + nonces.next()
+    }
+    put("$name-ecdsa") { curve.signDigest(secretNumber(key), otherKey) { secretNumber(otherKey) }.compact }
+}
+
+/** A copy of entry [number] of [table]. It reads all entries. */
+private fun readEntry(table: Array<IntArray>, number: Int): IntArray {
+    val entry = IntArray(table[0].size)
+    for (candidate in table.indices) {
+        // The difference minus 1 is negative only for 0.
+        val mask = maskOf(((candidate xor number) - 1) ushr 31)
+        for (index in entry.indices) entry[index] = entry[index] or (table[candidate][index] and mask)
+    }
+    return entry
+}
+
+/** [bytes], which gets the content of [other] when [condition] is 1. */
+private fun chooseArray(bytes: ByteArray, other: ByteArray, condition: Int): ByteArray {
+    val mask = maskOf(condition)
+    for (index in bytes.indices) {
+        bytes[index] = (bytes[index].toInt() xor (mask and (bytes[index].toInt() xor other[index].toInt()))).toByte()
+    }
+    return bytes
+}

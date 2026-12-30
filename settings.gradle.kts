@@ -34,3 +34,4 @@ include(":bundle")
 // Not published
 include(":testkit")
 include(":benchmarks")
+include(":constanttime")

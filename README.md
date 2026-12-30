@@ -15,6 +15,7 @@ Pure Kotlin Multiplatform cryptography, with an API modelled on [noble](https://
 | `bundle` | `dev.eukleis:eukleis` | All of the above in one dependency |
 | `testkit` | not published | Test helpers |
 | `benchmarks` | not published | Speed measurements |
+| `constanttime` | not published | Check that the machine code has no branch that depends on a secret |
 
 Targets: JVM (Android apps use this one too), iOS and macOS on arm64, Linux on x64 and arm64, JS and Wasm.
 

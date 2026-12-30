@@ -36,6 +36,10 @@ jobs:
           cache-provider: basic
       # JVM, JS, Wasm and Linux x64 tests, and the public API check.
       - run: ./gradlew check
+      # Fails when a branch or a memory address in the machine code depends on a secret.
+      - run: ./gradlew :constanttime:linkReleaseExecutableLinuxX64
+      - run: sudo apt-get update && sudo apt-get install --yes valgrind libc6-dbg
+      - run: constanttime/check.sh constanttime/build/bin/linuxX64/releaseExecutable/constanttime.kexe
 
   apple:
     name: Apple silicon

@@ -1,4 +1,9 @@
+@file:OptIn(InternalEukleisApi::class)
+
 package dev.eukleis.curves.modular
+
+import dev.eukleis.core.InternalEukleisApi
+import dev.eukleis.core.maskOf
 
 /**
  * A number modulo a prime m of 256 bits: what the coordinates (mod p) and the scalars (mod n) of

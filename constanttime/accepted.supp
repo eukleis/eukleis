@@ -1,0 +1,127 @@
+# The reports of Valgrind that check.sh accepts. Each one is a branch or an address that shows no
+# secret.
+#
+# An entry names the kind of report, Cond for a branch and Value8 for an address, and then the
+# function with the branch and its callers. "..." stands for any number of callers. A function that
+# the compiler has inlined has a name of its own here, so an entry does not cover a branch in it.
+#
+# "src" names a line in place of a function. An entry with a function accepts every branch in it, so
+# name the line where a function handles secrets and could get another branch. When a change moves
+# that line, the check fails until the number here is right.
+# Valgrind compares only the line of the branch itself, and not the lines of its callers.
+
+# Whether the text has a character that is not a hex digit. The function throws then.
+{
+   hexToBytes-valid-text
+   Memcheck:Cond
+   src:Hex.kt:44
+}
+
+# Whether the tag is right. The caller gets the message or an exception.
+{
+   chaCha20Poly1305-right-tag-decrypts
+   Memcheck:Cond
+   src:ChaChaPoly1305.kt:42
+}
+{
+   chaCha20Poly1305-right-tag-returns
+   Memcheck:Cond
+   src:ChaChaPoly1305.kt:44
+}
+{
+   aes256Gcm-right-tag-decrypts
+   Memcheck:Cond
+   src:AesGcm.kt:49
+}
+{
+   aes256Gcm-right-tag-returns
+   Memcheck:Cond
+   src:AesGcm.kt:51
+}
+{
+   aead-right-tag
+   Memcheck:Cond
+   src:Aead.kt:120
+}
+
+# The compiler can choose between the message and null with the tag. Each use of the message is then
+# reported, and the function `use` of this module is the first one. No code of the library runs in it.
+{
+   decrypt-use-of-message-branch
+   Memcheck:Cond
+   ...
+   fun:use
+   fun:*constanttime#main*
+}
+{
+   decrypt-use-of-message-address
+   Memcheck:Value8
+   ...
+   fun:use
+   fun:*constanttime#main*
+}
+
+# toInt compares a Double with the range of an Int. All limbs of Poly1305 are inside it, so each
+# comparison has the same outcome for every secret. On arm64 toInt is a function, and on x64 it is
+# inlined into the line that calls it.
+{
+   poly1305-to-int-arm64
+   Memcheck:Cond
+   fun:Kotlin_Double_toInt
+   fun:digest
+}
+{
+   poly1305-to-int-x64
+   Memcheck:Cond
+   src:Poly1305.kt:56
+}
+
+# Whether the bytes are a private key. The constructor throws if they are not.
+{
+   private-key-in-range
+   Memcheck:Cond
+   fun:require
+   fun:requirePrivateKey
+}
+
+# Whether r or s of a new signature is 0. The nonce is refused then, and never used.
+{
+   ecdsa-refused-nonce
+   Memcheck:Cond
+   src:EcdsaSigning.kt:73
+}
+
+# Whether a number is below n: the nonce, which is refused otherwise, or x of its point. x is public,
+# and the recovery id says whether it is n or more.
+{
+   ecdsa-number-in-range
+   Memcheck:Cond
+   fun:fromBytes
+   fun:*scalarFromBytes*
+   fun:scalarFromBytes*
+   fun:signWithNonce
+}
+
+# signSchnorr checks its own signature before it returns it. The branches show whether the signature
+# is valid. The compiler can choose between a number of the signature and null, and the addresses are
+# those of the number. Other cases run the multiplications of this check without these entries.
+{
+   schnorr-own-check-branch
+   Memcheck:Cond
+   ...
+   fun:isSchnorrSignature
+   fun:*signSchnorr*
+}
+{
+   schnorr-own-check-address
+   Memcheck:Value8
+   ...
+   fun:isSchnorrSignature
+   fun:*signSchnorr*
+}
+{
+   schnorr-own-check-result
+   Memcheck:Cond
+   fun:check
+   fun:*signSchnorr*
+}

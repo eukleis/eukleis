@@ -1,8 +1,11 @@
+@file:OptIn(InternalEukleisApi::class)
+
 package dev.eukleis.curves.weierstrass
 
+import dev.eukleis.core.InternalEukleisApi
+import dev.eukleis.core.maskOf
 import dev.eukleis.curves.modular.LIMBS
 import dev.eukleis.curves.modular.ModularInteger
-import dev.eukleis.curves.modular.maskOf
 
 /**
  * The coordinates of d·16^i·G, for each position i of a digit in a scalar and each d from 1 to

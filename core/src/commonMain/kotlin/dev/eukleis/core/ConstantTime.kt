@@ -6,7 +6,6 @@ package dev.eukleis.core
 
 import kotlin.jvm.JvmMultifileClass
 import kotlin.jvm.JvmName
-import kotlin.jvm.JvmSynthetic
 
 /**
  * Whether [a] and [b] hold the same bytes.
@@ -22,19 +21,4 @@ public fun equalBytes(a: ByteArray, b: ByteArray): Boolean {
         difference = difference or (a[index].toInt() xor b[index].toInt())
     }
     return difference == 0
-}
-
-/**
- * [ifOne] when [choice] is 1 and [ifZero] when it is 0, without a branch that tells the two apart.
- *
- * Throws an [IllegalArgumentException] for any other [choice].
- */
-@InternalEukleisApi
-@JvmSynthetic
-public fun constantTimeSelect(choice: Int, ifOne: Int, ifZero: Int): Int {
-    // One comparison covers 0 and 1. Two comparisons would branch on which of them the choice is.
-    require((choice and 1.inv()) == 0) { "a choice is 0 or 1" }
-    // -1 for the choice 1, and 0 for the choice 0.
-    val mask = -choice
-    return ifZero xor (mask and (ifOne xor ifZero))
 }

@@ -1,6 +1,10 @@
+@file:OptIn(InternalEukleisApi::class)
+
 package dev.eukleis.curves.modular
 
+import dev.eukleis.core.InternalEukleisApi
 import dev.eukleis.core.hexToBytes
+import dev.eukleis.core.maskOf
 
 /**
  * A prime m from 2^256 - 2^225 to 2^256, and the constants that [ModularInteger] derives from it.

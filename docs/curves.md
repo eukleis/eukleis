@@ -138,7 +138,7 @@ ECDH does not tell who the other party is. Someone who can replace the public ke
 
 ## Side channels
 
-For a valid private key, no branch and no memory address depends on the key, or on the nonce of a signature. One thing about a nonce shows: whether ECDSA had to go on to the next one, which happens about once in 2^32 signatures on P-256. The refused nonce is not used. The source code was checked for this. For the multiplication of points, so was the machine code for macOS and Linux. For signing with ECDSA and with Schnorr, so was the machine code for macOS. Nobody has checked the machine code that a JVM or a JavaScript engine makes while the program runs.
+For a valid private key, no branch and no memory address depends on the key, or on the nonce of a signature. One thing about a nonce shows: whether ECDSA had to go on to the next one, which happens about once in 2^32 signatures on P-256. The refused nonce is not used. The source code was checked for this. For the multiplication of points, so was the machine code for macOS and Linux. For signing with ECDSA and with Schnorr, so was the machine code for macOS. CI [checks the machine code](building.md#secrets-in-the-machine-code) for Linux x64 after each change, for signing, public keys and shared secrets. Nobody has checked the machine code that a JVM or a JavaScript engine makes while the program runs.
 
 ## Speed on Wasm
 
