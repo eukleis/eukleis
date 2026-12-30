@@ -1,6 +1,11 @@
 package = dev.eukleis.ciphers.chacha.vectors
 # Leaves out everything that the headers below declare.
 headerFilter = none
+# The functions below that Kotlin does not call. Without this line, users could call them, and secrets
+# would stay on the stack.
+excludedFunctions = transpose xor_lanes xor_block add_key_stream add_key_stream_baseline \
+    add_key_stream_with load number_of add_product reduce add_blocks add_bytes make_powers finish \
+    make_tag clear_stack
 ---
 /*
  * ChaCha20 for 8 blocks at a time, and Poly1305 with products of 128 bits. Kotlin/Native has neither
@@ -265,8 +270,11 @@ ENTRY void make_tag(
  * smaller than 4 KiB, in release and in debug programs. Only a debug program on an x64 processor
  * without AVX2 uses up to 6 KiB, and some of it stays there. The empty assembly keeps the compiler
  * from leaving the zeros out.
+ *
+ * The functions leave such secrets in registers too. With the attribute, this one sets every register
+ * to zero that a function may change.
  */
-ENTRY void clear_stack(void) {
+__attribute__((zero_call_used_regs("all"))) ENTRY void clear_stack(void) {
     uint8_t bytes[4096];
     memset(bytes, 0, sizeof(bytes));
     __asm__ volatile("" : : "r"(bytes) : "memory");
