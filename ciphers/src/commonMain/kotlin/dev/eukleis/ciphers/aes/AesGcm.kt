@@ -4,8 +4,8 @@ package dev.eukleis.ciphers.aes
 
 import dev.eukleis.ciphers.AeadAlgorithm
 import dev.eukleis.ciphers.TAG_SIZE
+import dev.eukleis.ciphers.isRightTag
 import dev.eukleis.core.InternalEukleisApi
-import dev.eukleis.core.equalBytes
 import dev.eukleis.core.writeIntLE
 import dev.eukleis.core.writeLongBE
 
@@ -37,7 +37,7 @@ internal class AesGcm(
 
     override fun decrypt(text: ByteArray, tag: ByteArray, nonce: ByteArray, associatedData: ByteArray): Boolean {
         val stream = streamOf(aes, nonce)
-        val isValid = equalBytes(tag(tagMask(stream), associatedData, text, text.size), tag)
+        val isValid = isRightTag(tag(tagMask(stream), associatedData, text, text.size), tag)
         if (isValid) stream.xor(text)
         stream.clear()
         return isValid

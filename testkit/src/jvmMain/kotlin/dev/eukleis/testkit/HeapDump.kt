@@ -1,8 +1,6 @@
-package dev.eukleis.curves
+package dev.eukleis.testkit
 
 import com.sun.management.HotSpotDiagnosticMXBean
-import dev.eukleis.curves.weierstrass.DIGITS
-import dev.eukleis.curves.weierstrass.LARGEST_DIGIT
 import java.lang.management.ManagementFactory
 import java.nio.ByteBuffer
 import kotlin.io.path.createTempDirectory
@@ -18,15 +16,12 @@ import kotlin.io.path.readBytes
  * The heap also holds the arrays of the test. So a test computes the secret that it looks for after
  * the dump.
  */
-internal class HeapDump private constructor(private val file: ByteBuffer) {
-    fun byteArrays(size: Int): List<List<Byte>> = arrays(BYTE, size) { start -> List(size) { file.get(start + it) } }
+public class HeapDump private constructor(private val file: ByteBuffer) {
+    public fun byteArrays(size: Int): List<List<Byte>> = arrays(BYTE, size) { start -> List(size) { file.get(start + it) } }
 
-    fun intArrays(size: Int): List<List<Int>> = arrays(INT, size) { start -> List(size) { file.getInt(start + 4 * it) } }
+    public fun charArrays(size: Int): List<List<Char>> = arrays(CHAR, size) { start -> List(size) { file.getChar(start + 2 * it) } }
 
-    /** The arrays of signed digits, which a multiplication makes from its scalar. */
-    fun digits(): List<List<Int>> =
-        // Other code in the JVM can leave arrays of the same size with other numbers.
-        intArrays(DIGITS).filter { digits -> digits.all { it in 1 - LARGEST_DIGIT..LARGEST_DIGIT } }
+    public fun intArrays(size: Int): List<List<Int>> = arrays(INT, size) { start -> List(size) { file.getInt(start + 4 * it) } }
 
     /**
      * The file has one record for each array: the byte 0x23, 12 bytes that identify the array, the
@@ -40,14 +35,15 @@ internal class HeapDump private constructor(private val file: ByteBuffer) {
         }
     }
 
-    companion object {
+    public companion object {
         private const val ARRAY: Byte = 0x23
+        private const val CHAR: Byte = 5
         private const val BYTE: Byte = 8
         private const val INT: Byte = 10
         private const val HEADER = 18
 
         /** The heap after [function]. */
-        fun after(function: () -> Unit): HeapDump {
+        public fun after(function: () -> Unit): HeapDump {
             // Removes what earlier calls and tests left, and makes room, so that the JVM does not
             // collect the garbage of the function before the dump.
             System.gc()

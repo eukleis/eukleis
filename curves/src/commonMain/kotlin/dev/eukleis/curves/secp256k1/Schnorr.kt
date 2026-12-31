@@ -86,19 +86,26 @@ internal fun signSchnorr(privateKey: ByteArray, publicKey: ByteArray, message: B
     s.setToSum(s, k)
     d.clear()
     k.clear()
-    val signature = r + s.toBytes()
+    val bytesOfS = s.toBytes()
+    s.clear()
+    val signature = r + bytesOfS
+    bytesOfS.fill(0)
 
     // An error in the computation, which an attacker can cause with heat or a laser, gives a wrong
     // signature, and that can give the private key away. So the signature counts as a secret until
-    // this check has passed: the multiplications are the ones for secret scalars. The check also
-    // refuses the nonce 0, whose point is the identity.
+    // this check has passed: the multiplications are the ones for secret scalars, this function has
+    // overwritten its other copies of s, and it overwrites the signature when the check fails. The
+    // check also refuses the nonce 0, whose point is the identity.
     if (key.y.isOdd() == 1) key.y.setToNegation(key.y)
     val isValid = isSchnorrSignature(key, signature, ownMessage) { ofBase, ofKey ->
         val sum = Curve.multiply(ofKey, key)
         Curve.newArithmetic().add(sum, sum, Curve.multiplyBase(ofBase))
         sum
     }
-    check(isValid) { "the new signature is not valid, so its computation went wrong" }
+    if (!isValid) {
+        signature.fill(0)
+        error("the new signature is not valid, so its computation went wrong")
+    }
     return signature
 }
 
@@ -137,6 +144,8 @@ private inline fun isSchnorrSignature(
     val e = Curve.scalarFromBytesReduced(challengeHash.digest(signature.copyOf(BYTES), key.x.toBytes(), message))
     e.setToNegation(e)
     val point = multiplyAndAdd(s, e)
+    // signSchnorr calls this before it knows that s may leave the function.
+    s.clear()
     // normalize returns 0 for the identity, which has no x and no y.
     return (point.normalize() and (1 - point.y.isOdd()) and point.x.isEqualTo(r)) == 1
 }

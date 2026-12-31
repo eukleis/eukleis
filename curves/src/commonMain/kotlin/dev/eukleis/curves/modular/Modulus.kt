@@ -91,7 +91,7 @@ internal class Modulus(hex: String, shift: Int) {
         number[LAST] += carry
     }
 
-    /** Subtracts m from [number], which is below 2^256, when it is m or more. Returns 1 then, and 0 otherwise. */
+    /** Subtracts m from [number], which is below 2m, when it is m or more. Returns 1 then, and 0 otherwise. */
     fun subtractOnce(number: IntArray): Int {
         // number - m + 2^256 has the bit 256 exactly when number is m or more.
         val difference = IntArray(LIMBS)

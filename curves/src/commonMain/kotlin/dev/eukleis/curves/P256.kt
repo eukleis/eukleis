@@ -2,6 +2,7 @@ package dev.eukleis.curves
 
 import dev.eukleis.core.randomBytes
 import dev.eukleis.curves.p256.Curve
+import dev.eukleis.curves.weierstrass.copyOfPrivateKey
 import dev.eukleis.curves.weierstrass.derToCompact
 import dev.eukleis.curves.weierstrass.newPrivateKey
 import kotlin.jvm.JvmOverloads
@@ -50,7 +51,7 @@ public object P256 {
              */
             @JvmStatic
             @Throws(IllegalArgumentException::class)
-            public fun fromBytes(bytes: ByteArray): PrivateKey = PrivateKey(bytes.copyOf())
+            public fun fromBytes(bytes: ByteArray): PrivateKey = PrivateKey(copyOfPrivateKey(bytes))
         }
     }
 

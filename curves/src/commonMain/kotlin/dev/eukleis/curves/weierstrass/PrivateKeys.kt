@@ -7,11 +7,20 @@ import dev.eukleis.curves.modular.ModularInteger
 // with the highest first.
 
 /**
- * Throws an [IllegalArgumentException] when [bytes] are not a private key. Its message holds none
- * of the bytes.
+ * A copy of [bytes], which the caller cannot change or overwrite. Throws an
+ * [IllegalArgumentException] unless they have the size of a private key.
+ */
+internal fun copyOfPrivateKey(bytes: ByteArray): ByteArray {
+    // Before the copy, because an array of another size can hold a key too, with a 0 before it.
+    require(bytes.size == BYTES) { "a private key has $BYTES bytes, not ${bytes.size}" }
+    return bytes.copyOf()
+}
+
+/**
+ * Throws an [IllegalArgumentException] when the 32 [bytes] are not a private key. Its message holds
+ * none of the bytes.
  */
 internal fun <E : ModularInteger<E>, S : ModularInteger<S>> WeierstrassCurve<E, S>.requirePrivateKey(bytes: ByteArray) {
-    require(bytes.size == BYTES) { "a private key has $BYTES bytes, not ${bytes.size}" }
     require(isPrivateKey(bytes)) { "the private key is not a number from 1 to n-1" }
 }
 

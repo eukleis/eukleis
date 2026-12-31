@@ -1,5 +1,7 @@
 package dev.eukleis.ciphers
 
+import dev.eukleis.core.equalBytes
+
 /** The number of bytes in a tag, the same in all three ciphers. */
 internal const val TAG_SIZE: Int = 16
 
@@ -19,6 +21,19 @@ internal interface AeadAlgorithm {
      * [text] as it is, so that no array ever holds plaintext that nobody authenticated.
      */
     fun decrypt(text: ByteArray, tag: ByteArray, nonce: ByteArray, associatedData: ByteArray): Boolean
+}
+
+/**
+ * Whether [tag], which came with a message, is [expected], the right tag for that message. It
+ * overwrites [expected].
+ *
+ * The right tag for a forged message is a secret. With it and the tag of a real message under the
+ * same nonce, an attacker can compute the hash key of AES-GCM, and then forge any message.
+ */
+internal fun isRightTag(expected: ByteArray, tag: ByteArray): Boolean {
+    val isRight = equalBytes(expected, tag)
+    expected.fill(0)
+    return isRight
 }
 
 /** A copy of [key], which the caller cannot change or overwrite. Throws unless it has [size] bytes. */

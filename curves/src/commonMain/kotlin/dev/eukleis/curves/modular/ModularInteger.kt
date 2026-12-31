@@ -240,8 +240,8 @@ internal abstract class ModularInteger<E : ModularInteger<E>>(private val modulu
 
     /** Brings [number], which is within the bounds of [limbs], to its remainder mod m, from 0 to m - 1. */
     private fun reduce(number: IntArray) {
-        // The number is below 2^256 + 2^255. The carry subtracts m from it when it is 2^256 or
-        // more, and leaves it as it is otherwise. Both give a number below 2^256.
+        // The carry brings the number below 2^256 + 2^239. That is less than 2m, so one subtraction
+        // is enough.
         modulus.carry(number)
         modulus.subtractOnce(number)
     }

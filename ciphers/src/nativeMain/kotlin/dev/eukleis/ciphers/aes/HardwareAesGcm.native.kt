@@ -9,9 +9,9 @@ import dev.eukleis.ciphers.internal.aes.eukleis_aes_gcm_add_key_stream
 import dev.eukleis.ciphers.internal.aes.eukleis_aes_gcm_is_available
 import dev.eukleis.ciphers.internal.aes.eukleis_aes_gcm_make_key
 import dev.eukleis.ciphers.internal.aes.eukleis_aes_gcm_make_tag
+import dev.eukleis.ciphers.isRightTag
 import dev.eukleis.ciphers.start
 import dev.eukleis.core.InternalEukleisApi
-import dev.eukleis.core.equalBytes
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.refTo
 
@@ -41,7 +41,7 @@ private class HardwareAesGcm(key: ByteArray) : AeadAlgorithm {
     }
 
     override fun decrypt(text: ByteArray, tag: ByteArray, nonce: ByteArray, associatedData: ByteArray): Boolean {
-        if (!equalBytes(tag(nonce, associatedData, text, text.size), tag)) return false
+        if (!isRightTag(tag(nonce, associatedData, text, text.size), tag)) return false
         eukleis_aes_gcm_add_key_stream(expandedKey.refTo(0), nonce.refTo(0), text.start(), text.size)
         return true
     }

@@ -19,7 +19,10 @@ public fun bytesToHex(bytes: ByteArray): String {
         digits[2 * index] = hexDigit((byte ushr 4) and 0xf)
         digits[2 * index + 1] = hexDigit(byte and 0xf)
     }
-    return digits.concatToString()
+    val text = digits.concatToString()
+    // The bytes can be a secret key.
+    digits.fill('0')
+    return text
 }
 
 /**
@@ -43,6 +46,8 @@ public fun hexToBytes(hex: String): ByteArray {
         // Negative when either is -1. This branch depends on whether the text is valid, not on its digits.
         if ((high or low) < 0) {
             val position = if (high < 0) 2 * index else 2 * index + 1
+            // The digits before this one can be the start of a secret key.
+            bytes.fill(0)
             throw IllegalArgumentException(
                 "a hex string has only the digits 0-9, a-f and A-F, but the character at index $position is not one of them",
             )

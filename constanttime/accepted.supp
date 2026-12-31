@@ -14,7 +14,7 @@
 {
    hexToBytes-valid-text
    Memcheck:Cond
-   src:Hex.kt:44
+   src:Hex.kt:47
 }
 
 # Whether the tag is right. The caller gets the message or an exception.
@@ -105,6 +105,5 @@
 {
    schnorr-own-check-result
    Memcheck:Cond
-   fun:check
-   fun:*signSchnorr*
+   src:Schnorr.kt:105
 }

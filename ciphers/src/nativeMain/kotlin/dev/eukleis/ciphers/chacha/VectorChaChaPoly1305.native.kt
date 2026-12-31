@@ -8,9 +8,9 @@ import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_add_key_stream
 import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_has_avx2
 import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_poly1305_encrypt
 import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_poly1305_make_tag
+import dev.eukleis.ciphers.isRightTag
 import dev.eukleis.ciphers.start
 import dev.eukleis.core.InternalEukleisApi
-import dev.eukleis.core.equalBytes
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.refTo
 
@@ -49,7 +49,7 @@ internal class VectorChaChaPoly1305(
         eukleis_chacha20_poly1305_make_tag(
             stream.state.refTo(0), associatedData.start(), associatedData.size, text.start(), text.size, expected.refTo(0),
         )
-        val isValid = equalBytes(expected, tag)
+        val isValid = isRightTag(expected, tag)
         if (isValid) eukleis_chacha20_add_key_stream(stream.state.refTo(0), text.start(), text.size, useAvx2)
         stream.clear()
         return isValid

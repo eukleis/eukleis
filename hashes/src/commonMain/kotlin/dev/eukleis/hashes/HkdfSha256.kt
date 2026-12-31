@@ -66,10 +66,11 @@ public fun hkdfSha256Expand(prk: ByteArray, info: ByteArray, length: Int): ByteA
     require(prk.size >= Sha256.OUTPUT_SIZE) { "a pseudorandom key has at least 32 bytes, but this one has ${prk.size}" }
     require(length in 0..MAX_LENGTH) { "HKDF-SHA256 returns from 0 to $MAX_LENGTH bytes, not $length" }
 
+    // Before the hash of the key, because nothing clears that when there is no memory for this array.
+    val output = ByteArray(length)
     // Block n of the output is T(n) of RFC 5869: the tag of T(n-1), info and the byte n. T(0) is
     // empty. Each block starts with a copy of this object, which has hashed the key already.
     val keyed = HmacSha256(prk)
-    val output = ByteArray(length)
     val counter = ByteArray(1)
     var block = ByteArray(0)
     for (start in 0 until length step Sha256.OUTPUT_SIZE) {

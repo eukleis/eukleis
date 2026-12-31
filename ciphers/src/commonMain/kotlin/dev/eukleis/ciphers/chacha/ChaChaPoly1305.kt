@@ -4,8 +4,8 @@ package dev.eukleis.ciphers.chacha
 
 import dev.eukleis.ciphers.AeadAlgorithm
 import dev.eukleis.ciphers.TAG_SIZE
+import dev.eukleis.ciphers.isRightTag
 import dev.eukleis.core.InternalEukleisApi
-import dev.eukleis.core.equalBytes
 import dev.eukleis.core.writeLongLE
 
 /**
@@ -30,7 +30,7 @@ internal class ChaChaPoly1305(
 
     override fun decrypt(text: ByteArray, tag: ByteArray, nonce: ByteArray, associatedData: ByteArray): Boolean {
         val stream = streamOf(key, nonce)
-        val isValid = equalBytes(tag(poly1305(stream), associatedData, text, text.size), tag)
+        val isValid = isRightTag(tag(poly1305(stream), associatedData, text, text.size), tag)
         if (isValid) stream.xor(text)
         stream.clear()
         return isValid
