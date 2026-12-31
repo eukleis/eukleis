@@ -95,7 +95,7 @@ When the library joins the parts, its code fixes the order. When the caller join
 
 **Uncoupled.** None of these functions calls another, and they share no state. FR1 is a list of three needs, so `core` is a collection. Java finds the functions on one class, `Bytes`, which does not couple them.
 
-The nine helpers behind `InternalEukleisApi` meet no FR of a caller. They serve the other modules. Kotlin callers need an opt-in for them and Java callers do not see them, but the Swift header lists them. They should leave that header.
+The eight helpers behind `InternalEukleisApi` meet no FR of a caller. They serve the other modules. Kotlin callers need an opt-in for them and Java callers do not see them, but the Swift header lists them. They should leave that header.
 
 ## `hashes`
 

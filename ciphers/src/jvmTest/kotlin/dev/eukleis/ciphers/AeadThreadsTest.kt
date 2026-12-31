@@ -4,10 +4,11 @@ import dev.eukleis.ciphers.aes.Aes256
 import dev.eukleis.ciphers.aes.AesGcm
 import dev.eukleis.ciphers.aes.GhashKey
 import dev.eukleis.core.bytesToHex
+import dev.eukleis.testkit.nonZeroElements
+import dev.eukleis.testkit.whileAnotherThreadWrites
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 import kotlin.test.Test
@@ -165,21 +166,6 @@ class AeadThreadsTest {
         for (thread in threads) thread.join()
         firstFailure.get()?.let { throw it }
         return List(THREADS) { results.getValue(it) }
-    }
-
-    /** Calls [test] with an array to which another thread writes the [values] again and again. */
-    private fun whileAnotherThreadWrites(values: List<ByteArray>, test: (shared: ByteArray) -> Unit) {
-        val shared = values[0].copyOf()
-        val isDone = AtomicBoolean(false)
-        val writer = thread(isDaemon = true) {
-            while (!isDone.get()) for (value in values) value.copyInto(shared)
-        }
-        try {
-            test(shared)
-        } finally {
-            isDone.set(true)
-            writer.join()
-        }
     }
 
     private companion object {

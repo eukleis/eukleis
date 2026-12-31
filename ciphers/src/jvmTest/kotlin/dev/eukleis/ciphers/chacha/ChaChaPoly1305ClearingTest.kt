@@ -2,7 +2,7 @@ package dev.eukleis.ciphers.chacha
 
 import dev.eukleis.ciphers.decrypted
 import dev.eukleis.ciphers.encrypted
-import dev.eukleis.ciphers.nonZeroElements
+import dev.eukleis.testkit.nonZeroElements
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

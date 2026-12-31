@@ -1,7 +1,6 @@
 package dev.eukleis.curves
 
-import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.concurrent.thread
+import dev.eukleis.testkit.whileAnotherThreadWrites
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -25,12 +24,7 @@ class WeierstrassPrivateKeySharedDigestTest {
             rOf(signature) to signature
         }
 
-        val shared = digests[0].copyOf()
-        val isDone = AtomicBoolean(false)
-        val writer = thread(isDaemon = true) {
-            while (!isDone.get()) for (digest in digests) digest.copyInto(shared)
-        }
-        try {
+        whileAnotherThreadWrites(digests) { shared ->
             // A signature of a half-written digest has another r, and is one of neither digest.
             val seen = HashSet<S>()
             var calls = 0
@@ -43,9 +37,6 @@ class WeierstrassPrivateKeySharedDigestTest {
                 }
                 calls++
             }
-        } finally {
-            isDone.set(true)
-            writer.join()
         }
     }
 

@@ -48,14 +48,6 @@ public fun ByteArray.readLongBE(offset: Int): Long {
     return (intBE(offset).toLong() shl 32) or (intBE(offset + 4).toLong() and 0xffffffffL)
 }
 
-/** Reads the eight bytes from [offset] as a `Long`, with the first byte as the lowest. */
-@InternalEukleisApi
-@JvmSynthetic
-public fun ByteArray.readLongLE(offset: Int): Long {
-    checkFits(offset, 8)
-    return (intLE(offset).toLong() and 0xffffffffL) or (intLE(offset + 4).toLong() shl 32)
-}
-
 /** Writes [value] to the eight bytes from [offset], with the highest byte first. */
 @InternalEukleisApi
 @JvmSynthetic

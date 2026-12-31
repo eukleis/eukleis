@@ -1,5 +1,7 @@
 package dev.eukleis.hashes
 
+import dev.eukleis.testkit.nonZeroElements
+import dev.eukleis.testkit.privateField
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

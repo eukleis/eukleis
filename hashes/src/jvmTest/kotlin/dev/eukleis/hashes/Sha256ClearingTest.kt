@@ -1,5 +1,6 @@
 package dev.eukleis.hashes
 
+import dev.eukleis.testkit.nonZeroElements
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -1,6 +1,6 @@
 package dev.eukleis.ciphers.aes
 
-import dev.eukleis.ciphers.nonZeroElements
+import dev.eukleis.testkit.nonZeroElements
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

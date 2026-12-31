@@ -56,7 +56,6 @@ class OptInTest {
             bytes.writeIntBE(0, 1)
             bytes.writeIntLE(0, 1)
             println(bytes.readLongBE(0))
-            println(bytes.readLongLE(0))
             bytes.writeLongBE(0, 1L)
             bytes.writeLongLE(0, 1L)
             println(maskOf(1))
@@ -68,7 +67,7 @@ class OptInTest {
         val compilation = compile("import dev.eukleis.core.*\n\n$callsOfEveryHelper\n")
 
         assertEquals(ExitCode.COMPILATION_ERROR, compilation.exitCode, compilation.output)
-        // Line 4 of the snippet has the first call, and line 12 the ninth. The compiler prints the
+        // Line 4 of the snippet has the first call, and line 11 the eighth. The compiler prints the
         // message of the annotation with a lowercase first letter.
         assertEquals(
             listOf(
@@ -77,10 +76,9 @@ class OptInTest {
                 "6:11: error: internal to Eukleis. It can change or disappear in any release.",
                 "7:11: error: internal to Eukleis. It can change or disappear in any release.",
                 "8:19: error: internal to Eukleis. It can change or disappear in any release.",
-                "9:19: error: internal to Eukleis. It can change or disappear in any release.",
+                "9:11: error: internal to Eukleis. It can change or disappear in any release.",
                 "10:11: error: internal to Eukleis. It can change or disappear in any release.",
-                "11:11: error: internal to Eukleis. It can change or disappear in any release.",
-                "12:13: error: internal to Eukleis. It can change or disappear in any release.",
+                "11:13: error: internal to Eukleis. It can change or disappear in any release.",
             ),
             compilation.errors,
             compilation.output,
@@ -134,7 +132,7 @@ class OptInTest {
     @Test
     fun `Java code can call the public functions and no internal helper`() {
         // Java has no opt-in, so the helpers are hidden from it. Line 7 has the first call of a
-        // helper, and line 15 the ninth. Java finds the public functions on the class Bytes.
+        // helper, and line 14 the eighth. Java finds the public functions on the class Bytes.
         val errors = javaErrors(
             """
             import dev.eukleis.core.Bytes;
@@ -148,7 +146,6 @@ class OptInTest {
                     EndianKt.writeIntBE(bytes, 0, 1);
                     EndianKt.writeIntLE(bytes, 0, 1);
                     EndianKt.readLongBE(bytes, 0);
-                    EndianKt.readLongLE(bytes, 0);
                     EndianKt.writeLongBE(bytes, 0, 1L);
                     EndianKt.writeLongLE(bytes, 0, 1L);
                     MaskKt.maskOf(1);
@@ -163,7 +160,7 @@ class OptInTest {
         )
 
         // The code that the Java compiler gives a call of a method it cannot see.
-        assertEquals((7..15).map { "$it: compiler.err.cant.resolve.location.args" }, errors)
+        assertEquals((7..14).map { "$it: compiler.err.cant.resolve.location.args" }, errors)
     }
 
     @Test

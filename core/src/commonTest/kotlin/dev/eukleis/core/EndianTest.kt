@@ -36,9 +36,6 @@ class EndianTest {
     fun readsEachHalfOfALongWithoutItsSign() {
         val lowHalfNegative = byteArrayOf(0x01, 0x02, 0x03, 0x04, 0x85.toByte(), 0x06, 0x07, 0x08)
         assertEquals(0x0102030485060708L, lowHalfNegative.readLongBE(0))
-
-        val lowHalfNegativeWhenLittleEndian = byteArrayOf(0x01, 0x02, 0x03, 0x84.toByte(), 0x05, 0x06, 0x07, 0x08)
-        assertEquals(0x0807060584030201L, lowHalfNegativeWhenLittleEndian.readLongLE(0))
     }
 
     @Test
@@ -53,11 +50,9 @@ class EndianTest {
     }
 
     @Test
-    fun readsALongWithTheFirstByteHighestOrLowest() {
+    fun readsALongWithTheFirstByteHighest() {
         assertEquals(0x0102030480ff007fL, bytes.readLongBE(0))
         assertEquals(0x80ff007ffe8110c3uL.toLong(), bytes.readLongBE(4))
-        assertEquals(0x7f00ff8004030201L, bytes.readLongLE(0))
-        assertEquals(0xc31081fe7f00ff80uL.toLong(), bytes.readLongLE(4))
     }
 
     @Test
@@ -92,7 +87,6 @@ class EndianTest {
         for (offset in listOf(-1, 1, 4, 8, Int.MAX_VALUE, Int.MIN_VALUE)) {
             val message = "8 bytes at offset $offset do not fit in an array of 8 bytes"
             assertEquals(message, assertFailsWith<IndexOutOfBoundsException> { array.readLongBE(offset) }.message)
-            assertEquals(message, assertFailsWith<IndexOutOfBoundsException> { array.readLongLE(offset) }.message)
             assertEquals(message, assertFailsWith<IndexOutOfBoundsException> { array.writeLongBE(offset, -1) }.message)
             assertEquals(message, assertFailsWith<IndexOutOfBoundsException> { array.writeLongLE(offset, -1) }.message)
         }
@@ -116,7 +110,6 @@ class EndianTest {
             val array = ByteArray(size)
             val message = "8 bytes at offset 0 do not fit in an array of $size bytes"
             assertEquals(message, assertFailsWith<IndexOutOfBoundsException> { array.readLongBE(0) }.message)
-            assertEquals(message, assertFailsWith<IndexOutOfBoundsException> { array.readLongLE(0) }.message)
             assertEquals(message, assertFailsWith<IndexOutOfBoundsException> { array.writeLongBE(0, -1) }.message)
             assertEquals(message, assertFailsWith<IndexOutOfBoundsException> { array.writeLongLE(0, -1) }.message)
             assertContentEquals(ByteArray(size), array)

@@ -2,8 +2,7 @@ package dev.eukleis.curves
 
 import dev.eukleis.core.bytesToHex
 import dev.eukleis.testkit.hex
-import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.concurrent.thread
+import dev.eukleis.testkit.whileAnotherThreadWrites
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -54,21 +53,6 @@ class Secp256k1SharedArraysTest {
 
         whileAnotherThreadWrites(signatures) { shared ->
             repeat(5000) { assertEquals(false, publicKey.verify(shared, message), "after $it calls") }
-        }
-    }
-
-    /** Calls [test] with an array to which another thread writes the [values] again and again. */
-    private fun whileAnotherThreadWrites(values: List<ByteArray>, test: (shared: ByteArray) -> Unit) {
-        val shared = values[0].copyOf()
-        val isDone = AtomicBoolean(false)
-        val writer = thread(isDaemon = true) {
-            while (!isDone.get()) for (value in values) value.copyInto(shared)
-        }
-        try {
-            test(shared)
-        } finally {
-            isDone.set(true)
-            writer.join()
         }
     }
 }
