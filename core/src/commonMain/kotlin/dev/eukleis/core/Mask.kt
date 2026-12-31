@@ -20,7 +20,11 @@ private val zero = IntArray(1)
  *
  * No test of a result notices the difference. The `constanttime` module does: CI runs it under
  * Valgrind, which reports such a read or branch in the machine code for Linux.
+ *
+ * The code says `0 - x` and not `-x` because of JS. There `-x` is -0 for 0, which V8 does not store
+ * as an integer. Until V8 has optimized the function, that takes longer than the -1 for 1. No check
+ * in this repository notices this.
  */
 @InternalEukleisApi
 @JvmSynthetic
-public fun maskOf(condition: Int): Int = -(condition xor zero[0])
+public fun maskOf(condition: Int): Int = 0 - (condition xor zero[0])

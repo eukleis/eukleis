@@ -90,7 +90,9 @@ private fun signedDigits(scalar: ModularInteger<*>): IntArray {
     val digits = IntArray(DIGITS)
     var carry = 0
     for (position in 0 until DIGITS - 1) {
-        val byte = bytes[bytes.lastIndex - position / 2].toInt()
+        // From 0 to 255. On JS, ushr would make a number above 2^31 from a negative byte, and V8 does
+        // not store such a number as an integer.
+        val byte = bytes[bytes.lastIndex - position / 2].toInt() and 0xff
         val digit = ((byte ushr (position % 2 * DIGIT_BITS)) and 0xf) + carry
         // 1 for a digit above 8: 16 less here is 1 more in the next digit.
         carry = (LARGEST_DIGIT - digit) ushr 31
@@ -105,7 +107,8 @@ private fun signedDigits(scalar: ModularInteger<*>): IntArray {
 internal fun areSameDigits(first: Int, second: Int): Int {
     val difference = first xor second
     // Either the difference or its negative has the highest bit, unless the difference is 0.
-    return 1 - ((difference or -difference) ushr 31)
+    // The KDoc of maskOf says why the negative is 0 - difference.
+    return 1 - ((difference or (0 - difference)) ushr 31)
 }
 
 /** The digit without its sign. */
