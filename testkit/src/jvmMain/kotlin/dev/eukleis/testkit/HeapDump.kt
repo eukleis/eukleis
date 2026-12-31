@@ -23,6 +23,8 @@ public class HeapDump private constructor(private val file: ByteBuffer) {
 
     public fun intArrays(size: Int): List<List<Int>> = arrays(INT, size) { start -> List(size) { file.getInt(start + 4 * it) } }
 
+    public fun longArrays(size: Int): List<List<Long>> = arrays(LONG, size) { start -> List(size) { file.getLong(start + 8 * it) } }
+
     /**
      * The file has one record for each array: the byte 0x23, 12 bytes that identify the array, the
      * number of its elements in 4 bytes, the byte for their type, and the elements. A search for
@@ -40,6 +42,7 @@ public class HeapDump private constructor(private val file: ByteBuffer) {
         private const val CHAR: Byte = 5
         private const val BYTE: Byte = 8
         private const val INT: Byte = 10
+        private const val LONG: Byte = 11
         private const val HEADER = 18
 
         /** The heap after [function]. */

@@ -15,7 +15,8 @@ class DeclaredExceptionsTest {
     fun theClassFilesShowThePublicFunctionsWithTheirExceptions() {
         val classFiles = File(Sha256::class.java.protectionDomain.codeSource.location.toURI())
         val visible = classFiles.walkTopDown()
-            .filter { it.extension == "class" }
+            // The folders below hold only internal code, which is public in the class files.
+            .filter { it.extension == "class" && it.parentFile.name == "hashes" }
             .map { Class.forName(it.relativeTo(classFiles).path.removeSuffix(".class").replace(File.separatorChar, '.')) }
             .filter { isVisible(it.modifiers, it.isSynthetic) }
             .flatMap { type ->
@@ -34,19 +35,47 @@ class DeclaredExceptionsTest {
                 "Hashes.hkdfSha256Expand(byte[], byte[], int) throws IllegalArgumentException",
                 "Hashes.hkdfSha256Extract(byte[], byte[])",
                 "Hashes.hmacSha256(byte[], byte[])",
+                "Hashes.keccak256(byte[])",
                 "Hashes.sha256(byte[])",
+                "Hashes.sha3_224(byte[])",
+                "Hashes.sha3_256(byte[])",
+                "Hashes.sha3_384(byte[])",
+                "Hashes.sha3_512(byte[])",
+                "Hashes.shake128(byte[], int) throws IllegalArgumentException",
+                "Hashes.shake256(byte[], int) throws IllegalArgumentException",
                 "HmacSha256(byte[])",
                 "HmacSha256.copy() throws IllegalStateException",
                 "HmacSha256.digest() throws IllegalStateException",
                 "HmacSha256.update(byte[]) throws IllegalStateException",
                 "HmacSha256.update(byte[], int) throws IllegalStateException, IndexOutOfBoundsException",
                 "HmacSha256.update(byte[], int, int) throws IllegalStateException, IndexOutOfBoundsException",
+                "Keccak256()",
+                // An internal constructor is public in the class file. Kotlin code cannot call it.
+                "KeccakHash(Sponge, int, Function1)",
+                "KeccakHash.copy() throws IllegalStateException",
+                "KeccakHash.digest() throws IllegalStateException",
+                "KeccakHash.update(byte[]) throws IllegalStateException",
+                "KeccakHash.update(byte[], int) throws IllegalStateException, IndexOutOfBoundsException",
+                "KeccakHash.update(byte[], int, int) throws IllegalStateException, IndexOutOfBoundsException",
                 "Sha256()",
                 "Sha256.copy() throws IllegalStateException",
                 "Sha256.digest() throws IllegalStateException",
                 "Sha256.update(byte[]) throws IllegalStateException",
                 "Sha256.update(byte[], int) throws IllegalStateException, IndexOutOfBoundsException",
                 "Sha256.update(byte[], int, int) throws IllegalStateException, IndexOutOfBoundsException",
+                "Sha3_224()",
+                "Sha3_256()",
+                "Sha3_384()",
+                "Sha3_512()",
+                "Shake(Sponge, Function1)",
+                "Shake.copy() throws IllegalStateException",
+                "Shake.digest(int) throws IllegalArgumentException, IllegalStateException",
+                "Shake.squeeze(int) throws IllegalArgumentException, IllegalStateException",
+                "Shake.update(byte[]) throws IllegalStateException",
+                "Shake.update(byte[], int) throws IllegalStateException, IndexOutOfBoundsException",
+                "Shake.update(byte[], int, int) throws IllegalStateException, IndexOutOfBoundsException",
+                "Shake128()",
+                "Shake256()",
             ),
             visible,
         )

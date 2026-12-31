@@ -3,7 +3,14 @@ public final class dev/eukleis/hashes/Hashes {
 	public static final fun hkdfSha256Expand ([B[BI)[B
 	public static final fun hkdfSha256Extract ([B[B)[B
 	public static final fun hmacSha256 ([B[B)[B
+	public static final fun keccak256 ([B)[B
 	public static final fun sha256 ([B)[B
+	public static final fun sha3_224 ([B)[B
+	public static final fun sha3_256 ([B)[B
+	public static final fun sha3_384 ([B)[B
+	public static final fun sha3_512 ([B)[B
+	public static final fun shake128 ([BI)[B
+	public static final fun shake256 ([BI)[B
 }
 
 public final class dev/eukleis/hashes/HmacSha256 {
@@ -14,6 +21,24 @@ public final class dev/eukleis/hashes/HmacSha256 {
 	public final fun update ([BI)Ldev/eukleis/hashes/HmacSha256;
 	public final fun update ([BII)Ldev/eukleis/hashes/HmacSha256;
 	public static synthetic fun update$default (Ldev/eukleis/hashes/HmacSha256;[BIIILjava/lang/Object;)Ldev/eukleis/hashes/HmacSha256;
+}
+
+public final class dev/eukleis/hashes/Keccak256 : dev/eukleis/hashes/KeccakHash {
+	public static final field Companion Ldev/eukleis/hashes/Keccak256$Companion;
+	public static final field OUTPUT_SIZE I
+	public fun <init> ()V
+}
+
+public final class dev/eukleis/hashes/Keccak256$Companion {
+}
+
+public abstract class dev/eukleis/hashes/KeccakHash {
+	public final fun copy ()Ldev/eukleis/hashes/KeccakHash;
+	public final fun digest ()[B
+	public final fun update ([B)Ldev/eukleis/hashes/KeccakHash;
+	public final fun update ([BI)Ldev/eukleis/hashes/KeccakHash;
+	public final fun update ([BII)Ldev/eukleis/hashes/KeccakHash;
+	public static synthetic fun update$default (Ldev/eukleis/hashes/KeccakHash;[BIIILjava/lang/Object;)Ldev/eukleis/hashes/KeccakHash;
 }
 
 public final class dev/eukleis/hashes/Sha256 {
@@ -29,5 +54,59 @@ public final class dev/eukleis/hashes/Sha256 {
 }
 
 public final class dev/eukleis/hashes/Sha256$Companion {
+}
+
+public final class dev/eukleis/hashes/Sha3_224 : dev/eukleis/hashes/KeccakHash {
+	public static final field Companion Ldev/eukleis/hashes/Sha3_224$Companion;
+	public static final field OUTPUT_SIZE I
+	public fun <init> ()V
+}
+
+public final class dev/eukleis/hashes/Sha3_224$Companion {
+}
+
+public final class dev/eukleis/hashes/Sha3_256 : dev/eukleis/hashes/KeccakHash {
+	public static final field Companion Ldev/eukleis/hashes/Sha3_256$Companion;
+	public static final field OUTPUT_SIZE I
+	public fun <init> ()V
+}
+
+public final class dev/eukleis/hashes/Sha3_256$Companion {
+}
+
+public final class dev/eukleis/hashes/Sha3_384 : dev/eukleis/hashes/KeccakHash {
+	public static final field Companion Ldev/eukleis/hashes/Sha3_384$Companion;
+	public static final field OUTPUT_SIZE I
+	public fun <init> ()V
+}
+
+public final class dev/eukleis/hashes/Sha3_384$Companion {
+}
+
+public final class dev/eukleis/hashes/Sha3_512 : dev/eukleis/hashes/KeccakHash {
+	public static final field Companion Ldev/eukleis/hashes/Sha3_512$Companion;
+	public static final field OUTPUT_SIZE I
+	public fun <init> ()V
+}
+
+public final class dev/eukleis/hashes/Sha3_512$Companion {
+}
+
+public abstract class dev/eukleis/hashes/Shake {
+	public final fun copy ()Ldev/eukleis/hashes/Shake;
+	public final fun digest (I)[B
+	public final fun squeeze (I)[B
+	public final fun update ([B)Ldev/eukleis/hashes/Shake;
+	public final fun update ([BI)Ldev/eukleis/hashes/Shake;
+	public final fun update ([BII)Ldev/eukleis/hashes/Shake;
+	public static synthetic fun update$default (Ldev/eukleis/hashes/Shake;[BIIILjava/lang/Object;)Ldev/eukleis/hashes/Shake;
+}
+
+public final class dev/eukleis/hashes/Shake128 : dev/eukleis/hashes/Shake {
+	public fun <init> ()V
+}
+
+public final class dev/eukleis/hashes/Shake256 : dev/eukleis/hashes/Shake {
+	public fun <init> ()V
 }
 

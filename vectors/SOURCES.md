@@ -2,7 +2,7 @@
 
 The files in this folder are copies of published test vectors. The build compiles them into the tests, see [Test vectors](../docs/test-vectors.md).
 
-A file outside `rfc/` and `cctv/` has the same bytes as the published file. A file in those two folders holds values from a published text, because the publisher has no data file to copy.
+A file outside `rfc/`, `cctv/`, `nist-examples/` and `keccak-team/` has the same bytes as the published file. A file in the first three of these folders holds values from a published text, because the publisher has no data file to copy. The file in `keccak-team/` holds a part of the test cases of a published file.
 
 `./gradlew check` compares every file here with its row in the tables below. It fails when a file is missing from the tables, when its SHA-256 differs, or when the build finds another number of test cases in it. Only a file named `LICENSE` has `-` in the last column. Every other file needs its number of test cases.
 
@@ -30,15 +30,17 @@ A file outside `rfc/` and `cctv/` has the same bytes as the published file. A fi
 
 ## NIST CAVP
 
-- Origin: four archives of NIST's Cryptographic Algorithm Validation Program, the first two downloaded on 2026-12-28, the third on 2026-12-29 and the fourth on 2026-12-30:
+- Origin: six archives of NIST's Cryptographic Algorithm Validation Program, the first two downloaded on 2026-12-28, the third on 2026-12-29, the fourth on 2026-12-30 and the last two on 2026-12-31:
   - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/shs/shabytetestvectors.zip>, SHA-256 `929ef80b7b3418aca026643f6f248815913b60e01741a44bba9e118067f4c9b8`, for the `SHA256` files
   - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/mac/gcmtestvectors.zip>, SHA-256 `f9fc479e134cde2980b3bb7cddbcb567b2cd96fd753835243ed067699f26a023`, for the `gcm` files
   - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/dss/186-4ecdsatestvectors.zip>, SHA-256 `fe47cc92b4cee418236125c9ffbcd9bb01c8c34e74a4ba195d954bcb72824752`, for `KeyPair.rsp`
   - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/aes/KAT_AES.zip>, SHA-256 `a203b16c9246b2ebae31dee5de21a606be80cf78ceabaca37150236fa098eb60`, for the `ECB` files
+  - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/sha3/sha-3bytetestvectors.zip>, SHA-256 `cd07701af2e47f5cc889d642528b4bf11f8b6eb55797c7307a96828ed8d8fc8c`, for the `SHA3` files
+  - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/sha3/shakebytetestvectors.zip>, SHA-256 `debfebc3157b3ceea002b84ca38476420389a3bf7e97dc5f53ea4689a16de4c7`, for the `SHAKE` files
 - Commit: none. NIST publishes the archives without version numbers. The first lines of each file give its CAVS version and the date NIST generated it.
 - Licence: the files state none. NIST is an agency of the United States government, and 17 U.S.C. 105 gives works of that government no copyright protection in the United States.
 
-`SHA256Monte.rsp` counts as 101 test cases: the seed, then the 100 checkpoints. `KeyPair.rsp` counts as 165: ten key pairs for each of 15 curves, and a line `N = 10` for each curve, which the build reads as a test case of its own.
+Each file whose name ends with `Monte` counts as 101 test cases: the seed, then the 100 checkpoints. The archives have a file of long messages for each SHA-3 and SHAKE function, and here is only the smallest, `SHA3_512LongMsg.rsp`. All these functions share the code that takes in the blocks of a message. `KeyPair.rsp` counts as 165: ten key pairs for each of 15 curves, and a line `N = 10` for each curve, which the build reads as a test case of its own.
 
 | File | SHA-256 | Test cases |
 |---|---|---|
@@ -50,8 +52,52 @@ A file outside `rfc/` and `cctv/` has the same bytes as the published file. A fi
 | `nist-cavp/SHA256LongMsg.rsp` | `6fac36f37360bcf74ffcf4465c18e30d6d5a04cc90885b901fc3130c16060974` | 64 |
 | `nist-cavp/SHA256Monte.rsp` | `29ea30c6bb4b84e425fb8c1d731c6bb852dac935825f2bd1143e5d3c4f10bfb9` | 101 |
 | `nist-cavp/SHA256ShortMsg.rsp` | `75e1cb83994638481808e225b9eb0c1ebd0c232d952ac42b61abce6363be283c` | 65 |
+| `nist-cavp/SHA3_224Monte.rsp` | `d6b61e4fabc9b5f12770b2a6060915086b4f8814ef0ba594bbc1ef56f7a993c3` | 101 |
+| `nist-cavp/SHA3_224ShortMsg.rsp` | `c2c57e8090b270a7ca154602803c8a30859e737ca65729701df02080dd6c75fd` | 145 |
+| `nist-cavp/SHA3_256Monte.rsp` | `0b387d75eb7bb96070007ae570601675d4527f50295f41c9d0fbc6c03ec48ca4` | 101 |
+| `nist-cavp/SHA3_256ShortMsg.rsp` | `e75b1ded16e9862eaaef9ad9b89402b9832f86fe818292634b2e54dc6b3540ff` | 137 |
+| `nist-cavp/SHA3_384Monte.rsp` | `1de2e1a352d4f53412bd2236c39125da802ec3f4f89f65cef1837e7e3ff6a5c9` | 101 |
+| `nist-cavp/SHA3_384ShortMsg.rsp` | `0e15aa35474c85084a0a1682c28ae9d4ebde61daa130ea0b408f51a1e9ec3150` | 105 |
+| `nist-cavp/SHA3_512LongMsg.rsp` | `142aab2fc0fd41809b1efdf48819e4f863985fb8d5cb30694acf7c8e7080d20e` | 100 |
+| `nist-cavp/SHA3_512Monte.rsp` | `2e07ae80620d566a77f4c3cb2d5b465454100b3984e7e661030c942db9804c89` | 101 |
+| `nist-cavp/SHA3_512ShortMsg.rsp` | `f73a39d8091d58c9225cfad8e6d8cfa3e8d67532c7029bf376baef0d0d86d5b6` | 73 |
+| `nist-cavp/SHAKE128Monte.rsp` | `78b0e751fd8c8eb455ec8f98debb2f2c2e39f04f5241850e190326238baf83dc` | 101 |
+| `nist-cavp/SHAKE128ShortMsg.rsp` | `c7384e3f84247d90e6b0af9ac618a968bb65f5dcbe9c2ee7e8a66475c551764b` | 337 |
+| `nist-cavp/SHAKE128VariableOut.rsp` | `56ac04dd47c8063bdd08fd7744aef55c22c22946d722012460703bcae0b2583f` | 1126 |
+| `nist-cavp/SHAKE256Monte.rsp` | `95e5929344f4309e70f16e42620bd393d7a69b3f2577231ff5adcda1b395c6c8` | 101 |
+| `nist-cavp/SHAKE256ShortMsg.rsp` | `a21dd9180a0f0139fa8d4056919f8194ddaca2f36dc5aafa70723682099d64f5` | 273 |
+| `nist-cavp/SHAKE256VariableOut.rsp` | `90fb72336900b22284477b76d0868fc2822ae42a114079c6c8a7fbda12eb52ca` | 1246 |
 | `nist-cavp/gcmDecrypt256.rsp` | `ed318735a517d5a85c82d2846c23dcf56e57a352fb0f0a163d9e7617a7bd12ad` | 7875 |
 | `nist-cavp/gcmEncryptExtIV256.rsp` | `4448b4998c3f58cd9f5542ddf7c573189a721ff3d3ac24cd5177bb4910a787f8` | 7875 |
+
+## NIST's examples
+
+- Origin: four documents in <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/>, downloaded on 2026-12-31:
+  - `SHAKE128_Msg0.pdf`, SHA-256 `3013d904e0f6cebc8dad6393cbf3eed4d1a537b3b3dc5e7b48552ff597942974`
+  - `SHAKE128_Msg1600.pdf`, SHA-256 `437f905d9790ce7a18625b396ba57c6118bb46d1542ec3cf1d46faac23c261ef`
+  - `SHAKE256_Msg0.pdf`, SHA-256 `d736c1a93eb6440e1e6b640402e31ea5258281b2b9237f84ea0ba4186518fc59`
+  - `SHAKE256_Msg1600.pdf`, SHA-256 `f4226f5c72914e5d2b331812c5973d8d685c8af1ccb97c2a3a2fd1c02fd173d1`
+- Commit: none. The documents have no version numbers.
+- Licence: the documents state none. NIST is an agency of the United States government, and 17 U.S.C. 105 gives works of that government no copyright protection in the United States.
+
+Each example has 512 bytes of output, which is three or four blocks. The longest output of SHAKE128 in the files of the validation program has 140 bytes, and a block has 168. The files use the layout of NIST's response files. A script read the message and the output from the text of each document and recomputed the output with Python's `hashlib`. All matched.
+
+| File | SHA-256 | Test cases |
+|---|---|---|
+| `nist-examples/shake128.rsp` | `378614c8f1201c45c82007c824dbc8c5dd25b72490039f3ba9c8ad5c1161e1ea` | 2 |
+| `nist-examples/shake256.rsp` | `6373800f487964d2d6c7d2f5c9123104a08d7972ea73226c8d5da69e02c392be` | 2 |
+
+## The Keccak Team
+
+- Origin: <https://keccak.team/obsolete/KeccakKAT-3.zip>, SHA-256 `af92d22d23527a0d168a6bbe70b28c840a43bba5bcea828a6d9a5e7ad79378ce`, file `KeccakKAT/ShortMsgKAT_256.txt`, downloaded on 2026-12-31
+- Commit: none. The archive has the test vectors of Keccak as the team submitted it to NIST's SHA-3 competition in 2011.
+- Licence: neither the file nor the archive states one. The file here holds the numbers of the test cases, and none of the other text.
+
+NIST has no test vectors for Keccak-256, because the SHA-3 standard uses another padding than the submission. The published file has messages of 0 to 2,047 bits. The file here has the 256 of them that consist of whole bytes, from 0 to 255 bytes, in the layout of NIST's response files. A script took them from the published file and recomputed each digest with Python's integers. All matched.
+
+| File | SHA-256 | Test cases |
+|---|---|---|
+| `keccak-team/keccak256.rsp` | `e94c944da3f4240b165a2b45c4558751c4bdd07a3f2672da66a2446c2552ef67` | 256 |
 
 ## BIP-340
 

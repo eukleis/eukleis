@@ -23,10 +23,15 @@ import dev.eukleis.curves.weierstrass.publicKeyOf
 import dev.eukleis.curves.weierstrass.signDigest
 import dev.eukleis.curves.weierstrass.verifyDigest
 import dev.eukleis.curves.weierstrass.xOf
+import dev.eukleis.hashes.keccak256
+import dev.eukleis.hashes.sha256
+import dev.eukleis.hashes.sha3_256
+import dev.eukleis.hashes.shake128
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Measures the ciphers, the arithmetic of the curves, the multiplications of points, and the signatures.
+ * Measures the hash functions, the ciphers, the arithmetic of the curves, the multiplications of
+ * points, and the signatures.
  *
  * With the argument `timing`, it measures whether times depend on a secret instead. A number after
  * it gives the seconds for each function.
@@ -36,6 +41,13 @@ public fun main(args: Array<String>) {
         measureTiming(time = (args.getOrNull(1)?.toInt() ?: 10).seconds)
         return
     }
+
+    measureHash("SHA-256", ::sha256)
+    measureHash("SHA3-256", ::sha3_256)
+    measureHash("Keccak-256", ::keccak256)
+    measureHash("SHAKE128 to 32 bytes") { shake128(it, 32) }
+    val seed = ByteArray(34) { it.toByte() }
+    measure("SHAKE128 16384 bytes of output", operations = 1) { shake128(seed, 16384)[0].toInt() }
 
     measureCipher("ChaCha20-Poly1305", ChaCha20Poly1305.NONCE_SIZE, ::ChaCha20Poly1305)
     measureCipher("XChaCha20-Poly1305", XChaCha20Poly1305.NONCE_SIZE, ::XChaCha20Poly1305)
@@ -52,6 +64,13 @@ public fun main(args: Array<String>) {
     measureCurve("secp256k1", Secp256k1Curve, Secp256k1Scalar.fromBytes(x)!!, Secp256k1Scalar.fromBytes(y)!!)
     measureCurve("p256", P256Curve, P256Scalar.fromBytes(x)!!, P256Scalar.fromBytes(y)!!)
     measureSchnorr(privateKey = x, message = y)
+}
+
+private fun measureHash(name: String, hash: (message: ByteArray) -> ByteArray) {
+    for (size in listOf(64, 16384)) {
+        val message = ByteArray(size) { (13 * it + 3).toByte() }
+        measure("$name $size bytes", operations = 1) { hash(message)[0].toInt() }
+    }
 }
 
 private fun measureCipher(name: String, nonceSize: Int, cipherOf: (key: ByteArray) -> Aead) {

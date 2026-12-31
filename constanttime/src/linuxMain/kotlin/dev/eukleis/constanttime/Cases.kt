@@ -29,6 +29,8 @@ import dev.eukleis.curves.weierstrass.signDigest
 import dev.eukleis.hashes.hkdfSha256
 import dev.eukleis.hashes.hmacSha256
 import dev.eukleis.hashes.sha256
+import dev.eukleis.hashes.sha3_256
+import dev.eukleis.hashes.shake128
 
 private val key = ByteArray(32) { (7 * it + 90).toByte() }
 private val otherKey = ByteArray(32) { (5 * it + 40).toByte() }
@@ -72,6 +74,9 @@ internal val cases: Map<String, () -> ByteArray> = buildMap {
     // HMAC hashes a key of more than 64 bytes first.
     put("hmacSha256-longKey") { hmacSha256(secret(message), message) }
     put("hkdfSha256") { hkdfSha256(secret(key), salt = null, info = message, length = 80) }
+    put("sha3_256") { sha3_256(secret(message)) }
+    // Several blocks of output, and a part of one.
+    put("shake128") { shake128(secret(message), 700) }
 
     // ChaCha20Poly1305 uses only one of these on a computer.
     putCipher("chaCha20Poly1305-kotlin", ChaCha20Poly1305.NONCE_SIZE, ::KotlinChaCha20Poly1305)
