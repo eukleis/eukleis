@@ -1,6 +1,6 @@
 # Eukleis
 
-Kotlin Multiplatform cryptography, with an API modelled on [noble](https://paulmillr.com/noble/). It is written in Kotlin, and uses the AES instructions and the vectors of the processor [where possible](#hardware-acceleration). Say "YOO-klice", from Greek *eu* (good) and *kleis* (key).
+Kotlin Multiplatform cryptography, with an API modelled on [noble](https://paulmillr.com/noble/). It is written in Kotlin, and uses the AES instructions and the vectors of the processor [where possible](#hardware-acceleration). Say "YOO-klays", from Greek *eu* (good) and *kleis* (key).
 
 > **Status:** early development, and nothing has been audited. `core`, `hashes`, `curves` and `ciphers` have every function that the table below lists.
 
