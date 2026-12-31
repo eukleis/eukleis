@@ -6,22 +6,19 @@ internal const val TAG_SIZE: Int = 16
 /**
  * The part of a cipher that differs from the other ciphers: its algorithm, under one key.
  *
- * [Aead] calls the two functions. It checks the sizes first, and hands over an array for the nonce
- * that nobody else can change.
+ * [Aead] calls the two functions. It checks the sizes first, and hands over arrays that no other
+ * thread can change. Only the associated data is the array of the caller, so the functions read it
+ * once.
  */
 internal interface AeadAlgorithm {
-    /** The number of bytes in a nonce. */
-    val nonceSize: Int
-
-    /** The encrypted [plaintext], then the tag. */
-    fun encrypt(plaintext: ByteArray, nonce: ByteArray, associatedData: ByteArray): ByteArray
+    /** Encrypts [result] in place, all but its last 16 bytes, and writes the tag to these. */
+    fun encrypt(result: ByteArray, nonce: ByteArray, associatedData: ByteArray)
 
     /**
-     * The decrypted bytes, or null when the tag at the end of [ciphertext] does not match.
-     * [ciphertext] has room for a tag. The function reads each byte of it once: with two reads,
-     * another thread could change the bytes between the check of the tag and the decryption.
+     * Decrypts [text] in place when [tag] is right for it. Returns false for a wrong tag, and leaves
+     * [text] as it is, so that no array ever holds plaintext that nobody authenticated.
      */
-    fun decrypt(ciphertext: ByteArray, nonce: ByteArray, associatedData: ByteArray): ByteArray?
+    fun decrypt(text: ByteArray, tag: ByteArray, nonce: ByteArray, associatedData: ByteArray): Boolean
 }
 
 /** A copy of [key], which the caller cannot change or overwrite. Throws unless it has [size] bytes. */

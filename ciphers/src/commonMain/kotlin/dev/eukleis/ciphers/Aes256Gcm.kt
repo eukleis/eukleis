@@ -23,7 +23,7 @@ import dev.eukleis.ciphers.aes.hardwareAesGcm
 public class Aes256Gcm
 // Without @Throws, the exception for a key of another size ends a Swift program.
 @Throws(IllegalArgumentException::class)
-constructor(key: ByteArray) : Aead(aesGcm(key)) {
+constructor(key: ByteArray) : Aead(NONCE_SIZE, aesGcm(key)) {
     public companion object {
         /** The number of bytes in a key. */
         public const val KEY_SIZE: Int = 32
@@ -39,5 +39,5 @@ constructor(key: ByteArray) : Aead(aesGcm(key)) {
 /** The version of the algorithm for this processor. It is internal for a test. */
 internal fun aesGcm(key: ByteArray): AeadAlgorithm {
     requireKeySize(key, Aes256Gcm.KEY_SIZE)
-    return hardwareAesGcm(Aes256Gcm.NONCE_SIZE, key) ?: AesGcm(Aes256Gcm.NONCE_SIZE, key)
+    return hardwareAesGcm(key) ?: AesGcm(key)
 }

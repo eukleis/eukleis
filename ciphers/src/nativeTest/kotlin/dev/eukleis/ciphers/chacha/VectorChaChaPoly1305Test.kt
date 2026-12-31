@@ -4,6 +4,8 @@ package dev.eukleis.ciphers.chacha
 
 import dev.eukleis.ciphers.ChaCha20Poly1305
 import dev.eukleis.ciphers.XChaCha20Poly1305
+import dev.eukleis.ciphers.decrypted
+import dev.eukleis.ciphers.encrypted
 import dev.eukleis.ciphers.poly1305.eukleis_poly1305
 import dev.eukleis.ciphers.rfc8439Poly1305
 import dev.eukleis.core.bytesToHex
@@ -56,15 +58,15 @@ class VectorChaChaPoly1305Test {
 
     @Test
     fun aWrongTagGivesNoText() {
-        val cipher = VectorChaChaPoly1305(nonceSize = 12, random.nextBytes(32), ::ChaCha20, processorHasAvx2)
+        val cipher = VectorChaChaPoly1305(random.nextBytes(32), ::ChaCha20, processorHasAvx2)
         val nonce = random.nextBytes(12)
-        val ciphertext = cipher.encrypt(random.nextBytes(300), nonce, ByteArray(0))
+        val ciphertext = cipher.encrypted(random.nextBytes(300), nonce, ByteArray(0))
         for (index in ciphertext.indices) {
             ciphertext[index]++
-            assertNull(cipher.decrypt(ciphertext, nonce, ByteArray(0)), "byte $index")
+            assertNull(cipher.decrypted(ciphertext, nonce, ByteArray(0)), "byte $index")
             ciphertext[index]--
         }
-        assertNotNull(cipher.decrypt(ciphertext, nonce, ByteArray(0)))
+        assertNotNull(cipher.decrypted(ciphertext, nonce, ByteArray(0)))
     }
 
     @Test
@@ -105,13 +107,13 @@ class VectorChaChaPoly1305Test {
     private fun assertSame(text: ByteArray, associatedData: ByteArray) {
         val key = random.nextBytes(32)
         val nonce = random.nextBytes(12)
-        val expected = bytesToHex(ChaChaPoly1305(nonceSize = 12, key, ::ChaCha20).encrypt(text, nonce, associatedData))
+        val expected = bytesToHex(ChaChaPoly1305(key, ::ChaCha20).encrypted(text, nonce, associatedData))
         for (usesAvx2 in setOf(false, processorHasAvx2)) {
             val case = "${text.size} bytes, ${associatedData.size} bytes of associated data, AVX2 $usesAvx2, key ${bytesToHex(key)}"
-            val cipher = VectorChaChaPoly1305(nonceSize = 12, key, ::ChaCha20, usesAvx2)
-            val ciphertext = cipher.encrypt(text, nonce, associatedData)
+            val cipher = VectorChaChaPoly1305(key, ::ChaCha20, usesAvx2)
+            val ciphertext = cipher.encrypted(text, nonce, associatedData)
             assertEquals(expected, bytesToHex(ciphertext), case)
-            assertEquals(bytesToHex(text), bytesToHex(assertNotNull(cipher.decrypt(ciphertext, nonce, associatedData), case)), case)
+            assertEquals(bytesToHex(text), bytesToHex(assertNotNull(cipher.decrypted(ciphertext, nonce, associatedData), case)), case)
         }
     }
 }

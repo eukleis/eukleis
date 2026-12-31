@@ -33,6 +33,7 @@ import kotlin.jvm.JvmOverloads
  * changes, and the nonces that [encrypt] got.
  */
 public abstract class Aead internal constructor(
+    private val nonceSize: Int,
     /** Internal for a test, which checks that a cipher uses the fastest version on its target. */
     internal val algorithm: AeadAlgorithm,
 ) {
@@ -85,10 +86,14 @@ public abstract class Aead internal constructor(
         // The only read of the caller's array, which another thread can change during the call.
         // Every step has to work with the same nonce.
         val ownNonce = nonce.copyOf()
-        require(ownNonce.size == algorithm.nonceSize) { "a nonce has ${algorithm.nonceSize} bytes, not ${ownNonce.size}" }
+        require(ownNonce.size == nonceSize) { "a nonce has $nonceSize bytes, not ${ownNonce.size}" }
         require(plaintext.size <= Int.MAX_VALUE - TAG_SIZE) { "a plaintext of ${plaintext.size} bytes leaves no room for the tag" }
         check(usedNonces.add(ownNonce)) { "this object has encrypted a message under this nonce before" }
-        return algorithm.encrypt(plaintext, ownNonce, associatedData)
+        // Before the algorithm makes its key stream, because nothing clears the stream when there is
+        // no memory for this array.
+        val result = plaintext.copyOf(plaintext.size + TAG_SIZE)
+        algorithm.encrypt(result, ownNonce, associatedData)
+        return result
     }
 
     /**
@@ -114,13 +119,19 @@ public abstract class Aead internal constructor(
     ): ByteArray {
         // The only read of the caller's array, as in encrypt.
         val ownNonce = nonce.copyOf()
-        if (ownNonce.size != algorithm.nonceSize) {
-            throw InvalidCiphertextException("a nonce has ${algorithm.nonceSize} bytes, not ${ownNonce.size}")
+        if (ownNonce.size != nonceSize) {
+            throw InvalidCiphertextException("a nonce has $nonceSize bytes, not ${ownNonce.size}")
         }
         if (ciphertext.size < TAG_SIZE) {
             throw InvalidCiphertextException("the ciphertext has ${ciphertext.size} bytes, and the tag alone has $TAG_SIZE")
         }
-        return algorithm.decrypt(ciphertext, ownNonce, associatedData)
-            ?: throw InvalidCiphertextException("the tag does not match the key, the nonce, the ciphertext and the associated data")
+        // These two read each byte of the caller's array once. With a second read, another thread
+        // could change the bytes between the check of the tag and the decryption.
+        val text = ciphertext.copyOf(ciphertext.size - TAG_SIZE)
+        val tag = ciphertext.copyOfRange(text.size, ciphertext.size)
+        if (!algorithm.decrypt(text, tag, ownNonce, associatedData)) {
+            throw InvalidCiphertextException("the tag does not match the key, the nonce, the ciphertext and the associated data")
+        }
+        return text
     }
 }

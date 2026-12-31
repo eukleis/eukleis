@@ -21,59 +21,27 @@
 {
    chaCha20Poly1305-kotlin-right-tag-decrypts
    Memcheck:Cond
-   src:ChaChaPoly1305.kt:42
-}
-{
-   chaCha20Poly1305-kotlin-right-tag-returns
-   Memcheck:Cond
-   src:ChaChaPoly1305.kt:44
+   src:ChaChaPoly1305.kt:34
 }
 {
    chaCha20Poly1305-vectors-right-tag-decrypts
    Memcheck:Cond
-   src:VectorChaChaPoly1305.native.kt:63
-}
-{
-   chaCha20Poly1305-vectors-right-tag-returns
-   Memcheck:Cond
-   src:VectorChaChaPoly1305.native.kt:65
+   src:VectorChaChaPoly1305.native.kt:53
 }
 {
    aes256Gcm-kotlin-right-tag-decrypts
    Memcheck:Cond
-   src:AesGcm.kt:49
-}
-{
-   aes256Gcm-kotlin-right-tag-returns
-   Memcheck:Cond
-   src:AesGcm.kt:51
+   src:AesGcm.kt:41
 }
 {
    aes256Gcm-instructions-right-tag
    Memcheck:Cond
-   src:HardwareAesGcm.native.kt:49
+   src:HardwareAesGcm.native.kt:44
 }
 {
    aead-right-tag
    Memcheck:Cond
-   src:Aead.kt:123
-}
-
-# The compiler can choose between the message and null with the tag. Each use of the message is then
-# reported, and the function `use` of this module is the first one. No code of the library runs in it.
-{
-   decrypt-use-of-message-branch
-   Memcheck:Cond
-   ...
-   fun:use
-   fun:*constanttime#main*
-}
-{
-   decrypt-use-of-message-address
-   Memcheck:Value8
-   ...
-   fun:use
-   fun:*constanttime#main*
+   src:Aead.kt:132
 }
 
 # toInt compares a Double with the range of an Int. All limbs of Poly1305 are inside it, so each

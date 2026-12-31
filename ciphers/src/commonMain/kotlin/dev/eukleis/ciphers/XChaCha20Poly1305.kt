@@ -18,7 +18,7 @@ import dev.eukleis.ciphers.chacha.xChaCha20
 public class XChaCha20Poly1305
 // Without @Throws, the exception for a key of another size ends a Swift program.
 @Throws(IllegalArgumentException::class)
-constructor(key: ByteArray) : Aead(fastestChaChaPoly1305(NONCE_SIZE, copyOfKey(key, KEY_SIZE), ::xChaCha20)) {
+constructor(key: ByteArray) : Aead(NONCE_SIZE, fastestChaChaPoly1305(copyOfKey(key, KEY_SIZE), ::xChaCha20)) {
     public companion object {
         /** The number of bytes in a key. */
         public const val KEY_SIZE: Int = 32

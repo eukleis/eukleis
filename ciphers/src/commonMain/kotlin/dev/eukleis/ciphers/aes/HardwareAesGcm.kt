@@ -15,4 +15,4 @@ import dev.eukleis.ciphers.AeadAlgorithm
  *
  * @param key 32 bytes. The object does not keep the array.
  */
-internal expect fun hardwareAesGcm(nonceSize: Int, key: ByteArray): AeadAlgorithm?
+internal expect fun hardwareAesGcm(key: ByteArray): AeadAlgorithm?

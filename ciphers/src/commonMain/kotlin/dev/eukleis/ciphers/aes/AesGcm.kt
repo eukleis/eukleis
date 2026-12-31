@@ -20,35 +20,27 @@ import dev.eukleis.core.writeLongBE
  * the object clears each stream.
  */
 internal class AesGcm(
-    override val nonceSize: Int,
     key: ByteArray,
     private val streamOf: (aes: Aes256, nonce: ByteArray) -> Aes256Ctr = ::Aes256Ctr,
 ) : AeadAlgorithm {
     private val aes = Aes256(key)
     private val hashKey = hashKey(aes)
 
-    override fun encrypt(plaintext: ByteArray, nonce: ByteArray, associatedData: ByteArray): ByteArray {
-        // Before the key stream, because nothing clears the stream when there is no memory for this array.
-        val result = plaintext.copyOf(plaintext.size + TAG_SIZE)
+    override fun encrypt(result: ByteArray, nonce: ByteArray, associatedData: ByteArray) {
+        val size = result.size - TAG_SIZE
         val stream = streamOf(aes, nonce)
         val mask = tagMask(stream)
-        stream.xor(result, plaintext.size)
+        stream.xor(result, size)
         stream.clear()
-        tag(mask, associatedData, result, plaintext.size).copyInto(result, plaintext.size)
-        return result
+        tag(mask, associatedData, result, size).copyInto(result, size)
     }
 
-    override fun decrypt(ciphertext: ByteArray, nonce: ByteArray, associatedData: ByteArray): ByteArray? {
-        val size = ciphertext.size - TAG_SIZE
-        val text = ciphertext.copyOf(size)
-        val tag = ciphertext.copyOfRange(size, ciphertext.size)
-
+    override fun decrypt(text: ByteArray, tag: ByteArray, nonce: ByteArray, associatedData: ByteArray): Boolean {
         val stream = streamOf(aes, nonce)
-        val isValid = equalBytes(tag(tagMask(stream), associatedData, text, size), tag)
-        // Only after the check, so that text never holds plaintext that nobody authenticated.
+        val isValid = equalBytes(tag(tagMask(stream), associatedData, text, text.size), tag)
         if (isValid) stream.xor(text)
         stream.clear()
-        return if (isValid) text else null
+        return isValid
     }
 
     /** The first block of [stream]. It encrypts the hash, and the blocks after it encrypt the text. */

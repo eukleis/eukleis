@@ -82,7 +82,7 @@ class AeadThreadsTest {
     // This one finds the array itself.
     @Test
     fun theObjectsOfAesThatThreadsShareHoldNoArrayButTheKeys() {
-        assertEquals(emptySet(), nonZeroElements(AesGcm(nonceSize = 12, key)).keys)
+        assertEquals(emptySet(), nonZeroElements(AesGcm(key)).keys)
         assertEquals(setOf("roundKeys"), nonZeroElements(Aes256(key)).keys)
         assertEquals(setOf("words"), nonZeroElements(GhashKey(ByteArray(16))).keys)
     }

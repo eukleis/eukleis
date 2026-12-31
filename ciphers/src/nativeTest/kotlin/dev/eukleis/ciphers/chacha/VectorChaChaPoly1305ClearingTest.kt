@@ -3,6 +3,8 @@
 package dev.eukleis.ciphers.chacha
 
 import dev.eukleis.ciphers.Buffer
+import dev.eukleis.ciphers.decrypted
+import dev.eukleis.ciphers.encrypted
 import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_add_key_stream
 import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_poly1305_encrypt
 import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_poly1305_make_tag
@@ -23,7 +25,7 @@ class VectorChaChaPoly1305ClearingTest {
     private val plaintext = ByteArray(100) { 7 }
     private val streams = mutableListOf<ChaCha20>()
     private val streamOf = { key: ByteArray, nonce: ByteArray -> ChaCha20(key, nonce).also { streams += it } }
-    private val cipher = VectorChaChaPoly1305(nonceSize = 12, key = ByteArray(32) { 7 }, streamOf, processorHasAvx2)
+    private val cipher = VectorChaChaPoly1305(key = ByteArray(32) { 7 }, streamOf, processorHasAvx2)
 
     private val state = Buffer(64)
     private val text = Buffer(1000 + 16)
@@ -35,28 +37,28 @@ class VectorChaChaPoly1305ClearingTest {
 
     @Test
     fun encryptClearsItsKeyStream() {
-        cipher.encrypt(plaintext, nonce, ByteArray(0))
+        cipher.encrypted(plaintext, nonce, ByteArray(0))
 
         assertTheOnlyStreamIsClear()
     }
 
     @Test
     fun decryptClearsItsKeyStream() {
-        val ciphertext = cipher.encrypt(plaintext, nonce, ByteArray(0))
+        val ciphertext = cipher.encrypted(plaintext, nonce, ByteArray(0))
         streams.clear()
 
-        assertContentEquals(plaintext, cipher.decrypt(ciphertext, nonce, ByteArray(0)))
+        assertContentEquals(plaintext, cipher.decrypted(ciphertext, nonce, ByteArray(0)))
 
         assertTheOnlyStreamIsClear()
     }
 
     @Test
     fun decryptClearsItsKeyStreamWhenTheTagIsWrong() {
-        val ciphertext = cipher.encrypt(plaintext, nonce, ByteArray(0))
+        val ciphertext = cipher.encrypted(plaintext, nonce, ByteArray(0))
         ciphertext[ciphertext.lastIndex]++
         streams.clear()
 
-        assertNull(cipher.decrypt(ciphertext, nonce, ByteArray(0)))
+        assertNull(cipher.decrypted(ciphertext, nonce, ByteArray(0)))
 
         assertTheOnlyStreamIsClear()
     }

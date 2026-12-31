@@ -17,4 +17,4 @@ class AesGcmTest : Aes256GcmVectorsTest({ key -> KotlinAes256Gcm(key) }) {
 }
 
 /** [Aes256Gcm] without the instructions of the processor. */
-private class KotlinAes256Gcm(key: ByteArray) : Aead(AesGcm(Aes256Gcm.NONCE_SIZE, key))
+private class KotlinAes256Gcm(key: ByteArray) : Aead(Aes256Gcm.NONCE_SIZE, AesGcm(key))

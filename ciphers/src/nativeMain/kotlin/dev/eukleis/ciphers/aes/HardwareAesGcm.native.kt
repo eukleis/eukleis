@@ -18,8 +18,8 @@ import kotlinx.cinterop.refTo
 // Asked once. On x64, a virtual machine stops at this question, and that took 14 µs for each object.
 private val processorHasInstructions = eukleis_aes_gcm_is_available() != 0
 
-internal actual fun hardwareAesGcm(nonceSize: Int, key: ByteArray): AeadAlgorithm? =
-    if (processorHasInstructions) HardwareAesGcm(nonceSize, key) else null
+internal actual fun hardwareAesGcm(key: ByteArray): AeadAlgorithm? =
+    if (processorHasInstructions) HardwareAesGcm(key) else null
 
 /**
  * GCM with the functions of `aes.def`, which call the C code in `aes.h`.
@@ -27,29 +27,23 @@ internal actual fun hardwareAesGcm(nonceSize: Int, key: ByteArray): AeadAlgorith
  * An object keeps the round keys and the key of GHASH, and nothing of a message. So several
  * threads can use it at the same time.
  */
-private class HardwareAesGcm(override val nonceSize: Int, key: ByteArray) : AeadAlgorithm {
+private class HardwareAesGcm(key: ByteArray) : AeadAlgorithm {
     private val expandedKey = ByteArray(EUKLEIS_AES_GCM_KEY_SIZE)
 
     init {
         eukleis_aes_gcm_make_key(key.refTo(0), expandedKey.refTo(0))
     }
 
-    override fun encrypt(plaintext: ByteArray, nonce: ByteArray, associatedData: ByteArray): ByteArray {
-        val result = plaintext.copyOf(plaintext.size + TAG_SIZE)
-        eukleis_aes_gcm_add_key_stream(expandedKey.refTo(0), nonce.refTo(0), result.refTo(0), plaintext.size)
-        tag(nonce, associatedData, result, plaintext.size).copyInto(result, plaintext.size)
-        return result
+    override fun encrypt(result: ByteArray, nonce: ByteArray, associatedData: ByteArray) {
+        val size = result.size - TAG_SIZE
+        eukleis_aes_gcm_add_key_stream(expandedKey.refTo(0), nonce.refTo(0), result.refTo(0), size)
+        tag(nonce, associatedData, result, size).copyInto(result, size)
     }
 
-    override fun decrypt(ciphertext: ByteArray, nonce: ByteArray, associatedData: ByteArray): ByteArray? {
-        val size = ciphertext.size - TAG_SIZE
-        val text = ciphertext.copyOf(size)
-        val tag = ciphertext.copyOfRange(size, ciphertext.size)
-
-        if (!equalBytes(tag(nonce, associatedData, text, size), tag)) return null
-        // Only after the check, so that text never holds plaintext that nobody authenticated.
-        eukleis_aes_gcm_add_key_stream(expandedKey.refTo(0), nonce.refTo(0), text.start(), size)
-        return text
+    override fun decrypt(text: ByteArray, tag: ByteArray, nonce: ByteArray, associatedData: ByteArray): Boolean {
+        if (!equalBytes(tag(nonce, associatedData, text, text.size), tag)) return false
+        eukleis_aes_gcm_add_key_stream(expandedKey.refTo(0), nonce.refTo(0), text.start(), text.size)
+        return true
     }
 
     /** The tag of [associatedData] and of the encrypted bytes, which are the first [size] of [text]. */

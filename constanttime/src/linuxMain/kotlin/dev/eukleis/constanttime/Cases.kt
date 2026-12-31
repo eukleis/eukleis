@@ -39,18 +39,18 @@ private val longMessage = ByteArray(700) { (3 * it).toByte() }
 
 /** ChaCha20-Poly1305 with the vectors of the processor. */
 private class VectorChaCha20Poly1305(key: ByteArray, usesAvx2: Boolean) :
-    Aead(VectorChaChaPoly1305(ChaCha20Poly1305.NONCE_SIZE, key, ::ChaCha20, usesAvx2))
+    Aead(ChaCha20Poly1305.NONCE_SIZE, VectorChaChaPoly1305(key, ::ChaCha20, usesAvx2))
 
 /** ChaCha20-Poly1305 in Kotlin code. */
 private class KotlinChaCha20Poly1305(key: ByteArray) :
-    Aead(ChaChaPoly1305(ChaCha20Poly1305.NONCE_SIZE, key, ::ChaCha20))
+    Aead(ChaCha20Poly1305.NONCE_SIZE, ChaChaPoly1305(key, ::ChaCha20))
 
 /** AES-256-GCM with the AES instructions. The program ends on a processor that has none. */
 private class HardwareAes256Gcm(key: ByteArray) :
-    Aead(checkNotNull(hardwareAesGcm(Aes256Gcm.NONCE_SIZE, key)) { "this processor has no AES instructions" })
+    Aead(Aes256Gcm.NONCE_SIZE, checkNotNull(hardwareAesGcm(key)) { "this processor has no AES instructions" })
 
 /** AES-256-GCM in Kotlin code. */
-private class KotlinAes256Gcm(key: ByteArray) : Aead(AesGcm(Aes256Gcm.NONCE_SIZE, key))
+private class KotlinAes256Gcm(key: ByteArray) : Aead(Aes256Gcm.NONCE_SIZE, AesGcm(key))
 
 /** Each case computes something from a secret and returns a result that depends on the secret. */
 internal val cases: Map<String, () -> ByteArray> = buildMap {

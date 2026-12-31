@@ -1,6 +1,8 @@
 package dev.eukleis.ciphers.aes
 
 import dev.eukleis.ciphers.aesGcm
+import dev.eukleis.ciphers.decrypted
+import dev.eukleis.ciphers.encrypted
 import dev.eukleis.core.bytesToHex
 import kotlin.random.Random
 import kotlin.test.Test
@@ -12,10 +14,10 @@ import kotlin.test.assertNull
 class HardwareAesGcmTest {
     private val random = Random(1)
     private val key = random.nextBytes(32)
-    private val kotlin = AesGcm(nonceSize = 12, key)
+    private val kotlin = AesGcm(key)
 
     // Every processor that runs these tests has the instructions. If this fails, the check for them is wrong.
-    private val hardware = assertNotNull(hardwareAesGcm(nonceSize = 12, key))
+    private val hardware = assertNotNull(hardwareAesGcm(key))
 
     // The Kotlin code gives the same results, only slower. So no test of a result notices which one runs.
     @Test
@@ -46,29 +48,29 @@ class HardwareAesGcmTest {
             val key = random.nextBytes(32)
             val nonce = random.nextBytes(12)
             val text = random.nextBytes(200)
-            val expected = AesGcm(nonceSize = 12, key).encrypt(text, nonce, text)
-            val hardware = assertNotNull(hardwareAesGcm(nonceSize = 12, key))
-            assertEquals(bytesToHex(expected), bytesToHex(hardware.encrypt(text, nonce, text)), bytesToHex(key))
+            val expected = AesGcm(key).encrypted(text, nonce, text)
+            val hardware = assertNotNull(hardwareAesGcm(key))
+            assertEquals(bytesToHex(expected), bytesToHex(hardware.encrypted(text, nonce, text)), bytesToHex(key))
         }
     }
 
     @Test
     fun aWrongTagGivesNoText() {
         val nonce = random.nextBytes(12)
-        val ciphertext = hardware.encrypt(random.nextBytes(200), nonce, ByteArray(0))
+        val ciphertext = hardware.encrypted(random.nextBytes(200), nonce, ByteArray(0))
         for (index in ciphertext.indices) {
             ciphertext[index]++
-            assertNull(hardware.decrypt(ciphertext, nonce, ByteArray(0)), "byte $index")
+            assertNull(hardware.decrypted(ciphertext, nonce, ByteArray(0)), "byte $index")
             ciphertext[index]--
         }
-        assertNotNull(hardware.decrypt(ciphertext, nonce, ByteArray(0)))
+        assertNotNull(hardware.decrypted(ciphertext, nonce, ByteArray(0)))
     }
 
     private fun assertSame(text: ByteArray, associatedData: ByteArray) {
         val nonce = random.nextBytes(12)
         val sizes = "${text.size} bytes, and ${associatedData.size} bytes of associated data"
-        val ciphertext = hardware.encrypt(text, nonce, associatedData)
-        assertEquals(bytesToHex(kotlin.encrypt(text, nonce, associatedData)), bytesToHex(ciphertext), sizes)
-        assertEquals(bytesToHex(text), bytesToHex(assertNotNull(hardware.decrypt(ciphertext, nonce, associatedData), sizes)), sizes)
+        val ciphertext = hardware.encrypted(text, nonce, associatedData)
+        assertEquals(bytesToHex(kotlin.encrypted(text, nonce, associatedData)), bytesToHex(ciphertext), sizes)
+        assertEquals(bytesToHex(text), bytesToHex(assertNotNull(hardware.decrypted(ciphertext, nonce, associatedData), sizes)), sizes)
     }
 }

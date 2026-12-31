@@ -16,32 +16,24 @@ import dev.eukleis.core.writeLongLE
  * of the nonce are all that differs between ChaCha20-Poly1305 and XChaCha20-Poly1305.
  */
 internal class ChaChaPoly1305(
-    override val nonceSize: Int,
     private val key: ByteArray,
     private val streamOf: (key: ByteArray, nonce: ByteArray) -> ChaCha20,
 ) : AeadAlgorithm {
-    override fun encrypt(plaintext: ByteArray, nonce: ByteArray, associatedData: ByteArray): ByteArray {
-        // Before the key stream, because nothing clears the stream when there is no memory for this array.
-        val result = plaintext.copyOf(plaintext.size + TAG_SIZE)
+    override fun encrypt(result: ByteArray, nonce: ByteArray, associatedData: ByteArray) {
+        val size = result.size - TAG_SIZE
         val stream = streamOf(key, nonce)
         val poly1305 = poly1305(stream)
-        stream.xor(result, plaintext.size)
+        stream.xor(result, size)
         stream.clear()
-        tag(poly1305, associatedData, result, plaintext.size).copyInto(result, plaintext.size)
-        return result
+        tag(poly1305, associatedData, result, size).copyInto(result, size)
     }
 
-    override fun decrypt(ciphertext: ByteArray, nonce: ByteArray, associatedData: ByteArray): ByteArray? {
-        val size = ciphertext.size - TAG_SIZE
-        val text = ciphertext.copyOf(size)
-        val tag = ciphertext.copyOfRange(size, ciphertext.size)
-
+    override fun decrypt(text: ByteArray, tag: ByteArray, nonce: ByteArray, associatedData: ByteArray): Boolean {
         val stream = streamOf(key, nonce)
-        val isValid = equalBytes(tag(poly1305(stream), associatedData, text, size), tag)
-        // Only after the check, so that text never holds plaintext that nobody authenticated.
+        val isValid = equalBytes(tag(poly1305(stream), associatedData, text, text.size), tag)
         if (isValid) stream.xor(text)
         stream.clear()
-        return if (isValid) text else null
+        return isValid
     }
 
     /** Poly1305 with the first 32 bytes of the next block of [stream] as its key. The RFC uses block 0. */
