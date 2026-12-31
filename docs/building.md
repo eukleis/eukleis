@@ -39,7 +39,7 @@ constanttime/check.sh constanttime/build/bin/linuxX64/releaseExecutable/constant
 
 `check.sh` runs each case twice. The second run is a control, with a branch that depends on the last byte of the result. When Valgrind does not report that branch, it has lost track of the secrets, and the check fails. In a case with two secrets, the control does not show that Valgrind has followed both.
 
-`constanttime/accepted.supp` lists the branches and addresses that may depend on a secret, such as the branch after the comparison of a tag. A comment says why they show no secret. An entry with `src:` names a line of the source code. When you move such a line, the check fails and prints the new number for the entry. After you add code that handles a secret, add a case to `Cases.kt`.
+`constanttime/accepted.supp` lists the branches and addresses that may depend on a secret, such as the branch after the comparison of a tag. A comment says why they show no secret. An entry with `src:` names a line of the source code. When you move such a line, the check fails and prints the new number for the entry. It can fail on only one of the two processors, because the compiler makes different branches for them. An entry that Valgrind needs on neither causes no failure, so a wrong number in it goes unnoticed: after you move such a line, compare the number in the entry yourself. After you add code that handles a secret, add a case to `Cases.kt`.
 
 `Aes256Gcm` runs C code or Kotlin code, depending on the processor. Each of the two has cases of its own. The cases for the C code need a processor with AES instructions. `ChaCha20Poly1305` has cases for the Kotlin code, and for the C code with and without AVX2.
 
