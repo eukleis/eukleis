@@ -41,6 +41,10 @@ The JDK has ChaCha20-Poly1305 too, without tables. It is faster than the Kotlin 
 
 The other algorithms are Kotlin code on every target.
 
+## Security
+
+JS cannot give strong timing guarantees, and neither can Wasm or the JVM. So the time of a function can tell something about a key there, and on JS it is known to. [SECURITY.md](SECURITY.md) lists what Eukleis protects, how that was checked, and the known limits. It also says how to report a vulnerability in private.
+
 ## Documentation
 
 For users of the library:
