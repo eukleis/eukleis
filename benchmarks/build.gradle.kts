@@ -5,7 +5,7 @@ plugins {
     id("eukleis.multiplatform")
 }
 
-description = "Speed measurements of the other modules. Not published."
+description = "Measures the speed of the other modules, and whether times depend on a secret. Not published."
 
 // The arithmetic of curves is internal, and only code of the same module can call it. So this
 // module compiles a copy of the sources of curves in place of a dependency on it.

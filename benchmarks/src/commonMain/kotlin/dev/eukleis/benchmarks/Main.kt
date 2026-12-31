@@ -23,9 +23,20 @@ import dev.eukleis.curves.weierstrass.publicKeyOf
 import dev.eukleis.curves.weierstrass.signDigest
 import dev.eukleis.curves.weierstrass.verifyDigest
 import dev.eukleis.curves.weierstrass.xOf
+import kotlin.time.Duration.Companion.seconds
 
-/** Measures the ciphers, the arithmetic of the curves, the multiplications of points, and the signatures. */
-public fun main() {
+/**
+ * Measures the ciphers, the arithmetic of the curves, the multiplications of points, and the signatures.
+ *
+ * With the argument `timing`, it measures whether times depend on a secret instead. A number after
+ * it gives the seconds for each function.
+ */
+public fun main(args: Array<String>) {
+    if (args.firstOrNull() == "timing") {
+        measureTiming(time = (args.getOrNull(1)?.toInt() ?: 10).seconds)
+        return
+    }
+
     measureCipher("ChaCha20-Poly1305", ChaCha20Poly1305.NONCE_SIZE, ::ChaCha20Poly1305)
     measureCipher("XChaCha20-Poly1305", XChaCha20Poly1305.NONCE_SIZE, ::XChaCha20Poly1305)
     measureCipher("AES-256-GCM", Aes256Gcm.NONCE_SIZE, ::Aes256Gcm)

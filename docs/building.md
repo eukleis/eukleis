@@ -49,6 +49,34 @@ The check covers what the Kotlin/Native compiler makes for Linux, for the inputs
 - an instruction that takes longer for some numbers than for others
 - some branches that depend on whether a private key or a nonce is below n. Valgrind knows one bit of these numbers, which proves that they are. So it can miss a comparison of the first four bytes, as one number, with those of n
 
+## Secrets in the time of a call
+
+The `benchmarks` module can also measure whether the time of a function depends on its secret. That covers two things that the check with Valgrind does not notice: the code for the JVM, and an instruction that takes longer for some numbers. `check` and CI do not run this measurement, because other work on the computer hides small differences. The first command below runs it on the JVM. The other two are for Linux on x64.
+
+```sh
+./gradlew :benchmarks:jvmRun --args=timing
+./gradlew :benchmarks:linkReleaseExecutableLinuxX64
+benchmarks/build/bin/linuxX64/releaseExecutable/benchmarks.kexe timing
+```
+
+A run takes about two minutes, with 10 seconds for each function. A number after `timing` gives another time in seconds, as in `--args="timing 60"`. More time finds smaller differences.
+
+The program calls ECDSA and ECDH on both curves, Schnorr signing, and AES-256-GCM. Each function gets a fixed secret and a new random one, right after each other, thousands of times. The fixed private key is 1, and the fixed AES key and plaintext are zeros, because such numbers differ the most from random ones. For `decrypt`, the program compares two wrong tags: one is wrong in its first byte, and the other in its last byte.
+
+The first line of the output is a control: a decryption whose comparison of the tag stops at the first wrong byte. When the program does not notice this, it ends with an error. Then run it again, with less other work on the computer. On an Apple M5 Pro the difference is only about 0.3 ns, and 1 of 5 runs did not notice it.
+
+Each line says `same` or `DIFFERENT`, and gives the average difference. `same` means that the program found no difference larger than about the number after `±`. After a `DIFFERENT`, run the program again. A true difference shows up each time, and its z grows with the time. The KDoc of `compareTimes` describes the test.
+
+On an Apple M5 Pro with JDK 21, three functions are `DIFFERENT`:
+
+| Function | Fixed secret | Average difference |
+|---|---|---|
+| ECDH on secp256k1 | the private key 1 | 0.4 µs |
+| ECDH on P-256 | the private key 1 | 0.1 to 0.2 µs |
+| AES-256-GCM `encrypt` | a key and a plaintext of zeros | 0.2 to 0.5 ns |
+
+The processor causes these differences, not a branch or an address in the code. In an experiment with a changed copy of the program, they disappeared when the data-independent timing (DIT) of the processor was on. Eukleis does not turn it on. In another experiment, the fixed secret was a random number, and no function showed a difference.
+
 ## C code
 
 On native targets, the ciphers call C code in `ciphers/src/nativeInterop/cinterop`. `aes.h` uses the AES instructions of the processor, and `chacha.h` its vectors. Each is one file for x64 and arm64, and the Kotlin/Native compiler builds it. There is nothing else to install.
