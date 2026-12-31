@@ -1,5 +1,7 @@
 package dev.eukleis.hashes.keccak
 
+import dev.eukleis.hashes.checkRange
+
 /**
  * The sponge construction of section 4 of FIPS 202: it takes in a message, and then gives out as
  * many bytes as the caller asks for.
@@ -107,12 +109,5 @@ internal class Sponge(private val rate: Int, private val padding: Int) {
         messageEnded = true
         // Nothing is left of a block of output, so squeeze starts with a new one.
         position = rate
-    }
-}
-
-/** Kotlin/JS does not check array indices, so a read or a write past the end would go unnoticed there. */
-private fun checkRange(bytes: ByteArray, startIndex: Int, endIndex: Int) {
-    if (startIndex < 0 || startIndex > endIndex || endIndex > bytes.size) {
-        throw IndexOutOfBoundsException("no bytes from $startIndex to $endIndex in an array of ${bytes.size} bytes")
     }
 }

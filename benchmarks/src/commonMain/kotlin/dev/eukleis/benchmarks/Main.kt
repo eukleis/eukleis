@@ -26,6 +26,7 @@ import dev.eukleis.curves.weierstrass.xOf
 import dev.eukleis.hashes.keccak256
 import dev.eukleis.hashes.sha256
 import dev.eukleis.hashes.sha3_256
+import dev.eukleis.hashes.sha512
 import dev.eukleis.hashes.shake128
 import kotlin.time.Duration.Companion.seconds
 
@@ -43,6 +44,7 @@ public fun main(args: Array<String>) {
     }
 
     measureHash("SHA-256", ::sha256)
+    measureHash("SHA-512", ::sha512)
     measureHash("SHA3-256", ::sha3_256)
     measureHash("Keccak-256", ::keccak256)
     measureHash("SHAKE128 to 32 bytes") { shake128(it, 32) }

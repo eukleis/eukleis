@@ -71,11 +71,8 @@ public class Sha256 {
     @Throws(IndexOutOfBoundsException::class, IllegalStateException::class)
     public fun update(data: ByteArray, startIndex: Int, endIndex: Int = data.size): Sha256 {
         checkNotFinished()
-        // Before the first change to this object, so that a refused call leaves the message as it
-        // was. compress relies on this check, because Kotlin/JS does not check array indices.
-        if (startIndex < 0 || startIndex > endIndex || endIndex > data.size) {
-            throw IndexOutOfBoundsException("no bytes from $startIndex to $endIndex in an array of ${data.size} bytes")
-        }
+        // Before the first change to this object, so that a refused call leaves the message as it was.
+        checkRange(data, startIndex, endIndex)
         length += endIndex - startIndex
         var position = startIndex
         if (buffered > 0) {

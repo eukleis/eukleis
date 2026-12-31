@@ -89,6 +89,20 @@ final class dev.eukleis.hashes/Sha3_512 : dev.eukleis.hashes/KeccakHash<dev.eukl
     }
 }
 
+final class dev.eukleis.hashes/Sha512 { // dev.eukleis.hashes/Sha512|null[0]
+    constructor <init>() // dev.eukleis.hashes/Sha512.<init>|<init>(){}[0]
+
+    final fun copy(): dev.eukleis.hashes/Sha512 // dev.eukleis.hashes/Sha512.copy|copy(){}[0]
+    final fun digest(): kotlin/ByteArray // dev.eukleis.hashes/Sha512.digest|digest(){}[0]
+    final fun update(kotlin/ByteArray): dev.eukleis.hashes/Sha512 // dev.eukleis.hashes/Sha512.update|update(kotlin.ByteArray){}[0]
+    final fun update(kotlin/ByteArray, kotlin/Int, kotlin/Int = ...): dev.eukleis.hashes/Sha512 // dev.eukleis.hashes/Sha512.update|update(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+
+    final object Companion { // dev.eukleis.hashes/Sha512.Companion|null[0]
+        final const val OUTPUT_SIZE // dev.eukleis.hashes/Sha512.Companion.OUTPUT_SIZE|{}OUTPUT_SIZE[0]
+            final fun <get-OUTPUT_SIZE>(): kotlin/Int // dev.eukleis.hashes/Sha512.Companion.OUTPUT_SIZE.<get-OUTPUT_SIZE>|<get-OUTPUT_SIZE>(){}[0]
+    }
+}
+
 final class dev.eukleis.hashes/Shake128 : dev.eukleis.hashes/Shake<dev.eukleis.hashes/Shake128> { // dev.eukleis.hashes/Shake128|null[0]
     constructor <init>() // dev.eukleis.hashes/Shake128.<init>|<init>(){}[0]
 }
@@ -107,5 +121,6 @@ final fun dev.eukleis.hashes/sha3_224(kotlin/ByteArray): kotlin/ByteArray // dev
 final fun dev.eukleis.hashes/sha3_256(kotlin/ByteArray): kotlin/ByteArray // dev.eukleis.hashes/sha3_256|sha3_256(kotlin.ByteArray){}[0]
 final fun dev.eukleis.hashes/sha3_384(kotlin/ByteArray): kotlin/ByteArray // dev.eukleis.hashes/sha3_384|sha3_384(kotlin.ByteArray){}[0]
 final fun dev.eukleis.hashes/sha3_512(kotlin/ByteArray): kotlin/ByteArray // dev.eukleis.hashes/sha3_512|sha3_512(kotlin.ByteArray){}[0]
+final fun dev.eukleis.hashes/sha512(kotlin/ByteArray): kotlin/ByteArray // dev.eukleis.hashes/sha512|sha512(kotlin.ByteArray){}[0]
 final fun dev.eukleis.hashes/shake128(kotlin/ByteArray, kotlin/Int): kotlin/ByteArray // dev.eukleis.hashes/shake128|shake128(kotlin.ByteArray;kotlin.Int){}[0]
 final fun dev.eukleis.hashes/shake256(kotlin/ByteArray, kotlin/Int): kotlin/ByteArray // dev.eukleis.hashes/shake256|shake256(kotlin.ByteArray;kotlin.Int){}[0]

@@ -1,6 +1,6 @@
 # `hashes`
 
-This page covers SHA-256, SHA-3, SHAKE, Keccak-256, HMAC-SHA256 and HKDF-SHA256.
+This page covers SHA-256, SHA-512, SHA-3, SHAKE, Keccak-256, HMAC-SHA256 and HKDF-SHA256.
 
 ```kotlin
 import dev.eukleis.core.equalBytes
@@ -9,8 +9,10 @@ import dev.eukleis.hashes.Sha256
 import dev.eukleis.hashes.hkdfSha256
 import dev.eukleis.hashes.hmacSha256
 import dev.eukleis.hashes.sha256
+import dev.eukleis.hashes.sha512
 
 val digest = sha256(message)       // 32 bytes
+val longDigest = sha512(message)   // 64 bytes
 val tag = hmacSha256(key, message) // 32 bytes
 
 // A message that arrives in parts
@@ -26,7 +28,7 @@ val encryptionKey = hkdfSha256(sharedSecret, salt, "my protocol encryption".enco
 
 Java code calls the functions as static methods of `dev.eukleis.hashes.Hashes`, such as `Hashes.sha256(message)`.
 
-An object of `Sha256` or `HmacSha256` takes one message. After `digest()`, each further call throws an `IllegalStateException`. `copy()` makes a second object that holds the message so far, for messages that start with the same bytes.
+An object of `Sha256`, `Sha512` or `HmacSha256` takes one message. After `digest()`, each further call throws an `IllegalStateException`. `copy()` makes a second object that holds the message so far, for messages that start with the same bytes.
 
 ## SHA-3, SHAKE and Keccak-256
 
@@ -78,13 +80,15 @@ On the JVM, `java.security.MessageDigest` is several times faster than `sha256`.
 
 If you hash large data on the JVM, use `MessageDigest`.
 
-On an Apple M5 Pro, `sha3_256` is faster than `sha256` on the JVM, macOS and Wasm, and slower on JS. JavaScript has no fast numbers of 64 bits, and SHA-3 computes with those. `keccak256` does the same work as `sha3_256`.
+On an Apple M5 Pro, `sha512` and `sha3_256` hash 16 KiB faster than `sha256` does on the JVM, macOS and Wasm, and slower on JS. JavaScript has no fast numbers of 64 bits, and both functions compute with those. `keccak256` does the same work as `sha3_256`.
 
-| `sha3_256` on an Apple M5 Pro | 16 KiB | 64 bytes |
-|---|---|---|
-| JVM, with JDK 21 | 820 MB/s | 189 ns |
-| macOS | 770 MB/s | 253 ns |
-| Wasm, with Node.js 24 | 650 MB/s | 388 ns |
-| JS, with Node.js 24 | 270 MB/s | 1,010 ns |
+For 32 bytes, `sha256` is the fastest of the three on all four. Each function computes one block for such a message, and the block of `sha256` takes the least time.
 
-`MessageDigest` has SHA-3 too, and reaches 1,100 MB/s and 128 ns. It has no Keccak-256.
+| Measured on an Apple M5 Pro | `sha512`, 16 KiB | `sha512`, 64 bytes | `sha3_256`, 16 KiB | `sha3_256`, 64 bytes |
+|---|---|---|---|---|
+| JVM, with JDK 21 | 660 MB/s | 215 ns | 820 MB/s | 189 ns |
+| macOS | 710 MB/s | 265 ns | 770 MB/s | 253 ns |
+| Wasm, with Node.js 24 | 470 MB/s | 418 ns | 650 MB/s | 388 ns |
+| JS, with Node.js 24 | 200 MB/s | 1,000 ns | 270 MB/s | 1,010 ns |
+
+`MessageDigest` has both functions too. It reaches 1,900 MB/s and 78 ns for SHA-512, and 1,100 MB/s and 128 ns for SHA3-256. It has no Keccak-256.

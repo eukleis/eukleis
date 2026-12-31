@@ -9,6 +9,7 @@ public final class dev/eukleis/hashes/Hashes {
 	public static final fun sha3_256 ([B)[B
 	public static final fun sha3_384 ([B)[B
 	public static final fun sha3_512 ([B)[B
+	public static final fun sha512 ([B)[B
 	public static final fun shake128 ([BI)[B
 	public static final fun shake256 ([BI)[B
 }
@@ -90,6 +91,21 @@ public final class dev/eukleis/hashes/Sha3_512 : dev/eukleis/hashes/KeccakHash {
 }
 
 public final class dev/eukleis/hashes/Sha3_512$Companion {
+}
+
+public final class dev/eukleis/hashes/Sha512 {
+	public static final field Companion Ldev/eukleis/hashes/Sha512$Companion;
+	public static final field OUTPUT_SIZE I
+	public fun <init> ()V
+	public final fun copy ()Ldev/eukleis/hashes/Sha512;
+	public final fun digest ()[B
+	public final fun update ([B)Ldev/eukleis/hashes/Sha512;
+	public final fun update ([BI)Ldev/eukleis/hashes/Sha512;
+	public final fun update ([BII)Ldev/eukleis/hashes/Sha512;
+	public static synthetic fun update$default (Ldev/eukleis/hashes/Sha512;[BIIILjava/lang/Object;)Ldev/eukleis/hashes/Sha512;
+}
+
+public final class dev/eukleis/hashes/Sha512$Companion {
 }
 
 public abstract class dev/eukleis/hashes/Shake {

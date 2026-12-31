@@ -31,7 +31,7 @@ A file outside `rfc/`, `cctv/`, `nist-examples/` and `keccak-team/` has the same
 ## NIST CAVP
 
 - Origin: six archives of NIST's Cryptographic Algorithm Validation Program, the first two downloaded on 2026-12-28, the third on 2026-12-29, the fourth on 2026-12-30 and the last two on 2026-12-31:
-  - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/shs/shabytetestvectors.zip>, SHA-256 `929ef80b7b3418aca026643f6f248815913b60e01741a44bba9e118067f4c9b8`, for the `SHA256` files
+  - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/shs/shabytetestvectors.zip>, SHA-256 `929ef80b7b3418aca026643f6f248815913b60e01741a44bba9e118067f4c9b8`, for the `SHA256` and `SHA512` files
   - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/mac/gcmtestvectors.zip>, SHA-256 `f9fc479e134cde2980b3bb7cddbcb567b2cd96fd753835243ed067699f26a023`, for the `gcm` files
   - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/dss/186-4ecdsatestvectors.zip>, SHA-256 `fe47cc92b4cee418236125c9ffbcd9bb01c8c34e74a4ba195d954bcb72824752`, for `KeyPair.rsp`
   - <https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/aes/KAT_AES.zip>, SHA-256 `a203b16c9246b2ebae31dee5de21a606be80cf78ceabaca37150236fa098eb60`, for the `ECB` files
@@ -61,6 +61,9 @@ Each file whose name ends with `Monte` counts as 101 test cases: the seed, then 
 | `nist-cavp/SHA3_512LongMsg.rsp` | `142aab2fc0fd41809b1efdf48819e4f863985fb8d5cb30694acf7c8e7080d20e` | 100 |
 | `nist-cavp/SHA3_512Monte.rsp` | `2e07ae80620d566a77f4c3cb2d5b465454100b3984e7e661030c942db9804c89` | 101 |
 | `nist-cavp/SHA3_512ShortMsg.rsp` | `f73a39d8091d58c9225cfad8e6d8cfa3e8d67532c7029bf376baef0d0d86d5b6` | 73 |
+| `nist-cavp/SHA512LongMsg.rsp` | `b1f3f05d5c209777954d49521d7ea1349447c36a0c52849e044bc397a27dd410` | 128 |
+| `nist-cavp/SHA512Monte.rsp` | `8ca78659286c2f01667a98fc7accd32fc171ae7b24ac00f1a8ce6b77770247fa` | 101 |
+| `nist-cavp/SHA512ShortMsg.rsp` | `e53a36c03609e5a3e3cc4b6e117a499db7864c23ec825c6cec99503a45f40764` | 129 |
 | `nist-cavp/SHAKE128Monte.rsp` | `78b0e751fd8c8eb455ec8f98debb2f2c2e39f04f5241850e190326238baf83dc` | 101 |
 | `nist-cavp/SHAKE128ShortMsg.rsp` | `c7384e3f84247d90e6b0af9ac618a968bb65f5dcbe9c2ee7e8a66475c551764b` | 337 |
 | `nist-cavp/SHAKE128VariableOut.rsp` | `56ac04dd47c8063bdd08fd7744aef55c22c22946d722012460703bcae0b2583f` | 1126 |
