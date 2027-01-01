@@ -28,12 +28,13 @@ Most processors have instructions for AES. They are much faster than other code 
 | macOS, iOS | AES instructions | vectors (NEON) |
 | Linux on arm64 | AES instructions, or Kotlin code when the processor has none | vectors (NEON) |
 | Linux on x64 | AES instructions, or Kotlin code when the processor has none | vectors (AVX2, or SSE2 when the processor has no AVX2) |
-| JVM, with Android | Kotlin code | Kotlin code |
+| Android 11 and later | for most messages of 512 bytes or more, the cipher of the system, which uses the AES instructions when the processor has some. For [the others](docs/ciphers.md#the-cipher-of-android), Kotlin code | Kotlin code |
+| JVM, Android 10 and earlier | Kotlin code | Kotlin code |
 | JS, Wasm | Kotlin code | Kotlin code |
 
-The results are the same everywhere. On Linux x64, long messages are 24 times as fast with the AES instructions, and 3.6 times as fast with the vectors.
+The results are the same everywhere. On Linux x64, long messages are 24 times as fast with the AES instructions, and 3.6 times as fast with the vectors. With the cipher of Android, `encrypt` is 12 and 19 times as fast for 256 KiB on two ARM processors of servers. The speed on a phone is not measured yet.
 
-**Why the JVM stays on Kotlin code.** Kotlin code on a JVM cannot use the instructions itself, and the AES cipher of the JDK can. But HotSpot, the usual JVM, uses them only once it has compiled that cipher, after many calls. Until then the JDK takes bytes from tables, at places that depend on the key. The time of such a read can tell other programs on the computer something about the key. The Kotlin code is slower, but has no such tables. If speed matters more to you, use the cipher of the JDK: [`ciphers`](docs/ciphers.md#aes-256-gcm) says how, and the two can read each other's messages. Android has neither HotSpot nor that cipher, but it uses the same artifact, and so the Kotlin code too.
+**Why the JVM stays on Kotlin code.** Kotlin code on a JVM cannot use the instructions itself, and the AES cipher of the JDK can. But HotSpot, the usual JVM, uses them only once it has compiled that cipher, after many calls. Until then the JDK takes bytes from tables, at places that depend on the key. The time of such a read can tell other programs on the computer something about the key. The Kotlin code is slower, but has no such tables. If speed matters more to you, use the cipher of the JDK: [`ciphers`](docs/ciphers.md#aes-256-gcm) says how, and the two can read each other's messages. Android has neither HotSpot nor that cipher. From Android 11 on, the cipher of the system reads no such tables when the processor has AES instructions or vectors. So `Aes256Gcm` calls it there, [where that is a gain](docs/ciphers.md#the-cipher-of-android).
 
 The JDK has ChaCha20-Poly1305 too, without tables. It is faster than the Kotlin code for long messages and slower for short ones, so [that choice](docs/ciphers.md#speed) is yours.
 

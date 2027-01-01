@@ -17,8 +17,8 @@ internal interface AeadAlgorithm {
     fun encrypt(result: ByteArray, nonce: ByteArray, associatedData: ByteArray)
 
     /**
-     * Decrypts [text] in place when [tag] is right for it. Returns false for a wrong tag, and leaves
-     * [text] as it is, so that no array ever holds plaintext that nobody authenticated.
+     * Decrypts [text] in place when [tag] is right for it. Returns false for a wrong tag. The
+     * bytes of [text] are then the same as before, and not plaintext that nobody authenticated.
      */
     fun decrypt(text: ByteArray, tag: ByteArray, nonce: ByteArray, associatedData: ByteArray): Boolean
 }

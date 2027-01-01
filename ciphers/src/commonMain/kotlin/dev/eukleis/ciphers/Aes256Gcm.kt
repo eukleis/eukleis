@@ -17,8 +17,9 @@ import dev.eukleis.ciphers.aes.hardwareAesGcm
  *
  * Keys of 16 and 24 bytes, nonces of fewer than 12 bytes, and tags of other sizes are not supported.
  *
- * On native targets, the class uses the AES instructions of the processor when there are some. The
- * results are the same as those of the Kotlin code, which all other targets use.
+ * On native targets, the class uses the AES instructions of the processor when there are some. From
+ * Android 11 on, it calls the cipher of the system, which does so too, for most messages of 512 bytes
+ * or more. The results are the same as those of the Kotlin code, which runs everywhere else.
  *
  * @constructor Makes a cipher for [key], which has 32 bytes, and for nonces of each size in
  * [nonceSizes]. Make the range no wider than the other party needs: [encrypt] notices another array

@@ -91,7 +91,19 @@ The C code leaves copies of secrets on the stack and in the registers of the pro
 
 `HardwareAesGcmClearingTest` and `VectorChaChaPoly1305ClearingTest` notice that. They call each function with several random keys, and compare what it leaves on the stack and in the vector registers. A byte that changes with the key fails the test. The tests run in debug programs, which use more of the stack than release programs. When you add a function that gets a secret, add it to these tests.
 
-Kotlin code cannot do this. It overwrites its arrays of keys and key stream after use, but copies can stay on the stack and in registers. On the JVM, JS and Wasm, all code is Kotlin. On native targets, `hashes` and `curves` are Kotlin, and so are the code around the C functions and `Aes256Gcm` on a processor without AES instructions. On every target, a cipher object keeps its key in memory, and nothing overwrites the key when the object is no longer used.
+Kotlin code cannot do this. It overwrites its arrays of keys and key stream after use, but copies can stay on the stack and in registers. On the JVM, JS and Wasm, all code is Kotlin, except that `Aes256Gcm` calls [the cipher of Android](ciphers.md#the-cipher-of-android) for many messages from Android 11 on. On native targets, `hashes` and `curves` are Kotlin, and so are the code around the C functions and `Aes256Gcm` on a processor without AES instructions. On every target, a cipher object keeps its key in memory, and nothing overwrites the key when the object is no longer used.
+
+## Android
+
+Android apps use the artifact for the JVM. One class runs only there: `AndroidAesGcm`, which calls the cipher of the system from Android 11 on. CI has no Android. So the tests of that class run on the JVM, with [Conscrypt](https://github.com/google/conscrypt). That library is the same cipher, published for the JVM. Only the tests use it.
+
+The tests cannot notice two mistakes. One is in `hardwareAesGcm`, which makes the `AndroidAesGcm` objects on Android: it could make none, or make them for the wrong version. The other is a difference between that library and the cipher of a version of Android. So run the tests on Android after a change to this code. Connect a phone or start an emulator, with Android 11 or later:
+
+```sh
+ANDROID_HOME=<folder of the Android SDK> ciphers/test-on-android.sh
+```
+
+The script runs the tests of `Aes256Gcm` in a process of its own, without an app. Run it on Android 15 or earlier and on Android 16 or later, because long messages take [different ways](ciphers.md#the-cipher-of-android) there. Three tests of `AndroidAesGcmTest` read a heap dump of HotSpot. On Android they end at once, and count as passed.
 
 ## API files
 

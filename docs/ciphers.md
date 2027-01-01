@@ -37,7 +37,7 @@ Use `XChaCha20Poly1305` unless a protocol prescribes another cipher. `ChaCha20Po
 
 `Aes256Gcm` takes only keys of 32 bytes and tags of 16 bytes. Its nonces have 12 bytes, as NIST recommends. If the other party uses longer ones, pass the range of their sizes, which cannot start below 12: `Aes256Gcm(key, nonceSizes = 12..16)` takes nonces of 12 to 16 bytes. A longer nonce does not allow more messages. Once a nonce has more than 12 bytes, NIST's limit of 2^32 covers all messages under the key, also when the nonces come from a counter.
 
-On native targets, `Aes256Gcm` uses the AES instructions of the processor. On the JVM, JS and Wasm it is the slowest of the three. [AES-256-GCM](#aes-256-gcm) says why, and which ciphers of the platforms are faster.
+On native targets, `Aes256Gcm` uses the AES instructions of the processor. From Android 11 on, it does so for most messages of 512 bytes or more, and uses the slower Kotlin code for the others. On other JVMs, JS and Wasm it is the slowest of the three. [AES-256-GCM](#aes-256-gcm) says why, and which ciphers of the platforms are faster.
 
 A password is not a key. It needs a password hash, and Eukleis has none. The shared secret of a key exchange is not a key either. Pass it to `hkdfSha256` of `hashes` first.
 
@@ -63,7 +63,7 @@ An object keeps each nonce for as long as it lives. On a 64-bit JVM that takes a
 | a wrong key, nonce or header, or a changed ciphertext in `decrypt` | `InvalidCiphertextException` |
 | a nonce of the wrong size, or fewer than 16 bytes of ciphertext in `decrypt` | `InvalidCiphertextException` |
 
-`decrypt` compares the whole tag before it decrypts, in a time that does not depend on where the tags differ. When the tag is wrong, it returns no part of the message.
+`decrypt` compares the whole tag before it decrypts, in a time that does not depend on where the tags differ. When the tag is wrong, it returns no part of the message. [The cipher of Android](#the-cipher-of-android) decrypts first and then compares the tag, so the memory holds the decrypted bytes for a moment. For a wrong tag, they are overwritten, and `decrypt` returns none of them.
 
 All arguments are byte arrays, so the compiler accepts them in a wrong order. Name them, as in the example above. Java has no named arguments, so check the order there. `encrypt` cannot notice these mistakes:
 
@@ -118,7 +118,7 @@ On macOS, iOS and Linux, `Aes256Gcm` uses the AES instructions of the processor.
 
 The speed on iOS is not measured yet.
 
-On the other targets it is Kotlin code. On the M5 Pro:
+From Android 11 on, `Aes256Gcm` calls [the cipher of Android](#the-cipher-of-android) for many messages. On the other targets it is Kotlin code. On the M5 Pro:
 
 | | 256 KiB | 64 bytes | New object |
 |---|---|---|---|
@@ -130,7 +130,7 @@ A new object computes the round keys of AES once. So keep the object for the nex
 
 AES replaces each byte by another one, and software often looks it up in a table. The time of a lookup can tell other programs on the computer something about the key. `Aes256Gcm` has no table. The AES instructions need none. The Kotlin code computes the bytes with logic operations, for four blocks at once and on JS for two. It computes the hash of GCM without a table too.
 
-No branch and no memory address in `Aes256Gcm` depends on the key or on the bytes of a message. One thing shows: whether the tag was right in `decrypt`. The source code was checked for this, in Kotlin and in C. So was the machine code of the Kotlin code for macOS, and of the C code for Linux on x64 and arm64. CI [checks the machine code](building.md#secrets-in-the-machine-code) of both for Linux on x64 and arm64 after each change. [SECURITY.md](../SECURITY.md#timing) says what was checked for the JVM, JS and Wasm. In the Kotlin code, the hash multiplies secret numbers, so its time can depend on them where the processor does not multiply in constant time. [BearSSL's list of processors](https://www.bearssl.org/ctmul.html) has no answer for 64-bit ARM.
+No branch and no memory address in the code of Eukleis for `Aes256Gcm` depends on the key or on the bytes of a message. [The cipher of Android](#the-cipher-of-android) is not part of this statement or of the checks below. One thing shows: whether the tag was right in `decrypt`. The source code was checked for this, in Kotlin and in C. So was the machine code of the Kotlin code for macOS, and of the C code for Linux on x64 and arm64. CI [checks the machine code](building.md#secrets-in-the-machine-code) of both for Linux on x64 and arm64 after each change. [SECURITY.md](../SECURITY.md#timing) says what was checked for the JVM, Android, JS and Wasm. In the Kotlin code, the hash multiplies secret numbers, so its time can depend on them where the processor does not multiply in constant time. [BearSSL's list of processors](https://www.bearssl.org/ctmul.html) has no answer for 64-bit ARM.
 
 #### Why the JVM does not use the AES instructions
 
@@ -140,6 +140,33 @@ Kotlin code cannot use the instructions itself. On native targets, `Aes256Gcm` c
 
 Use the cipher of the JDK for large data when no other program on the computer can measure such times, or when they do not matter to you. Its result has the same bytes as the one of `Aes256Gcm`, so the two parties can use different ones.
 
-On Android, the same call gives another cipher, normally the one of [Conscrypt](https://github.com/google/conscrypt), which comes with the system and calls the C library BoringSSL. So the reason above does not apply there. `Aes256Gcm` is still Kotlin code on Android, because Android apps use the same artifact as other JVM programs. Nobody has measured the two ciphers there.
-
 Browsers and Node have AES-GCM in `crypto.subtle`. It returns a promise, and `encrypt` returns the result itself, so `Aes256Gcm` cannot call it. Use it for large data on JS and Wasm.
+
+#### The cipher of Android
+
+Android apps use the artifact for the JVM, but Android has neither HotSpot nor the cipher of the JDK. It comes with [Conscrypt](https://github.com/google/conscrypt), which calls the C library BoringSSL. That cipher uses the AES instructions of the processor. On a processor that has vectors instead, it has other code that reads no tables. It reads tables only on a processor that has neither.
+
+From Android 11 on, `Aes256Gcm` calls that cipher, but not for every message. It stays Kotlin code in these cases:
+
+- **Up to Android 10.** On a processor without AES instructions, the cipher of Android 9 reads tables at places that depend on the key. The one of Android 10 can still do so in a 32-bit program.
+- **For a message of less than 512 bytes.** The cipher of Android takes 2 to 7 µs to start. On Android 11, the Kotlin code takes no longer than that for such a message. Android 17 would already gain about 2 µs for 256 bytes.
+- **Up to Android 15, for a message of more than 4 MiB.** There, the cipher of Android would need up to four times the size of the message as additional memory. A long message could then end an app that has enough memory for the Kotlin code. If yours has enough, call the cipher yourself for such messages: `Cipher.getInstance("AES/GCM/NoPadding", "AndroidOpenSSL")`. Its result has the same bytes. It does not remember the nonces of earlier messages, so make sure yourself that none comes again. The next message that the cipher of Android gets, also from `Aes256Gcm`, then needs as much memory as the long one.
+- **When there is no memory for a copy of the associated data or, from Android 16 on, of the message.** The cipher of Android needs these copies, and the Kotlin code does not. While a long message runs, the other threads of the app have that much less memory.
+- **For a nonce of more than 12 bytes.** The cipher of Android refuses it.
+
+What this says about tables comes from the source code of BoringSSL. Nobody has checked the machine code.
+
+Times of `encrypt`, on two processors of servers: the Neoverse V3 for Android 17, and the N2 for Android 11:
+
+| | Android 17, its cipher | Android 17, Kotlin code | Android 11, its cipher | Android 11, Kotlin code |
+|---|---|---|---|---|
+| 1 KiB | 2.8 µs | 14 µs | 7.4 µs | 14 µs |
+| 8 KiB | 5.8 µs | 102 µs | 16 µs | 104 µs |
+| 256 KiB | 170 µs | 3,210 µs | 280 µs | 3,280 µs |
+| 4 MiB | 2.7 ms | 51 ms | 4.4 ms | 52 ms |
+
+In emulators of Android 11 to 17 on the M5 Pro, `decrypt` takes up to 1.5 times as long as `encrypt` with the cipher of Android. With the Kotlin code, both take about as long.
+
+The first `Aes256Gcm` object of a process makes Android load its ciphers. Android does that itself before it starts an app, so an app should not notice. The program for these measurements starts without that step. Its first message took about 8 ms longer on Android 11, and 30 ms on Android 17.
+
+The speed on a phone is not measured yet.

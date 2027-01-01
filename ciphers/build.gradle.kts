@@ -98,5 +98,23 @@ kotlin {
         commonTest.dependencies {
             implementation(project(":testkit"))
         }
+        jvmTest.dependencies {
+            // The cipher that Android has as part of the system. The tests of AndroidAesGcm use it.
+            implementation(libs.conscrypt)
+        }
     }
+}
+
+// The classes of the JVM tests and all that they call, in one file. test-on-android.sh runs them on
+// Android, which has its own Conscrypt.
+tasks.register<Zip>("androidTestClasses") {
+    val tests = kotlin.jvm().compilations.getByName("test")
+    val classes = files(tests.output.allOutputs, tests.runtimeDependencyFiles)
+    dependsOn(classes)
+    from({ classes.map { if (it.isFile) zipTree(it) else it } })
+    include("**/*.class")
+    exclude("org/conscrypt/**", "META-INF/**")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    destinationDirectory = layout.buildDirectory.dir("android")
+    archiveFileName = "classes.jar"
 }
