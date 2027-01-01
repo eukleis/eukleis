@@ -19,9 +19,18 @@ internal fun <E : ModularInteger<E>> MontgomeryCurve<E>.canonicalPublicKey(publi
     return encodeU(u)
 }
 
-/** The public key of [privateKey]. */
-internal fun <E : ModularInteger<E>> MontgomeryCurve<E>.publicKeyOf(privateKey: ByteArray): ByteArray =
-    multiply(privateKey, baseU)
+/**
+ * The public key of [privateKey]. RFC 7748 defines it as the result of [multiply] for u of the base
+ * point, and [MontgomeryCurve.multiplyBase] gives the same number in less time.
+ */
+internal fun <E : ModularInteger<E>> MontgomeryCurve<E>.publicKeyOf(privateKey: ByteArray): ByteArray {
+    val scalar = privateKey.copyOf()
+    clamp(scalar)
+    scalar.reverse()
+    val u = multiplyBase(scalar)
+    scalar.fill(0)
+    return encodeU(u)
+}
 
 /**
  * The shared secret of [privateKey] and the owner of [publicKey], which [canonicalPublicKey] accepts.

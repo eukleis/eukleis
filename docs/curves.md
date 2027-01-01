@@ -167,14 +167,14 @@ Keys and shared secrets have their lowest byte first, as RFC 7748 says. The numb
 
 **Do not use a public key as the name of its owner.** Anyone can change the highest bit of a key, and `toBytes` then returns other bytes for an equal key. For each key, anyone can also compute others that are not equal to it and give the same shared secrets. RFC 7748 warns of them in section 7. With both public keys in the input of `hkdfSha256`, as in the example, such a key leads to another `encryptionKey`.
 
-The first use of `publicKey` computes the key, in the same 255 steps as `sharedSecret`. Later uses return the stored key. These are the times on an Apple M5 Pro, with JDK 21 and Node.js 24, and on Wasm with the checks of [the index](#speed-on-wasm):
+The first use of `publicKey` computes the key, and later uses return the stored key. It takes the table of points of Ed25519, so the first key of a program takes [longer](#speed). These are the times on an Apple M5 Pro, with JDK 21 and Node.js 24, and on Wasm with the checks of [the index](#speed-on-wasm):
 
 | | First `publicKey` | `sharedSecret` |
 |---|---|---|
-| JVM | 51 µs | 50 µs |
-| macOS | 51 µs | 51 µs |
-| Wasm | 67 µs | 67 µs |
-| JS | 2.6 ms | 2.6 ms |
+| JVM | 20 µs | 50 µs |
+| macOS | 25 µs | 51 µs |
+| Wasm | 31 µs | 67 µs |
+| JS | 0.75 ms | 2.5 ms |
 
 ## Ed25519
 
@@ -234,7 +234,7 @@ These are the times for a message of 32 bytes on an Apple M5 Pro, with JDK 21 an
 
 The first use of `publicKey` computes the key, which takes 10 to 30 % longer than `sign`. The first `sign` of a private key needs it too. Later uses take the stored key. `PublicKey.fromBytes` is not in the times of `verify`. It adds 6 to 11 %.
 
-The first `publicKey`, `sign` or `verify` of a program also computes a table of points, once. In a new process, that call took up to 1 ms on macOS, 5 to 10 ms on Wasm, 20 to 50 ms on the JVM and 40 to 70 ms on JS. Except on macOS, much of this is the time to load and compile the code.
+The first `publicKey`, `sign` or `verify` of a program also computes a table of points, once. In a new process, that call takes about 0.4 ms on macOS, 4 ms on Wasm, 18 ms on the JVM and 25 ms on JS. Except on macOS, much of this is the time to load and compile the code.
 
 ## Side channels
 

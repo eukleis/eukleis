@@ -3,8 +3,6 @@ package dev.eukleis.curves
 import dev.eukleis.curves.edwards.TextbookEdwardsCurve
 import dev.eukleis.curves.edwards.TextbookEdwardsPoint
 import dev.eukleis.curves.modular.DIGITS
-import dev.eukleis.curves.modular.LIMBS
-import dev.eukleis.curves.modular.LIMB_BITS
 import dev.eukleis.hashes.sha512
 import dev.eukleis.testkit.HeapDump
 import java.math.BigInteger
@@ -55,9 +53,6 @@ class Ed25519ClearingTest {
         assertEquals(1, heap.byteArrays(64).count { it == bytes.toList() }, "arrays with the key, one of them the caller's")
     }
 
-    /** The heap after each of two calls of [function]. */
-    private fun heapsAfter(function: () -> Unit): List<HeapDump> = List(2) { HeapDump.after(function) }
-
     private fun assertNoBytesOf(secrets: Secrets, heaps: List<HeapDump>) {
         for (heap in heaps) {
             val arrays = (heap.byteArrays(32) + heap.byteArrays(64)).toSet()
@@ -67,16 +62,7 @@ class Ed25519ClearingTest {
         }
     }
 
-    /**
-     * The values mod p of all arrays that can be the limbs of a number, also of a scalar, and that
-     * every call left. The JDK generates classes while the tests run, with arrays of the same size.
-     * These differ from call to call.
-     */
-    private fun numbersOf(heaps: List<HeapDump>): Set<BigInteger> = heaps.map { heap ->
-        heap.intArrays(LIMBS).map { limbs ->
-            limbs.foldRight(BigInteger.ZERO) { limb, higher -> higher.shiftLeft(LIMB_BITS) + limb.toBigInteger() }.mod(textbook.p)
-        }.toSet()
-    }.reduce(Set<BigInteger>::intersect)
+    private fun numbersOf(heaps: List<HeapDump>): Set<BigInteger> = heaps.numbersMod(textbook.p)
 
     /** x, y and t of a point whose z is 1. */
     private fun numbersOf(point: TextbookEdwardsPoint): Set<BigInteger> = setOf(point.x, point.y, (point.x * point.y).mod(textbook.p))

@@ -56,6 +56,20 @@ class X25519PrivateKeyTest {
         }
     }
 
+    // RFC 7748 defines the public key as the result for the number 9. The code computes public keys
+    // with a table and all other results with the ladder, so this compares the two.
+    @Test
+    fun thePublicKeyIsTheResultForNine() {
+        val nine = hex("09".padEnd(64, '0'))
+        fun check(key: ByteArray) =
+            assertEquals(bytesToHex(x25519(key, nine)), bytesToHex(privateKey(key).publicKey.toBytes()), bytesToHex(key))
+
+        // the smallest and the largest scalar
+        check(ByteArray(32))
+        check(ByteArray(32) { -1 })
+        x25519Wycheproof.forEachCase { case -> check(case.bytes("private")) }
+    }
+
     // The function X25519 ignores the lowest three bits and the highest one, and takes the next bit
     // for 1. The key that comes back has the bits of the caller.
     @Test

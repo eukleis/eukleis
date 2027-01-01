@@ -17,9 +17,6 @@ internal abstract class MontgomeryCurve<E : ModularInteger<E>>(
     val a24: Int,
     val scalarBits: Int,
 ) {
-    /** u of the base point */
-    abstract val baseU: E
-
     /**
      * u of the points whose order divides every scalar after [clamp], on the curve and on its twist.
      * Each such scalar sends them to the identity, and the functions of RFC 7748 then return 0.
@@ -37,4 +34,12 @@ internal abstract class MontgomeryCurve<E : ModularInteger<E>>(
 
     /** Sets the bits of [scalar] that RFC 7748 fixes. The highest bit is 1 after it, and the lowest is 0. */
     abstract fun clamp(scalar: ByteArray)
+
+    /**
+     * u of the point k·B, where B is the base point. [scalar] holds k after [clamp], but with the
+     * highest byte first.
+     *
+     * The same instructions run and the same array indices are read for every scalar.
+     */
+    abstract fun multiplyBase(scalar: ByteArray): E
 }
