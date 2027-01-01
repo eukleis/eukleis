@@ -2,7 +2,6 @@ package dev.eukleis.curves
 
 import dev.eukleis.core.randomBytes
 import dev.eukleis.curves.p256.Curve
-import dev.eukleis.curves.weierstrass.copyOfPrivateKey
 import dev.eukleis.curves.weierstrass.derToCompact
 import dev.eukleis.curves.weierstrass.newPrivateKey
 import kotlin.jvm.JvmOverloads

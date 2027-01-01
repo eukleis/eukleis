@@ -167,6 +167,46 @@ internal abstract class ModularIntegerTest<E : ModularInteger<E>>(private val mo
         }
     }
 
+    // The products that this test compares with match the vectors in the tests above.
+    @Test
+    fun largeMultiplesAreProducts() {
+        // The constants of curve25519 and curve448, and the smallest and the largest factor.
+        for (factor in listOf(0, 1, 39081, 121665, 0x20000)) {
+            val sameFactor = checkNotNull(fromBytes(hex(factor.toString(16).padStart(64, '0'))))
+
+            modularLimbs.forEachCaseOfModulus { case ->
+                val a = withLimbs(case.bytes("aLimbs"))
+                val product = zero()
+                product.setToProduct(a, sameFactor)
+
+                val result = numberOfOnes()
+                result.setToLargeMultiple(a, factor)
+                assertEquals(hexOf(product), hexOf(result), "$factor times a")
+                assertLimbsInBounds(result)
+
+                a.setToLargeMultiple(a, factor)
+                assertEquals(hexOf(product), hexOf(a), "$factor times a over a")
+            }
+        }
+    }
+
+    @Test
+    fun aConditionDecidesWhetherTwoNumbersAreSwapped() {
+        modularLimbs.forEachCaseOfModulus { case ->
+            val a = withLimbs(case.bytes("aLimbs"))
+            val b = withLimbs(case.bytes("bLimbs"))
+            val limbsOfA = a.limbs.copyOf()
+            val limbsOfB = b.limbs.copyOf()
+
+            a.swapIf(0, b)
+            assertContentEquals(limbsOfA, a.limbs, "a without a swap")
+            assertContentEquals(limbsOfB, b.limbs, "b without a swap")
+            a.swapIf(1, b)
+            assertContentEquals(limbsOfB, a.limbs, "a after a swap")
+            assertContentEquals(limbsOfA, b.limbs, "b after a swap")
+        }
+    }
+
     @Test
     fun aConditionDecidesWhetherANumberIsReplaced() {
         modularLimbs.forEachCaseOfModulus { case ->

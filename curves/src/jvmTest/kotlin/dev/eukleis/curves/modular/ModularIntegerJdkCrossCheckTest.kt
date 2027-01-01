@@ -27,6 +27,9 @@ internal abstract class ModularIntegerJdkCrossCheckTest<E : ModularInteger<E>>(
 
     private val inverseOfScale = BigInteger.ONE.shiftLeft(shift).modInverse(modulus)
 
+    /** How many multiples of m, with 0, the limbs can hold: those below 2^256 + 2^254. */
+    private val multiples = (BigInteger.valueOf(5).shiftLeft(254) / modulus).toLong() + 1
+
     @Test
     fun numbersFromBytesMatch() {
         val one = BigInteger.ONE
@@ -60,6 +63,9 @@ internal abstract class ModularIntegerJdkCrossCheckTest<E : ModularInteger<E>>(
             assertSameNumber(x * y, result) { "${text(a)} * ${text(b)}" }
             result.setToSquare(a)
             assertSameNumber(x * x, result) { "${text(a)} squared" }
+            val factor = random.nextInt(0x20001)
+            result.setToLargeMultiple(a, factor)
+            assertSameNumber(x * BigInteger.valueOf(factor.toLong()), result) { "$factor * ${text(a)}" }
             assertEquals(if (x == y) 1 else 0, a.isEqualTo(b)) { "${text(a)} equals ${text(b)}" }
             assertEquals(if (x.signum() == 0) 1 else 0, a.isZero()) { "${text(a)} is zero" }
             assertEquals(if (x.testBit(0)) 1 else 0, a.isOdd()) { "${text(a)} is odd" }
@@ -142,7 +148,7 @@ internal abstract class ModularIntegerJdkCrossCheckTest<E : ModularInteger<E>>(
     protected fun withRandomLimbs(): E {
         val number = zero()
         if (random.nextInt(8) == 0) {
-            val near = modulus * BigInteger.valueOf(random.nextLong(2)) + BigInteger.valueOf(random.nextLong(-2, 3))
+            val near = modulus * BigInteger.valueOf(random.nextLong(multiples)) + BigInteger.valueOf(random.nextLong(-2, 3))
             val value = near.max(BigInteger.ZERO)
             for (index in 0..8) number.limbs[index] = value.shiftRight(26 * index).toInt() and 0x3ffffff
             number.limbs[9] = value.shiftRight(234).toInt()

@@ -19,7 +19,7 @@ There is no release yet, so fixes go to `main`.
 - **Random numbers.** `generate` and `randomBytes` read the secure random source of the platform. When it is missing or fails, they throw an exception, and use no other source.
 - **Nonces of signatures.** ECDSA computes them from the private key and the message, as RFC 6979 says. The Schnorr signatures follow BIP-340, which mixes in random bytes.
 - **Nonces of ciphers.** A cipher object refuses to encrypt under a nonce that it has encrypted under before.
-- **Input from others.** A public key that is not a point of the curve is refused. `decrypt` returns no part of a message whose tag is wrong.
+- **Input from others.** A public key that is not a point of the curve is refused. X25519 accepts points of the twist, as RFC 7748 asks, and refuses the keys that make every shared secret 0. `decrypt` returns no part of a message whose tag is wrong.
 
 The tests run published test vectors, such as those of Project Wycheproof, on each target, and for iOS in the simulator. [Test vectors](docs/test-vectors.md) names the sources.
 
@@ -34,12 +34,12 @@ A few branches depend on a secret, and show only this:
 - whether a nonce of ECDSA was refused. It is not used then.
 - whether a new Schnorr signature passed its own check
 
-The table says how the rest was checked. Only the check for Linux runs again after each change. The others were done once, with Kotlin 2.5.0, and a new version of a compiler or an engine can change the result.
+The table says how the rest was checked. Only the check for Linux runs again after each change. The others were done once, with Kotlin 2.5.0, and a new version of a compiler or an engine can change the result. Those for the JVM, Wasm and JS were done before SHA-3, SHA-512 and X25519 were added, so they do not cover them.
 
 | Target | Check |
 |---|---|
 | Linux on x64 and arm64 | CI runs the code that handles secrets under Valgrind, which reports [each branch and address that depends on them](docs/building.md#secrets-in-the-machine-code) |
-| macOS | The machine code was checked for signing, for the multiplication of points, and for the Kotlin code of AES |
+| macOS | The machine code was checked for signing, for the multiplication of points, for X25519, and for the Kotlin code of AES |
 | iOS | None of its own. The code comes from the same compiler as that for macOS |
 | JVM | The machine code that HotSpot makes was checked, with JDK 17 and 21 on arm64. [Times were measured](docs/building.md#secrets-in-the-time-of-a-call) with JDK 21 |
 | Android | None. Android compiles the same class files with a compiler of its own |

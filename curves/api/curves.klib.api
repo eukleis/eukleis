@@ -6,6 +6,15 @@
 // - Show declarations: true
 
 // Library unique name: <dev.eukleis:curves>
+abstract class <#A: dev.eukleis.curves/MontgomeryPublicKey> dev.eukleis.curves/MontgomeryPrivateKey { // dev.eukleis.curves/MontgomeryPrivateKey|null[0]
+    final val publicKey // dev.eukleis.curves/MontgomeryPrivateKey.publicKey|{}publicKey[0]
+        final fun <get-publicKey>(): #A // dev.eukleis.curves/MontgomeryPrivateKey.publicKey.<get-publicKey>|<get-publicKey>(){}[0]
+
+    final fun sharedSecret(#A): kotlin/ByteArray // dev.eukleis.curves/MontgomeryPrivateKey.sharedSecret|sharedSecret(1:0){}[0]
+    final fun toBytes(): kotlin/ByteArray // dev.eukleis.curves/MontgomeryPrivateKey.toBytes|toBytes(){}[0]
+    final fun toString(): kotlin/String // dev.eukleis.curves/MontgomeryPrivateKey.toString|toString(){}[0]
+}
+
 abstract class <#A: dev.eukleis.curves/WeierstrassPublicKey<#A, #B>, #B: dev.eukleis.curves/EcdsaSignature<#A, #B>> dev.eukleis.curves/EcdsaSignature { // dev.eukleis.curves/EcdsaSignature|null[0]
     final val isLowS // dev.eukleis.curves/EcdsaSignature.isLowS|{}isLowS[0]
         final fun <get-isLowS>(): kotlin/Boolean // dev.eukleis.curves/EcdsaSignature.isLowS.<get-isLowS>|<get-isLowS>(){}[0]
@@ -41,6 +50,13 @@ abstract class <#A: dev.eukleis.curves/WeierstrassPublicKey<#A, #B>, #B: dev.euk
     final fun verify(#B, kotlin/ByteArray, kotlin/Boolean): kotlin/Boolean // dev.eukleis.curves/WeierstrassPublicKey.verify|verify(1:1;kotlin.ByteArray;kotlin.Boolean){}[0]
     final fun verifyDigest(#B, kotlin/ByteArray): kotlin/Boolean // dev.eukleis.curves/WeierstrassPublicKey.verifyDigest|verifyDigest(1:1;kotlin.ByteArray){}[0]
     final fun verifyDigest(#B, kotlin/ByteArray, kotlin/Boolean): kotlin/Boolean // dev.eukleis.curves/WeierstrassPublicKey.verifyDigest|verifyDigest(1:1;kotlin.ByteArray;kotlin.Boolean){}[0]
+}
+
+abstract class dev.eukleis.curves/MontgomeryPublicKey { // dev.eukleis.curves/MontgomeryPublicKey|null[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.eukleis.curves/MontgomeryPublicKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.eukleis.curves/MontgomeryPublicKey.hashCode|hashCode(){}[0]
+    final fun toBytes(): kotlin/ByteArray // dev.eukleis.curves/MontgomeryPublicKey.toBytes|toBytes(){}[0]
+    final fun toString(): kotlin/String // dev.eukleis.curves/MontgomeryPublicKey.toString|toString(){}[0]
 }
 
 final object dev.eukleis.curves/P256 { // dev.eukleis.curves/P256|null[0]
@@ -101,6 +117,21 @@ final object dev.eukleis.curves/Secp256k1 { // dev.eukleis.curves/Secp256k1|null
 
         final object Companion { // dev.eukleis.curves/Secp256k1.XOnlyPublicKey.Companion|null[0]
             final fun fromBytes(kotlin/ByteArray): dev.eukleis.curves/Secp256k1.XOnlyPublicKey // dev.eukleis.curves/Secp256k1.XOnlyPublicKey.Companion.fromBytes|fromBytes(kotlin.ByteArray){}[0]
+        }
+    }
+}
+
+final object dev.eukleis.curves/X25519 { // dev.eukleis.curves/X25519|null[0]
+    final class PrivateKey : dev.eukleis.curves/MontgomeryPrivateKey<dev.eukleis.curves/X25519.PublicKey> { // dev.eukleis.curves/X25519.PrivateKey|null[0]
+        final object Companion { // dev.eukleis.curves/X25519.PrivateKey.Companion|null[0]
+            final fun fromBytes(kotlin/ByteArray): dev.eukleis.curves/X25519.PrivateKey // dev.eukleis.curves/X25519.PrivateKey.Companion.fromBytes|fromBytes(kotlin.ByteArray){}[0]
+            final fun generate(): dev.eukleis.curves/X25519.PrivateKey // dev.eukleis.curves/X25519.PrivateKey.Companion.generate|generate(){}[0]
+        }
+    }
+
+    final class PublicKey : dev.eukleis.curves/MontgomeryPublicKey { // dev.eukleis.curves/X25519.PublicKey|null[0]
+        final object Companion { // dev.eukleis.curves/X25519.PublicKey.Companion|null[0]
+            final fun fromBytes(kotlin/ByteArray): dev.eukleis.curves/X25519.PublicKey // dev.eukleis.curves/X25519.PublicKey.Companion.fromBytes|fromBytes(kotlin.ByteArray){}[0]
         }
     }
 }

@@ -12,12 +12,13 @@ MODULI = {
     "secp256k1 n": 0xFFFFFFFF_FFFFFFFF_FFFFFFFF_FFFFFFFE_BAAEDCE6_AF48A03B_BFD25E8C_D0364141,
     "p256 p": 2**256 - 2**224 + 2**192 + 2**96 - 1,
     "p256 n": 0xFFFFFFFF_00000000_FFFFFFFF_FFFFFFFF_BCE6FAAD_A7179E84_F3B9CAC2_FC632551,
+    "curve25519 p": 2**255 - 19,
 }
 
 # A ModularInteger has ten limbs of 26 bits, the lowest first, and holds x as x * scale mod m.
 LIMB_BITS = 26
 R = 2**260
-SCALES = {"secp256k1 p": 1, "secp256k1 n": R, "p256 p": R, "p256 n": R}
+SCALES = {"secp256k1 p": 1, "secp256k1 n": R, "p256 p": R, "p256 n": R, "curve25519 p": 1}
 LARGEST_LIMBS = [2**26 + 15] * 9 + [5 * 2**20 - 1]
 
 
@@ -51,8 +52,14 @@ def results(a, b, m):
     return [number((a + b) % m), number((a - b) % m), number(a * b % m)]
 
 
+def around_double(m):
+    """The numbers around 2m, when 2m is below 2^256."""
+    return [2 * m - 1, 2 * m, 2 * m + 1] if 2 * m < 2**256 else []
+
+
 def main():
-    source = random.Random(7)
+    # One source for each modulus. So a new modulus adds rows and changes no others.
+    sources = {name: random.Random(name) for name in MODULI}
 
     # One number each: what 32 bytes hold, and the results of the operations with one operand.
     # Numbers from m on have only the column "reduced".
@@ -60,22 +67,22 @@ def main():
     for name, m in MODULI.items():
         below = [0, 1, 2, 3, 4, m - 1, m - 2, (m - 1) // 2, (m + 1) // 2, 2**256 - m, R % m, R * R % m]
         below += [2**26 - 1, 2**26, 2**52 - 1, 2**234 - 1, 2**234, 2**255 - 1, 2**255]
-        below += [source.randrange(m) for _ in range(12)]
-        for x in below:
+        below += [sources[name].randrange(m) for _ in range(12)]
+        for x in [x % m for x in below]:
             root = square_root(x, m)
             row = [name, number(x), number(x), number(-x % m), number(x * x % m)]
             row += [number(pow(x, m - 2, m)), "none" if root is None else number(root)]
             rows.append(row)
-        for x in [m, m + 1, m + 2, 2**256 - 2, 2**256 - 1]:
+        for x in [m, m + 1, m + 2] + around_double(m) + [2**256 - 2, 2**256 - 1]:
             rows.append([name, number(x), number(x % m), "", "", "", ""])
     write("modular-numbers.csv", ["modulus", "number", "reduced", "negation", "square", "inverse", "root"], rows)
 
     # Two numbers below m each.
     rows = []
     for name, m in MODULI.items():
-        edges = [0, 1, 2, m - 1, m - 2, (m + 1) // 2, 2**256 - m, 2**234 - 1, 2**255]
+        edges = [x % m for x in [0, 1, 2, m - 1, m - 2, (m + 1) // 2, 2**256 - m, 2**234 - 1, 2**255]]
         pairs = [(a, b) for a in edges for b in edges]
-        pairs += [(source.randrange(m), source.randrange(m)) for _ in range(20)]
+        pairs += [(sources[name].randrange(m), sources[name].randrange(m)) for _ in range(20)]
         rows += [[name, number(a), number(b)] + results(a, b, m) for a, b in pairs]
     write("modular-pairs.csv", ["modulus", "a", "b", "sum", "difference", "product"], rows)
 
@@ -91,7 +98,8 @@ def main():
             [0] * 9 + LARGEST_LIMBS[9:],
             LARGEST_LIMBS[:9] + [0],
         ]
-        limbs += [limbs_of(x) for x in [1, m - 1, m, m + 1, 2**256 - 1, 2**256, 2**256 + 1]]
+        numbers = [1, m - 1, m, m + 1] + around_double(m) + [2**256 - 1, 2**256, 2**256 + 1]
+        limbs += [limbs_of(x) for x in numbers]
         unscale = pow(SCALES[name], -1, m)
         for a in limbs:
             for b in limbs:

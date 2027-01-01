@@ -6,7 +6,6 @@ import dev.eukleis.curves.secp256k1.Curve
 import dev.eukleis.curves.secp256k1.decodeXOnlyPublicKey
 import dev.eukleis.curves.secp256k1.signSchnorr
 import dev.eukleis.curves.secp256k1.verifySchnorr
-import dev.eukleis.curves.weierstrass.copyOfPrivateKey
 import dev.eukleis.curves.weierstrass.derToCompact
 import dev.eukleis.curves.weierstrass.newPrivateKey
 import dev.eukleis.curves.weierstrass.xOf

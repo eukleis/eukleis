@@ -10,6 +10,20 @@ public abstract class dev/eukleis/curves/EcdsaSignature {
 	public final fun toString ()Ljava/lang/String;
 }
 
+public abstract class dev/eukleis/curves/MontgomeryPrivateKey {
+	public final fun getPublicKey ()Ldev/eukleis/curves/MontgomeryPublicKey;
+	public final fun sharedSecret (Ldev/eukleis/curves/MontgomeryPublicKey;)[B
+	public final fun toBytes ()[B
+	public final fun toString ()Ljava/lang/String;
+}
+
+public abstract class dev/eukleis/curves/MontgomeryPublicKey {
+	public final fun equals (Ljava/lang/Object;)Z
+	public final fun hashCode ()I
+	public final fun toBytes ()[B
+	public final fun toString ()Ljava/lang/String;
+}
+
 public final class dev/eukleis/curves/P256 {
 	public static final field INSTANCE Ldev/eukleis/curves/P256;
 }
@@ -133,5 +147,29 @@ public abstract class dev/eukleis/curves/WeierstrassPublicKey {
 	public final fun verify (Ldev/eukleis/curves/EcdsaSignature;[BZ)Z
 	public final fun verifyDigest (Ldev/eukleis/curves/EcdsaSignature;[B)Z
 	public final fun verifyDigest (Ldev/eukleis/curves/EcdsaSignature;[BZ)Z
+}
+
+public final class dev/eukleis/curves/X25519 {
+	public static final field INSTANCE Ldev/eukleis/curves/X25519;
+}
+
+public final class dev/eukleis/curves/X25519$PrivateKey : dev/eukleis/curves/MontgomeryPrivateKey {
+	public static final field Companion Ldev/eukleis/curves/X25519$PrivateKey$Companion;
+	public static final fun fromBytes ([B)Ldev/eukleis/curves/X25519$PrivateKey;
+	public static final fun generate ()Ldev/eukleis/curves/X25519$PrivateKey;
+}
+
+public final class dev/eukleis/curves/X25519$PrivateKey$Companion {
+	public final fun fromBytes ([B)Ldev/eukleis/curves/X25519$PrivateKey;
+	public final fun generate ()Ldev/eukleis/curves/X25519$PrivateKey;
+}
+
+public final class dev/eukleis/curves/X25519$PublicKey : dev/eukleis/curves/MontgomeryPublicKey {
+	public static final field Companion Ldev/eukleis/curves/X25519$PublicKey$Companion;
+	public static final fun fromBytes ([B)Ldev/eukleis/curves/X25519$PublicKey;
+}
+
+public final class dev/eukleis/curves/X25519$PublicKey$Companion {
+	public final fun fromBytes ([B)Ldev/eukleis/curves/X25519$PublicKey;
 }
 

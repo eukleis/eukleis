@@ -4,7 +4,11 @@ import dev.eukleis.ciphers.Aead
 import dev.eukleis.ciphers.Aes256Gcm
 import dev.eukleis.ciphers.ChaCha20Poly1305
 import dev.eukleis.ciphers.XChaCha20Poly1305
+import dev.eukleis.curves.curve25519.Curve25519
+import dev.eukleis.curves.curve25519.FieldElement as Curve25519FieldElement
 import dev.eukleis.curves.modular.ModularInteger
+import dev.eukleis.curves.montgomery.publicKeyOf
+import dev.eukleis.curves.montgomery.sharedSecret
 import dev.eukleis.curves.p256.Curve as P256Curve
 import dev.eukleis.curves.p256.FieldElement as P256FieldElement
 import dev.eukleis.curves.p256.Scalar as P256Scalar
@@ -32,7 +36,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Measures the hash functions, the ciphers, the arithmetic of the curves, the multiplications of
- * points, and the signatures.
+ * points, the signatures, and X25519.
  *
  * With the argument `timing`, it measures whether times depend on a secret instead. A number after
  * it gives the seconds for each function.
@@ -66,6 +70,9 @@ public fun main(args: Array<String>) {
     measureCurve("secp256k1", Secp256k1Curve, Secp256k1Scalar.fromBytes(x)!!, Secp256k1Scalar.fromBytes(y)!!)
     measureCurve("p256", P256Curve, P256Scalar.fromBytes(x)!!, P256Scalar.fromBytes(y)!!)
     measureSchnorr(privateKey = x, message = y)
+
+    measureModularInteger("curve25519 p", Curve25519FieldElement.fromBytesReduced(x), Curve25519FieldElement.fromBytesReduced(y))
+    measureX25519(privateKey = x, peerPrivateKey = y)
 }
 
 private fun measureHash(name: String, hash: (message: ByteArray) -> ByteArray) {
@@ -102,6 +109,16 @@ private fun measureSchnorr(privateKey: ByteArray, message: ByteArray) {
     val signature = signSchnorr(privateKey, publicKey, message, auxRand)
     measure("secp256k1 Schnorr verify", operations = 1) {
         if (verifySchnorr(xOnlyPublicKey, signature, message)) 1 else 0
+    }
+}
+
+private fun measureX25519(privateKey: ByteArray, peerPrivateKey: ByteArray) {
+    measure("X25519 public key", operations = 1) {
+        Curve25519.publicKeyOf(privateKey)[0].toInt()
+    }
+    val peerPublicKey = Curve25519.publicKeyOf(peerPrivateKey)
+    measure("X25519 shared secret", operations = 1) {
+        Curve25519.sharedSecret(privateKey, peerPublicKey)[0].toInt()
     }
 }
 

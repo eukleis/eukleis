@@ -7,10 +7,15 @@ import dev.eukleis.core.hexToBytes
 import dev.eukleis.core.maskOf
 
 /**
- * A prime m from 2^256 - 2^225 to 2^256, and the constants that [ModularInteger] derives from it.
+ * A prime m, and the constants that [ModularInteger] derives from it. Either m or 2m is from
+ * 2^256 - 2^225 to 2^256.
  *
- * The primes and the orders of secp256k1 and P-256 are all in that range. A number is an array of
- * [LIMBS] limbs with [LIMB_BITS] bits each, the lowest first. So the last limb starts at bit 234.
+ * The primes and the orders of secp256k1 and P-256 are all in that range. The prime 2^255 - 19 of
+ * Curve25519 is half of a number in it. For that prime the operations work mod 2m, which keeps the
+ * remainder mod m, and only [subtractMultiples] brings a number below m.
+ *
+ * A number is an array of [LIMBS] limbs with [LIMB_BITS] bits each, the lowest first. So the last
+ * limb starts at bit 234.
  *
  * @param hex the 64 hex digits of m
  * @param shift the number s for which the multiplication of the numbers returns a·b/2^s mod m
@@ -21,25 +26,21 @@ internal class Modulus(hex: String, shift: Int) {
     /** m */
     val limbs = IntArray(LIMBS).also { readBytes(bytes, 0, it) }
 
-    /** 2^256 - m. It is below 2^225, so its last limb is 0. */
-    val complement = IntArray(LIMBS).also {
-        // The bits of m the other way round are 2^256 - 1 - m, which is even because m is odd.
-        for (index in it.indices) it[index] = limbs[index].inv() and if (index == LAST) TOP_MASK else LIMB_MASK
-        it[0]++
-    }
+    /** k, which is 1 or 2, for the k·m in the range that the KDoc of the class gives. */
+    private val factor = if (limbs[LAST] ushr (TOP_BITS - 1) == 1) 1 else 2
+
+    /** 2^256 - m */
+    private val complementOfPrime = complementOf(limbs)
+
+    /** 2^256 - k·m. It is below 2^225, so its last limb is 0. */
+    val complement = complementOf(multiple(factor))
 
     /**
      * 4m, with limbs that are each at least as large as the same limb of any [ModularInteger]:
-     * from 2^27 - 2 in limbs 0 to 8, and about 2^24 in limb 9. So no limb of
+     * from 2^27 - 2 in limbs 0 to 8, and about 2^24 or 2^23 in limb 9. So no limb of
      * `a + fourTimes - b` is negative.
      */
-    val fourTimes = IntArray(LIMBS).also {
-        var carry = 0
-        for (index in it.indices) {
-            val limb = 4 * limbs[index] + carry
-            it[index] = if (index == LAST) limb else limb and LIMB_MASK
-            carry = limb ushr LIMB_BITS
-        }
+    val fourTimes = multiple(4).also {
         // 2^27 more in a limb is 2 less in the next one.
         for (index in 0 until LAST) {
             it[index] += 2 shl LIMB_BITS
@@ -61,14 +62,33 @@ internal class Modulus(hex: String, shift: Int) {
         repeat(2 * shift) { _ ->
             for (index in it.indices) it[index] *= 2
             carry(it)
-            subtractOnce(it)
+            subtractMultiples(it)
         }
     }
 
     /** m - 2, as 32 bytes. a^(m - 2) is 1/a mod m, because m is a prime. */
     val inverseExponent = bytes.copyOf().also {
-        // No borrow: the last byte of each of the four primes is above 2.
+        // No borrow: the last byte of each of the five primes is above 2.
         it[it.lastIndex] = (it.last() - 2).toByte()
+    }
+
+    /** The limbs of [times]·m. All but the last are below 2^26. */
+    private fun multiple(times: Int): IntArray {
+        var carry = 0
+        return IntArray(LIMBS) { index ->
+            val limb = times * limbs[index] + carry
+            carry = limb ushr LIMB_BITS
+            if (index == LAST) limb else limb and LIMB_MASK
+        }
+    }
+
+    /** 2^256 - [number], for a number below 2^256. */
+    private fun complementOf(number: IntArray): IntArray {
+        // The bits of the number the other way round are 2^256 - 1 - number. Adding 1 carries
+        // nothing: m is odd, so the lowest two bits of m and of 2m are not both 0.
+        val complement = IntArray(LIMBS) { number[it].inv() and if (it == LAST) TOP_MASK else LIMB_MASK }
+        complement[0]++
+        return complement
     }
 
     /**
@@ -79,7 +99,7 @@ internal class Modulus(hex: String, shift: Int) {
      * a sum in the loop is below 2^31, and a carry is below 2^5.
      */
     fun carry(number: IntArray) {
-        // The bits from 256 on: `over` times 2^256, which is `over` times the complement mod m.
+        // The bits from 256 on: `over` times 2^256, which is `over` times the complement mod k·m.
         val over = number[LAST] ushr TOP_BITS
         number[LAST] = number[LAST] and TOP_MASK
         var carry = 0
@@ -91,9 +111,22 @@ internal class Modulus(hex: String, shift: Int) {
         number[LAST] += carry
     }
 
-    /** Subtracts m from [number], which is below 2m, when it is m or more. Returns 1 then, and 0 otherwise. */
-    fun subtractOnce(number: IntArray): Int {
-        // number - m + 2^256 has the bit 256 exactly when number is m or more.
+    /**
+     * Brings [number], which is below 2^256 + 2^239, to its remainder mod m. Returns 1 when it was m
+     * or more, and 0 otherwise. The limbs 0 to 8 have to be below 2^26.
+     */
+    fun subtractMultiples(number: IntArray): Int {
+        // The number is below 2k·m, so this brings it below k·m.
+        val isNotBelow = subtractOnce(number, complement)
+        return if (factor == 1) isNotBelow else isNotBelow or subtractOnce(number, complementOfPrime)
+    }
+
+    /**
+     * Subtracts a number x from [number], which is below 2^256 + x, when it is x or more. Returns 1
+     * then, and 0 otherwise. [complement] is 2^256 - x.
+     */
+    private fun subtractOnce(number: IntArray, complement: IntArray): Int {
+        // number - x + 2^256 has the bit 256 exactly when number is x or more.
         val difference = IntArray(LIMBS)
         var carry = 0
         for (index in difference.indices) {

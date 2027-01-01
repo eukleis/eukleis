@@ -19,7 +19,11 @@ import dev.eukleis.core.hexToBytes
 import dev.eukleis.core.maskOf
 import dev.eukleis.curves.P256
 import dev.eukleis.curves.Secp256k1
+import dev.eukleis.curves.X25519
+import dev.eukleis.curves.curve25519.Curve25519
 import dev.eukleis.curves.modular.ModularInteger
+import dev.eukleis.curves.montgomery.publicKeyOf
+import dev.eukleis.curves.montgomery.sharedSecret
 import dev.eukleis.curves.secp256k1.signSchnorr
 import dev.eukleis.curves.weierstrass.DeterministicNonces
 import dev.eukleis.curves.weierstrass.WeierstrassCurve
@@ -101,6 +105,9 @@ internal val cases: Map<String, () -> ByteArray> = buildMap {
     }
     put("p256-privateKey") { P256.PrivateKey.fromBytes(secretNumber(key)).toBytes() }
     putCurve("p256", dev.eukleis.curves.p256.Curve)
+    put("x25519-privateKey") { X25519.PrivateKey.fromBytes(secret(key)).toBytes() }
+    put("x25519-publicKey") { Curve25519.publicKeyOf(secret(key)) }
+    put("x25519-sharedSecret") { Curve25519.sharedSecret(secret(key), Curve25519.publicKeyOf(otherKey)) }
 }
 
 private fun MutableMap<String, () -> ByteArray>.putCipher(

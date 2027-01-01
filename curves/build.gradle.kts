@@ -3,7 +3,7 @@ plugins {
     id("eukleis.vectors")
 }
 
-description = "ECDSA and ECDH on secp256k1 and P-256, and BIP-340 Schnorr, in pure Kotlin"
+description = "ECDSA and ECDH on secp256k1 and P-256, BIP-340 Schnorr, and X25519, in pure Kotlin"
 
 testVectors {
     csv("bip340", "bip-340/test-vectors.csv") {
@@ -27,6 +27,18 @@ testVectors {
     jsonLists("tinySecp256k1Ecdsa", "tiny-secp256k1/ecdsa.json")
     rsp("p256Rfc6979", "rfc/rfc6979-p256-sha256.rsp")
     rsp("p256Rfc6979Rejection", "cctv/rfc6979-p256-rejection.rsp")
+
+    wycheproof("x25519Wycheproof", "wycheproof/x25519_test.json")
+    rsp("rfc7748X25519", "rfc/rfc7748-x25519.rsp") {
+        where("Function", "X25519")
+    }
+    rsp("rfc7748Iterations", "rfc/rfc7748-x25519.rsp") {
+        // The file also has the result after 1,000,000 rounds, which takes too long on JS and Wasm.
+        where("Iterations", "1", "1000")
+    }
+    rsp("rfc7748DiffieHellman", "rfc/rfc7748-x25519.rsp") {
+        where("Function", "Diffie-Hellman")
+    }
 
     // Not published files: modular_arithmetic.py, curve_points.py, ecdsa.py and schnorr.py in the
     // same folder write them.

@@ -1,8 +1,8 @@
 # `curves`
 
-This page covers the keys, ECDSA and ECDH of secp256k1 and P-256, and the Schnorr signatures of BIP-340, which exist for secp256k1 only.
+This page covers the keys, ECDSA and ECDH of secp256k1 and P-256, the Schnorr signatures of BIP-340, which exist for secp256k1 only, and the key exchange [X25519](#x25519).
 
-`Secp256k1` and `P256` have the same functions for keys, ECDSA and ECDH. A key or a signature of one curve does not compile in a call for the other.
+`Secp256k1` and `P256` have the same functions for keys, ECDSA and ECDH. A key or a signature of one curve does not compile in a call for the other. `X25519` has keys of its own kind, and the sections up to [ECDH](#ecdh) are not about them.
 
 ## Keys
 
@@ -136,9 +136,49 @@ val encryptionKey = hkdfSha256(shared, null, info, 32)
 
 ECDH does not tell who the other party is. Someone who can replace the public keys on their way can agree on one secret with each party. So check that the public key belongs to the other party, for example with a signature or a certificate.
 
+## X25519
+
+X25519 is the key exchange of RFC 7748 on Curve25519. Its keys serve only this purpose, so they have no `sign` and no `verify`.
+
+```kotlin
+import dev.eukleis.curves.X25519
+import dev.eukleis.hashes.hkdfSha256
+
+// Alice sends the 32 bytes of her public key, and received the 32 bytes of Bob's.
+val privateKey = X25519.PrivateKey.generate()
+val sent = privateKey.publicKey.toBytes()
+val bobPublicKey = X25519.PublicKey.fromBytes(received)
+val shared = privateKey.sharedSecret(bobPublicKey)
+
+// Bob puts the public key of Alice first too.
+val info = "my protocol encryption".encodeToByteArray() + sent + bobPublicKey.toBytes()
+val encryptionKey = hkdfSha256(shared, null, info, 32)
+```
+
+The rules of [ECDH](#ecdh) hold here too. The shared secret is not a key, so derive keys from it. The same two key pairs always give the same one. And it does not tell who the other party is.
+
+Keys and shared secrets have their lowest byte first, as RFC 7748 says. The numbers of the other two curves start with the highest.
+
+**Any 32 bytes are a private key.** X25519 ignores four of the bits and takes a fifth for 1, as the RFC says. `toBytes` still returns the bytes that the key was made from.
+
+**`PublicKey.fromBytes` refuses points of low order**, with an `IllegalArgumentException`. With such a key, the shared secret is 0 for every private key, so an attacker who sends one knows the secret. The RFC leaves the check to the protocol, which compares the shared secret with 0. Here you do not need to, because no `PublicKey` holds such a point.
+
+**All other 32 bytes are a public key.** The function ignores the highest bit, and a number of p = 2^255 - 19 or more stands for its remainder mod p. So each public key has at least two encodings. `==` compares the numbers. `toBytes` returns the bytes that arrived, so that both parties hash the same bytes.
+
+**Do not use a public key as the name of its owner.** Anyone can change the highest bit of a key, and `toBytes` then returns other bytes for an equal key. For each key, anyone can also compute others that are not equal to it and give the same shared secrets. RFC 7748 warns of them in section 7. With both public keys in the input of `hkdfSha256`, as in the example, such a key leads to another `encryptionKey`.
+
+The first use of `publicKey` computes the key, in the same 255 steps as `sharedSecret`. Later uses return the stored key. These are the times on an Apple M5 Pro, with JDK 21 and Node.js 24, and on Wasm with the checks of [the index](#speed-on-wasm):
+
+| | First `publicKey` | `sharedSecret` |
+|---|---|---|
+| JVM | 51 µs | 50 µs |
+| macOS | 51 µs | 51 µs |
+| Wasm | 67 µs | 67 µs |
+| JS | 2.6 ms | 2.6 ms |
+
 ## Side channels
 
-For a valid private key, no branch and no memory address depends on the key, or on the nonce of a signature. One thing about a nonce shows: whether ECDSA had to go on to the next one, which happens about once in 2^32 signatures on P-256. The refused nonce is not used. The source code was checked for this. For the multiplication of points, so was the machine code for macOS and Linux. For signing with ECDSA and with Schnorr, so was the machine code for macOS. CI [checks the machine code](building.md#secrets-in-the-machine-code) for Linux on x64 and arm64 after each change, for signing, public keys and shared secrets. On JS, times are known to depend on the key. [SECURITY.md](../SECURITY.md#timing) says why, and what was checked for the JVM and Wasm.
+For a valid private key, no branch and no memory address depends on the key, or on the nonce of a signature. One thing about a nonce shows: whether ECDSA had to go on to the next one, which happens about once in 2^32 signatures on P-256. The refused nonce is not used. The source code was checked for this. For the multiplication of points, so was the machine code for macOS and Linux. For X25519 and for signing with ECDSA and with Schnorr, so was the machine code for macOS. CI [checks the machine code](building.md#secrets-in-the-machine-code) for Linux on x64 and arm64 after each change, for signing, public keys and shared secrets. On JS, times are known to depend on the key. [SECURITY.md](../SECURITY.md#timing) says why, and what was checked for the JVM and Wasm.
 
 ## Speed on Wasm
 

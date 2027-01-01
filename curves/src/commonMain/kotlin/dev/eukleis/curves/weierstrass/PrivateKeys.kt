@@ -1,20 +1,9 @@
 package dev.eukleis.curves.weierstrass
 
-import dev.eukleis.curves.modular.BYTES
 import dev.eukleis.curves.modular.ModularInteger
 
-// What the private keys of every curve do. A private key is a number from 1 to n-1, in 32 bytes
-// with the highest first.
-
-/**
- * A copy of [bytes], which the caller cannot change or overwrite. Throws an
- * [IllegalArgumentException] unless they have the size of a private key.
- */
-internal fun copyOfPrivateKey(bytes: ByteArray): ByteArray {
-    // Before the copy, because an array of another size can hold a key too, with a 0 before it.
-    require(bytes.size == BYTES) { "a private key has $BYTES bytes, not ${bytes.size}" }
-    return bytes.copyOf()
-}
+// What the private keys of every such curve do. A private key is a number from 1 to n-1, in 32
+// bytes with the highest first.
 
 /**
  * Throws an [IllegalArgumentException] when the 32 [bytes] are not a private key. Its message holds

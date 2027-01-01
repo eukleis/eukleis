@@ -6,8 +6,8 @@ import dev.eukleis.core.InternalEukleisApi
 import dev.eukleis.core.maskOf
 
 /**
- * A number modulo a prime m of 256 bits: what the coordinates (mod p) and the scalars (mod n) of
- * a curve share. It starts as 0.
+ * A number modulo a prime m of 255 or 256 bits: what the coordinates (mod p) and the scalars
+ * (mod n) of a curve share. It starts as 0. [Modulus] says which primes the operations support.
  *
  * Each operation writes its result to the object it is called on, so that a loop over many of
  * them creates no objects. The object can be one of the operands too.
@@ -27,8 +27,8 @@ import dev.eukleis.core.maskOf
  */
 internal abstract class ModularInteger<E : ModularInteger<E>>(private val modulus: Modulus) {
     /**
-     * This number times 2^s mod m, or that plus m. s is the shift of the [Modulus]. With a shift
-     * above 0, this is the Montgomery form of the number.
+     * This number times 2^s mod m, or that plus a multiple of m. s is the shift of the [Modulus].
+     * With a shift above 0, this is the Montgomery form of the number.
      *
      * Bounds, before and after each operation: limbs 0 to 8 are from 0 to 2^26 + 15, and limb 9 is
      * from 0 to 5·2^20 - 1. So the array holds a number below 2^256 + 2^254 + 2^213.
@@ -57,6 +57,17 @@ internal abstract class ModularInteger<E : ModularInteger<E>>(private val modulu
         for (index in limbs.indices) limbs[index] = limbs[index] xor (mask and (limbs[index] xor from[index]))
     }
 
+    /** Swaps this and [other] when [condition] is 1, and leaves both as they are when it is 0. */
+    fun swapIf(condition: Int, other: E) {
+        val others = other.limbs
+        val mask = maskOf(condition)
+        for (index in limbs.indices) {
+            val change = mask and (limbs[index] xor others[index])
+            limbs[index] = limbs[index] xor change
+            others[index] = others[index] xor change
+        }
+    }
+
     fun setToOne() {
         limbs.fill(0)
         limbs[0] = 1
@@ -67,6 +78,28 @@ internal abstract class ModularInteger<E : ModularInteger<E>>(private val modulu
     fun setToMultiple(a: E, factor: Int) {
         val x = a.limbs
         setToLimbs { factor * x[it] }
+    }
+
+    /**
+     * Sets this to a times [factor], a number from 0 to 2^17 that is not a secret. On Curve25519, it
+     * takes about a sixth of the multiplications of [setToProduct]. [setToMultiple] is faster for a
+     * factor up to 4.
+     */
+    fun setToLargeMultiple(a: E, factor: Int) {
+        val x = a.limbs
+        val limbs = limbs
+        val complement = modulus.complement
+        // Below 2^40. So the bits from 256 on are below 2^18, and a column is below 2^45.
+        val last = x[LIMBS - 1].toLong() * factor
+        val over = last shr TOP_BITS
+        var carry = 0L
+        for (index in 0 until LIMBS - 1) {
+            val column = x[index].toLong() * factor + over * complement[index] + carry
+            limbs[index] = column.toInt() and LIMB_MASK
+            carry = column shr LIMB_BITS
+        }
+        // The complement has less than 2^17 in limb 8, so at most 2^17 + 2^10 comes from there.
+        limbs[LIMBS - 1] = (last.toInt() and TOP_MASK) + carry.toInt()
     }
 
     /** Sets this to a + b. */
@@ -214,7 +247,7 @@ internal abstract class ModularInteger<E : ModularInteger<E>>(private val modulu
      */
     protected fun setToBytes(bytes: ByteArray, offset: Int): Int {
         readBytes(bytes, offset, limbs)
-        val isNotBelow = modulus.subtractOnce(limbs)
+        val isNotBelow = modulus.subtractMultiples(limbs)
         multiply(limbs, modulus.squareOfScale, limbs)
         return 1 - isNotBelow
     }
@@ -240,9 +273,7 @@ internal abstract class ModularInteger<E : ModularInteger<E>>(private val modulu
 
     /** Brings [number], which is within the bounds of [limbs], to its remainder mod m, from 0 to m - 1. */
     private fun reduce(number: IntArray) {
-        // The carry brings the number below 2^256 + 2^239. That is less than 2m, so one subtraction
-        // is enough.
         modulus.carry(number)
-        modulus.subtractOnce(number)
+        modulus.subtractMultiples(number)
     }
 }

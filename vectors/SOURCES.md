@@ -26,6 +26,7 @@ A file outside `rfc/`, `cctv/`, `nist-examples/` and `keccak-team/` has the same
 | `wycheproof/ecdsa_secp256r1_sha256_test.json` | `182db4f3e230f6f9fa9f800d2a614dede30284b8e8438bbfe1171905402e9332` | 484 |
 | `wycheproof/hkdf_sha256_test.json` | `bb2b462a38b251cb52a2aede706d6d4b62b26864f4e80c95497507ddb07c5f1e` | 86 |
 | `wycheproof/hmac_sha256_test.json` | `2d201cfa61d1bf95e6f5d07d96634b4a348b31e8eaa277ad7c8d09677b7a743f` | 174 |
+| `wycheproof/x25519_test.json` | `35c3f5231cf25cc640b524d403461deee9e49441d5d915a3a25b2c8ff5adbe7d` | 518 |
 | `wycheproof/xchacha20_poly1305_test.json` | `a79de072571b90eb40c3a63ce0c7f75dcb4b62323c8870228e1f61dcc61d63a9` | 315 |
 
 ## NIST CAVP
@@ -174,6 +175,18 @@ The file uses the layout of NIST's response files and the names of the RFC. A sc
 | File | SHA-256 | Test cases |
 |---|---|---|
 | `rfc/rfc6979-p256-sha256.rsp` | `6e14ffcdd44e9cc2ac54b9c61c3a7906e502ee08e7a70083890ce4fddf7b0f8d` | 2 |
+
+## RFC 7748
+
+- Origin: <https://www.rfc-editor.org/rfc/rfc7748.txt>, the test vectors for X25519 of sections 5.2 and 6.1
+- Commit: none. An RFC does not change after publication.
+- Licence: the RFC is Copyright (c) 2016 IETF Trust and the persons identified as the document authors, and subject to BCP 78. The file holds the inputs and outputs of the test vectors. Its comments describe them in a few words.
+
+The file uses the layout of NIST's response files. `Function` tells what a test case is for: one call of X25519, the result after a number of calls, or a key exchange. `Section` is the place in the RFC. A script read the values from the text of the RFC and recomputed them with Python's integers, all but the result after 1,000,000 calls, which takes too long. They matched. The tests leave that one result out too.
+
+| File | SHA-256 | Test cases |
+|---|---|---|
+| `rfc/rfc7748-x25519.rsp` | `45286cd3cd96b72eb9c8cba1d2270fafb56e43b81a5af321bcd0e29603c1c0ae` | 6 |
 
 ## RFC 8439
 
