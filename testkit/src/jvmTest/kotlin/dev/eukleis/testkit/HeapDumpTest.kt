@@ -21,6 +21,17 @@ class HeapDumpTest {
         assertEquals(1, heap.longArrays(SIZE).count { it == longs }, "long arrays")
     }
 
+    // A test can compare what two calls leave. An array of the first call that the second dump still
+    // shows would count as one that both calls leave.
+    @Test
+    fun holdsNoArrayOfAnEarlierDump() {
+        val first = HeapDump.after { makeArrays() }
+        val second = HeapDump.after { }
+
+        assertEquals(0, second.intArrays(SIZE).count { it == ints }, "arrays in the second dump")
+        assertEquals(1, first.intArrays(SIZE).count { it == ints }, "arrays in the first dump")
+    }
+
     private fun makeArrays(): List<Any> =
         listOf(bytes.toByteArray(), chars.toCharArray(), ints.toIntArray(), longs.toLongArray())
 

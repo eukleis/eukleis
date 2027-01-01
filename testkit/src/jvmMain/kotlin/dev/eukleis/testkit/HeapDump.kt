@@ -3,9 +3,10 @@ package dev.eukleis.testkit
 import com.sun.management.HotSpotDiagnosticMXBean
 import java.lang.management.ManagementFactory
 import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
+import java.nio.channels.FileChannel.MapMode.READ_ONLY
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.deleteIfExists
-import kotlin.io.path.readBytes
 
 /**
  * The arrays on the heap after a function has run, also those that no code can reach any more. They
@@ -58,7 +59,8 @@ public class HeapDump private constructor(private val file: ByteBuffer) {
             try {
                 // false: also the objects that no code can reach
                 ManagementFactory.getPlatformMXBean(HotSpotDiagnosticMXBean::class.java).dumpHeap(path.toString(), false)
-                val dump = HeapDump(ByteBuffer.wrap(path.readBytes()))
+                // Not in an array: the heap would hold it, and so the next dump would hold this one.
+                val dump = HeapDump(FileChannel.open(path).use { it.map(READ_ONLY, 0, it.size()) })
                 // Without the garbage, a test would find no secret and pass.
                 check(dump.byteArrays(CONTROL_SIZE).any { array -> array.all { it == CONTROL } }) {
                     "the heap dump holds no garbage. With the collectors ZGC and Shenandoah, it never does"
