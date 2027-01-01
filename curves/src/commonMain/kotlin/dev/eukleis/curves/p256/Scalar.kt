@@ -8,7 +8,7 @@ import dev.eukleis.curves.modular.montgomeryProduct
 /** A number modulo n, the order of P-256: a private key, a nonce or a part of a signature. */
 internal class Scalar : ModularInteger<Scalar>(N) {
     override fun multiply(a: IntArray, b: IntArray, result: IntArray) {
-        montgomeryProduct(a, b, result, N)
+        montgomeryProduct(a, b, result, N.limbs, N.negativeInverse)
     }
 
     companion object {

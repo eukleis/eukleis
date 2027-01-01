@@ -1,6 +1,6 @@
 package dev.eukleis.curves
 
-import dev.eukleis.curves.weierstrass.DIGITS
+import dev.eukleis.curves.modular.DIGITS
 import dev.eukleis.curves.weierstrass.DeterministicNonces
 import dev.eukleis.testkit.HeapDump
 import kotlin.test.Test

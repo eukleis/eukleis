@@ -1,7 +1,7 @@
 package dev.eukleis.curves
 
-import dev.eukleis.curves.weierstrass.DIGITS
-import dev.eukleis.curves.weierstrass.LARGEST_DIGIT
+import dev.eukleis.curves.modular.DIGITS
+import dev.eukleis.curves.modular.LARGEST_DIGIT
 import dev.eukleis.testkit.HeapDump
 
 /** The arrays of signed digits, which a multiplication makes from its scalar. */

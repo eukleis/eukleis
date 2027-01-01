@@ -1,8 +1,8 @@
 package dev.eukleis.curves.secp256k1
 
 import dev.eukleis.curves.digits
+import dev.eukleis.curves.modular.DIGITS
 import dev.eukleis.curves.modular.LIMBS
-import dev.eukleis.curves.weierstrass.DIGITS
 import dev.eukleis.curves.weierstrass.publicKeyOf
 import dev.eukleis.hashes.sha256
 import dev.eukleis.testkit.HeapDump

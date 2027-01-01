@@ -49,12 +49,7 @@ internal class Modulus(hex: String, shift: Int) {
     }
 
     /** -1/m mod 2^26 */
-    val negativeInverse: Int = run {
-        // Each step doubles the number of correct low bits. An odd number is its own inverse mod 8.
-        var inverse = limbs[0]
-        repeat(4) { inverse *= 2 - limbs[0] * inverse }
-        -inverse and LIMB_MASK
-    }
+    val negativeInverse: Int = negativeInverseOf(limbs)
 
     /** 2^(2s) mod m. The multiplication turns x and this into x·2^s mod m. */
     val squareOfScale = IntArray(LIMBS).also {
@@ -80,15 +75,6 @@ internal class Modulus(hex: String, shift: Int) {
             carry = limb ushr LIMB_BITS
             if (index == LAST) limb else limb and LIMB_MASK
         }
-    }
-
-    /** 2^256 - [number], for a number below 2^256. */
-    private fun complementOf(number: IntArray): IntArray {
-        // The bits of the number the other way round are 2^256 - 1 - number. Adding 1 carries
-        // nothing: m is odd, so the lowest two bits of m and of 2m are not both 0.
-        val complement = IntArray(LIMBS) { number[it].inv() and if (it == LAST) TOP_MASK else LIMB_MASK }
-        complement[0]++
-        return complement
     }
 
     /**
@@ -117,33 +103,50 @@ internal class Modulus(hex: String, shift: Int) {
      */
     fun subtractMultiples(number: IntArray): Int {
         // The number is below 2k·m, so this brings it below k·m.
-        val isNotBelow = subtractOnce(number, complement)
-        return if (factor == 1) isNotBelow else isNotBelow or subtractOnce(number, complementOfPrime)
+        val isNotBelow = subtractIfNotBelow(number, complement)
+        return if (factor == 1) isNotBelow else isNotBelow or subtractIfNotBelow(number, complementOfPrime)
     }
+}
 
-    /**
-     * Subtracts a number x from [number], which is below 2^256 + x, when it is x or more. Returns 1
-     * then, and 0 otherwise. [complement] is 2^256 - x.
-     */
-    private fun subtractOnce(number: IntArray, complement: IntArray): Int {
-        // number - x + 2^256 has the bit 256 exactly when number is x or more.
-        val difference = IntArray(LIMBS)
-        var carry = 0
-        for (index in difference.indices) {
-            val limb = number[index] + complement[index] + carry
-            difference[index] = limb and LIMB_MASK
-            carry = limb ushr LIMB_BITS
-        }
-        val isNotBelow = difference[LAST] ushr TOP_BITS
-        difference[LAST] = difference[LAST] and TOP_MASK
+/** -1/m mod 2^26, for an odd number m with the limbs [modulus] */
+internal fun negativeInverseOf(modulus: IntArray): Int {
+    // Each step doubles the number of correct low bits. An odd number is its own inverse mod 8.
+    var inverse = modulus[0]
+    repeat(4) { inverse *= 2 - modulus[0] * inverse }
+    return -inverse and LIMB_MASK
+}
 
-        val mask = maskOf(isNotBelow)
-        for (index in number.indices) {
-            number[index] = number[index] xor (mask and (number[index] xor difference[index]))
-        }
-        difference.fill(0)
-        return isNotBelow
+/** 2^256 - [number], for a number below 2^256 that is not a multiple of 4. */
+internal fun complementOf(number: IntArray): IntArray {
+    // The bits of the number the other way round are 2^256 - 1 - number. Adding 1 carries nothing
+    // out of the lowest limb, because the lowest two bits of the number are not both 0.
+    val complement = IntArray(LIMBS) { number[it].inv() and if (it == LAST) TOP_MASK else LIMB_MASK }
+    complement[0]++
+    return complement
+}
+
+/**
+ * Subtracts a number x from [number], which is below 2^256 + x, when it is x or more. Returns 1
+ * then, and 0 otherwise. [complement] is 2^256 - x.
+ */
+internal fun subtractIfNotBelow(number: IntArray, complement: IntArray): Int {
+    // number - x + 2^256 has the bit 256 exactly when number is x or more.
+    val difference = IntArray(LIMBS)
+    var carry = 0
+    for (index in difference.indices) {
+        val limb = number[index] + complement[index] + carry
+        difference[index] = limb and LIMB_MASK
+        carry = limb ushr LIMB_BITS
     }
+    val isNotBelow = difference[LAST] ushr TOP_BITS
+    difference[LAST] = difference[LAST] and TOP_MASK
+
+    val mask = maskOf(isNotBelow)
+    for (index in number.indices) {
+        number[index] = number[index] xor (mask and (number[index] xor difference[index]))
+    }
+    difference.fill(0)
+    return isNotBelow
 }
 
 /** The number of limbs of a number. */

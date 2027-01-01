@@ -96,23 +96,22 @@ internal inline fun montgomeryProduct(
     result[9] = (c8 shr LIMB_BITS).toInt()
 }
 
-/** [montgomeryProduct] for any [modulus]. */
-internal fun montgomeryProduct(a: IntArray, b: IntArray, result: IntArray, modulus: Modulus) {
-    val inverse = modulus.negativeInverse
-    val limb0 = modulus.limbs[0].toLong()
-    val limb1 = modulus.limbs[1].toLong()
-    val limb2 = modulus.limbs[2].toLong()
-    val limb3 = modulus.limbs[3].toLong()
-    val limb4 = modulus.limbs[4].toLong()
-    val limb5 = modulus.limbs[5].toLong()
-    val limb6 = modulus.limbs[6].toLong()
-    val limb7 = modulus.limbs[7].toLong()
-    val limb8 = modulus.limbs[8].toLong()
-    val limb9 = modulus.limbs[9].toLong()
+/** [montgomeryProduct] for any modulus m: [modulus] has its limbs, and [negativeInverse] is -1/m mod 2^26. */
+internal fun montgomeryProduct(a: IntArray, b: IntArray, result: IntArray, modulus: IntArray, negativeInverse: Int) {
+    val limb0 = modulus[0].toLong()
+    val limb1 = modulus[1].toLong()
+    val limb2 = modulus[2].toLong()
+    val limb3 = modulus[3].toLong()
+    val limb4 = modulus[4].toLong()
+    val limb5 = modulus[5].toLong()
+    val limb6 = modulus[6].toLong()
+    val limb7 = modulus[7].toLong()
+    val limb8 = modulus[8].toLong()
+    val limb9 = modulus[9].toLong()
 
     montgomeryProduct(
         a, b, result,
-        quotient = { it * inverse and LIMB_MASK },
+        quotient = { it * negativeInverse and LIMB_MASK },
         m0 = { it * limb0 },
         m1 = { it * limb1 },
         m2 = { it * limb2 },

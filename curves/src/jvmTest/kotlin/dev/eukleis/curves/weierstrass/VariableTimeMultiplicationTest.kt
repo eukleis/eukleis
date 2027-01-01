@@ -25,7 +25,10 @@ class VariableTimeMultiplicationTest {
     @Test
     fun noFunctionWithASecretKeyReachesTheVariableTimeMultiplication() {
         val variableTime = callsOf.keys.filter { "VariableTime" in it.name }
-        assertEquals(listOf("multiplyAndAddVariableTime"), variableTime.map { it.name })
+        assertEquals(
+            setOf("modular/DigitsKt", "weierstrass/VariableTimeMultiplicationKt"),
+            variableTime.map { it.type.substringAfter("/curves/") }.toSet(),
+        )
 
         val withSecretKey = callsOf.keys.filter { getsSecretKey(it) }
         val reached = reachedFrom(withSecretKey)

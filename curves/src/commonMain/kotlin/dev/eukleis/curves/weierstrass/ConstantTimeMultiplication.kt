@@ -1,17 +1,17 @@
-@file:OptIn(InternalEukleisApi::class)
-
 package dev.eukleis.curves.weierstrass
 
-import dev.eukleis.core.InternalEukleisApi
-import dev.eukleis.core.maskOf
+import dev.eukleis.curves.modular.DIGIT_BITS
+import dev.eukleis.curves.modular.LARGEST_DIGIT
 import dev.eukleis.curves.modular.ModularInteger
+import dev.eukleis.curves.modular.absolute
+import dev.eukleis.curves.modular.areSameDigits
+import dev.eukleis.curves.modular.signedDigits
 
 // The multiplications for secret scalars. The same instructions run and the same memory addresses
 // are read for every scalar: a digit never decides a branch or an index, only a mask from maskOf.
 //
-// Both write the scalar with signed digits: k = d0 + 16·d1 + 16²·d2 + ..., where each digit is
-// from -7 to 8. Only the multiples from 0 to 8 have to be at hand then, because the negative of a
-// point costs almost nothing.
+// Both write the scalar with the digits from -7 to 8 of signedDigits. So only the multiples from 0
+// to 8 have to be at hand.
 //
 // z of a result depends on the scalar and can tell something about it. So a caller normalizes the
 // point before it uses x or y, and clears the point when they are secret.
@@ -73,46 +73,4 @@ internal fun <E : ModularInteger<E>, S : ModularInteger<S>> WeierstrassCurve<E, 
     selected.clear()
     negative.clear()
     return result
-}
-
-/** The number of bits that a digit stands for. */
-private const val DIGIT_BITS = 4
-
-/** The largest digit. The smallest one is 1 - LARGEST_DIGIT. */
-internal const val LARGEST_DIGIT = 1 shl (DIGIT_BITS - 1)
-
-/** The number of digits of a scalar: 64 for its 256 bits, and one for the last carry. */
-internal const val DIGITS = 256 / DIGIT_BITS + 1
-
-/** The [DIGITS] digits of [scalar], the lowest first. The caller clears the array. */
-private fun signedDigits(scalar: ModularInteger<*>): IntArray {
-    val bytes = scalar.toBytes()
-    val digits = IntArray(DIGITS)
-    var carry = 0
-    for (position in 0 until DIGITS - 1) {
-        // From 0 to 255. On JS, ushr would make a number above 2^31 from a negative byte, and V8 does
-        // not store such a number as an integer.
-        val byte = bytes[bytes.lastIndex - position / 2].toInt() and 0xff
-        val digit = ((byte ushr (position % 2 * DIGIT_BITS)) and 0xf) + carry
-        // 1 for a digit above 8: 16 less here is 1 more in the next digit.
-        carry = (LARGEST_DIGIT - digit) ushr 31
-        digits[position] = digit - (carry shl DIGIT_BITS)
-    }
-    digits[DIGITS - 1] = carry
-    bytes.fill(0)
-    return digits
-}
-
-/** Whether two digits are the same: 1 or 0. */
-internal fun areSameDigits(first: Int, second: Int): Int {
-    val difference = first xor second
-    // Either the difference or its negative has the highest bit, unless the difference is 0.
-    // The KDoc of maskOf says why the negative is 0 - difference.
-    return 1 - ((difference or (0 - difference)) ushr 31)
-}
-
-/** The digit without its sign. */
-private fun absolute(digit: Int): Int {
-    val mask = maskOf(digit ushr 31)
-    return (digit xor mask) - mask
 }

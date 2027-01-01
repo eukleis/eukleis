@@ -4,8 +4,12 @@ package dev.eukleis.curves.weierstrass
 
 import dev.eukleis.core.InternalEukleisApi
 import dev.eukleis.core.maskOf
+import dev.eukleis.curves.modular.DIGITS
+import dev.eukleis.curves.modular.LARGEST_DIGIT
 import dev.eukleis.curves.modular.LIMBS
 import dev.eukleis.curves.modular.ModularInteger
+import dev.eukleis.curves.modular.areSameDigits
+import dev.eukleis.curves.modular.inversesOf
 
 /**
  * The coordinates of d·16^i·G, for each position i of a digit in a scalar and each d from 1 to
@@ -19,7 +23,8 @@ internal class BasePointTable<E : ModularInteger<E>>(curve: WeierstrassCurve<E, 
 
     init {
         val points = multiplesOfBasePoint(curve)
-        val inverses = inversesOfZ(curve, points)
+        // None of the points is the identity, so no z is 0.
+        val inverses = inversesOf(points.map { it.z }, curve::newFieldElement)
         for ((index, point) in points.withIndex()) {
             point.x.setToProduct(point.x, inverses[index])
             point.y.setToProduct(point.y, inverses[index])
@@ -43,25 +48,6 @@ internal class BasePointTable<E : ModularInteger<E>>(curve: WeierstrassCurve<E, 
             arithmetic.double(unit, multiple)
         }
         return points
-    }
-
-    /** 1/z of each point. It takes one inversion and three products for each point. No z is 0. */
-    private fun inversesOfZ(curve: WeierstrassCurve<E, *>, points: List<Point<E>>): List<E> {
-        // First, each entry is the product of z of all points before it.
-        val results = List(points.size) { curve.newFieldElement() }
-        val product = curve.newFieldElement()
-        product.setToOne()
-        for ((index, point) in points.withIndex()) {
-            results[index].setTo(product)
-            product.setToProduct(product, point.z)
-        }
-        // From the end on, the inverse of the product up to a point gives the inverse for that point.
-        product.setToInverse(product)
-        for (index in points.indices.reversed()) {
-            results[index].setToProduct(results[index], product)
-            product.setToProduct(product, points[index].z)
-        }
-        return results
     }
 
     /**
