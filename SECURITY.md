@@ -42,7 +42,7 @@ The table says how the rest was checked. Only the check for Linux runs again aft
 | macOS | The machine code was checked for signing with ECDSA, Schnorr and Ed25519, for the multiplication of points, for X25519, and for the Kotlin code of AES |
 | iOS | None of its own. The code comes from the same compiler as that for macOS |
 | JVM | The machine code that HotSpot makes was checked, with JDK 17 and 21 on arm64. [Times were measured](docs/building.md#secrets-in-the-time-of-a-call) with JDK 21 |
-| Android | None. Android compiles the same class files with a compiler of its own |
+| Android | None for the Kotlin code. Android compiles the same class files with a compiler of its own. From Android 11 on, `Aes256Gcm` calls [the cipher of the system](docs/ciphers.md#the-cipher-of-android). Only the part of its source code that chooses between tables and other code was read |
 | Wasm | The machine code that V8 makes was checked, on arm64 |
 | JS | The machine code that V8 makes was checked, on arm64. It has branches that depend on secrets |
 
@@ -58,6 +58,7 @@ The table says how the rest was checked. Only the check for Linux runs again aft
 - **Arrays that a function returns are yours**, such as a shared secret or a decrypted message. So are the arrays that you pass. Eukleis does not overwrite them. Nobody can overwrite a `String`, such as a key in hex from `bytesToHex`.
 - **In two rare cases, a function leaves a copy.** One is a number that it refuses as a private key or a nonce because it is too large. The other is a call of `bytesToHex` that finds no memory for its result.
 - **Copies can stay on the stack and in registers.** Kotlin code cannot overwrite those. The C code of the ciphers on native targets [does](docs/building.md#what-the-c-code-clears).
+- **The cipher of Android makes its own copies**, of the key and of messages, and Eukleis cannot overwrite them. From Android 11 on, `Aes256Gcm` calls that cipher for [most messages of 512 bytes or more](docs/ciphers.md#the-cipher-of-android). The copies stay until the memory is used again.
 - **A garbage collector can move an array** and leave the old copy behind.
 
 ### Nonces

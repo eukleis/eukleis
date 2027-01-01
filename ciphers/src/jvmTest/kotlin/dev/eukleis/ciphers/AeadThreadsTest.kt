@@ -2,6 +2,7 @@ package dev.eukleis.ciphers
 
 import dev.eukleis.ciphers.aes.Aes256
 import dev.eukleis.ciphers.aes.AesGcm
+import dev.eukleis.ciphers.aes.AndroidAes256Gcm
 import dev.eukleis.ciphers.aes.GhashKey
 import dev.eukleis.core.bytesToHex
 import dev.eukleis.testkit.nonZeroElements
@@ -64,7 +65,7 @@ class AeadThreadsTest {
     // An array that an object used for each message would mix the messages of the threads.
     @Test
     fun threadsThatShareACipherGetTheirOwnCiphertexts() {
-        for (cipherOf in listOf(::ChaCha20Poly1305, ::Aes256Gcm)) {
+        for (cipherOf in listOf(::ChaCha20Poly1305, ::Aes256Gcm, ::AndroidAes256Gcm)) {
             val messages = 2000
             val shared = cipherOf(key)
             val ciphertexts = inThreads { number, wait ->
