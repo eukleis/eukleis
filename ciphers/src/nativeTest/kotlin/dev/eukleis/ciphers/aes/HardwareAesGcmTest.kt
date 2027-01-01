@@ -38,15 +38,20 @@ class HardwareAesGcmTest {
     }
 
     @Test
+    fun noncesOfEveryLengthMatch() {
+        assertSame(random.nextBytes(20), associatedData = random.nextBytes(20), nonceSizes = 12..300)
+    }
+
+    @Test
     fun longMessagesMatch() {
         repeat(20) { assertSame(random.nextBytes(random.nextInt(100_000)), random.nextBytes(random.nextInt(1000))) }
     }
 
     @Test
     fun otherKeysMatch() {
-        repeat(200) {
+        for (nonceSize in listOf(12, 16)) repeat(200) {
             val key = random.nextBytes(32)
-            val nonce = random.nextBytes(12)
+            val nonce = random.nextBytes(nonceSize)
             val text = random.nextBytes(200)
             val expected = AesGcm(key).encrypted(text, nonce, text)
             val hardware = assertNotNull(hardwareAesGcm(key))
@@ -66,11 +71,13 @@ class HardwareAesGcmTest {
         assertNotNull(hardware.decrypted(ciphertext, nonce, ByteArray(0)))
     }
 
-    private fun assertSame(text: ByteArray, associatedData: ByteArray) {
-        val nonce = random.nextBytes(12)
-        val sizes = "${text.size} bytes, and ${associatedData.size} bytes of associated data"
-        val ciphertext = hardware.encrypted(text, nonce, associatedData)
-        assertEquals(bytesToHex(kotlin.encrypted(text, nonce, associatedData)), bytesToHex(ciphertext), sizes)
-        assertEquals(bytesToHex(text), bytesToHex(assertNotNull(hardware.decrypted(ciphertext, nonce, associatedData), sizes)), sizes)
+    private fun assertSame(text: ByteArray, associatedData: ByteArray, nonceSizes: Iterable<Int> = listOf(12, 16)) {
+        for (nonceSize in nonceSizes) {
+            val nonce = random.nextBytes(nonceSize)
+            val sizes = "${text.size} bytes, ${associatedData.size} bytes of associated data, and a nonce of $nonceSize bytes"
+            val ciphertext = hardware.encrypted(text, nonce, associatedData)
+            assertEquals(bytesToHex(kotlin.encrypted(text, nonce, associatedData)), bytesToHex(ciphertext), sizes)
+            assertEquals(bytesToHex(text), bytesToHex(assertNotNull(hardware.decrypted(ciphertext, nonce, associatedData), sizes)), sizes)
+        }
     }
 }

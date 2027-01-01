@@ -15,7 +15,7 @@ class ChaCha20Poly1305Test {
 
     @Test
     fun theMessagesOfWycheproofGetTheirResults() {
-        assertWycheproof(chaCha20Poly1305Wycheproof, ChaCha20Poly1305.NONCE_SIZE, valid = 256, ::ChaCha20Poly1305)
+        assertWycheproof(chaCha20Poly1305Wycheproof, 12..12, valid = 256, ::ChaCha20Poly1305)
     }
 }
 
@@ -31,21 +31,21 @@ internal fun assertMatches(case: VectorCase, cipher: Aead) {
  * Encrypts and decrypts each valid case of [file], and expects that [Aead.decrypt] refuses the
  * others. A case with a nonce of another size is not valid here, whatever the file says.
  */
-internal fun assertWycheproof(file: VectorFile, nonceSize: Int, valid: Int, cipherOf: (key: ByteArray) -> Aead) {
+internal fun assertWycheproof(file: VectorFile, nonceSizes: IntRange, valid: Int, cipherOf: (key: ByteArray) -> Aead) {
     var count = 0
     file.forEachCase { case ->
         val cipher = cipherOf(case.bytes("key"))
         val nonce = case.bytes("iv")
         val associatedData = case.bytes("aad")
         val ciphertext = case.bytes("ct") + case.bytes("tag")
-        if (case["result"] == "valid" && nonce.size == nonceSize) {
+        if (case["result"] == "valid" && nonce.size in nonceSizes) {
             val encrypted = cipher.encrypt(case.bytes("msg"), nonce, associatedData)
             assertEquals(bytesToHex(ciphertext), bytesToHex(encrypted), case["comment"])
             assertEquals(case["msg"], bytesToHex(cipher.decrypt(ciphertext, nonce, associatedData)), case["comment"])
             count++
         } else {
             assertFailsWith<InvalidCiphertextException>(case["comment"]) { cipher.decrypt(ciphertext, nonce, associatedData) }
-            if (nonce.size != nonceSize) {
+            if (nonce.size !in nonceSizes) {
                 assertFailsWith<IllegalArgumentException>(case["comment"]) { cipher.encrypt(case.bytes("msg"), nonce, associatedData) }
             }
         }

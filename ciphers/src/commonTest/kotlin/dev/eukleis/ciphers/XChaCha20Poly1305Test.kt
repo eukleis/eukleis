@@ -10,6 +10,6 @@ class XChaCha20Poly1305Test {
 
     @Test
     fun theMessagesOfWycheproofGetTheirResults() {
-        assertWycheproof(xChaCha20Poly1305Wycheproof, XChaCha20Poly1305.NONCE_SIZE, valid = 246, ::XChaCha20Poly1305)
+        assertWycheproof(xChaCha20Poly1305Wycheproof, 24..24, valid = 246, ::XChaCha20Poly1305)
     }
 }

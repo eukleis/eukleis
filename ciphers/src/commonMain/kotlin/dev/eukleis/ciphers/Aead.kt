@@ -33,10 +33,14 @@ import kotlin.jvm.JvmOverloads
  * changes, and the nonces that [encrypt] got.
  */
 public abstract class Aead internal constructor(
-    private val nonceSize: Int,
+    /** The sizes that a nonce can have. */
+    private val nonceSizes: IntRange,
     /** Internal for a test, which checks that a cipher uses the fastest version on its target. */
     internal val algorithm: AeadAlgorithm,
 ) {
+    /** For a cipher whose nonces all have [nonceSize] bytes. */
+    internal constructor(nonceSize: Int, algorithm: AeadAlgorithm) : this(nonceSize..nonceSize, algorithm)
+
     private val usedNonces = NonceSet()
 
     // Each function below carries @Throws for the exceptions that its KDoc names. Without the
@@ -69,11 +73,12 @@ public abstract class Aead internal constructor(
      * @param plaintext the message, of at most 2,147,483,631 bytes. The result is one array, and
      * no array can have more than 16 bytes above that. Some platforms allow less: HotSpot, the
      * usual JVM, 2 bytes less.
-     * @param nonce the nonce for this message, which has the nonce size of the cipher
+     * @param nonce the nonce for this message. It has the `NONCE_SIZE` of the cipher, or one of the
+     * sizes that the constructor of [Aes256Gcm] got.
      * @param associatedData bytes that the tag covers and the result does not hold. None by
      * default.
-     * @throws IllegalArgumentException when [nonce] does not have the nonce size of the cipher,
-     * or when [plaintext] is too long
+     * @throws IllegalArgumentException when [nonce] has a size that the cipher does not take, or
+     * when [plaintext] is too long
      * @throws IllegalStateException when this object got [nonce] before
      */
     @JvmOverloads
@@ -86,7 +91,7 @@ public abstract class Aead internal constructor(
         // The only read of the caller's array, which another thread can change during the call.
         // Every step has to work with the same nonce.
         val ownNonce = nonce.copyOf()
-        require(ownNonce.size == nonceSize) { "a nonce has $nonceSize bytes, not ${ownNonce.size}" }
+        require(ownNonce.size in nonceSizes) { wrongNonceSize(ownNonce.size) }
         require(plaintext.size <= Int.MAX_VALUE - TAG_SIZE) { "a plaintext of ${plaintext.size} bytes leaves no room for the tag" }
         check(usedNonces.add(ownNonce)) { "this object has encrypted a message under this nonce before" }
         // Before the algorithm makes its key stream, because nothing clears the stream when there is
@@ -104,7 +109,7 @@ public abstract class Aead internal constructor(
      *
      * @param nonce the nonce that the sender passed to [encrypt]
      * @param associatedData the bytes that the sender passed to [encrypt]. None by default.
-     * @throws InvalidCiphertextException when [nonce] does not have the nonce size of the cipher,
+     * @throws InvalidCiphertextException when [nonce] has a size that the cipher does not take,
      * when [ciphertext] is too short to hold a tag, or when the tag does not match the key,
      * [nonce], [ciphertext] and [associatedData]. The function then returns no part of the
      * plaintext. A nonce often arrives with the message, so a nonce of the wrong size counts as
@@ -119,9 +124,7 @@ public abstract class Aead internal constructor(
     ): ByteArray {
         // The only read of the caller's array, as in encrypt.
         val ownNonce = nonce.copyOf()
-        if (ownNonce.size != nonceSize) {
-            throw InvalidCiphertextException("a nonce has $nonceSize bytes, not ${ownNonce.size}")
-        }
+        if (ownNonce.size !in nonceSizes) throw InvalidCiphertextException(wrongNonceSize(ownNonce.size))
         if (ciphertext.size < TAG_SIZE) {
             throw InvalidCiphertextException("the ciphertext has ${ciphertext.size} bytes, and the tag alone has $TAG_SIZE")
         }
@@ -133,5 +136,14 @@ public abstract class Aead internal constructor(
             throw InvalidCiphertextException("the tag does not match the key, the nonce, the ciphertext and the associated data")
         }
         return text
+    }
+
+    private fun wrongNonceSize(size: Int): String {
+        val sizes = when (nonceSizes.last) {
+            nonceSizes.first -> "${nonceSizes.first}"
+            Int.MAX_VALUE -> "at least ${nonceSizes.first}"
+            else -> "${nonceSizes.first} to ${nonceSizes.last}"
+        }
+        return "a nonce has $sizes bytes, not $size"
     }
 }

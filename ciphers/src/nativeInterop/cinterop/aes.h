@@ -170,8 +170,24 @@ HELPER Block add_bytes(Block sum, const uint8_t *powers, const uint8_t *data, in
     return sum;
 }
 
-/* The first block of the key stream of a message, with the bytes in the opposite order. So the number of the block is the first column. */
-HELPER Columns first_counter(const uint8_t *nonce) {
+/* Adds the last block to the sum of GHASH, which has both sizes in bits. */
+HELPER Block add_sizes(Block sum, const uint8_t *powers, int32_t associated_data_size, int32_t text_size) {
+    Halves sizes = {8 * (uint64_t)text_size, 8 * (uint64_t)associated_data_size};
+    return multiply(sum ^ (Block)sizes, load(powers));
+}
+
+/*
+ * The first block of the key stream of a message, with the bytes in the opposite order. So the number
+ * of the block is the first column. A nonce of 12 bytes stands in the block as it is. For another
+ * size, the block is the hash of the nonce and its size.
+ */
+HELPER Columns first_counter(const uint8_t *key, const uint8_t *nonce, int32_t nonce_size) {
+    if (nonce_size != 12) {
+        const uint8_t *powers = key + 16 * (ROUNDS + 1);
+        Block sum = {0};
+        sum = add_bytes(sum, powers, nonce, nonce_size);
+        return (Columns)add_sizes(sum, powers, 0, nonce_size);
+    }
     uint8_t block[16] = {0};
     memcpy(block, nonce, 12);
     block[15] = 1;
@@ -203,9 +219,11 @@ static INSTRUCTIONS void make_key(const uint8_t *key, uint8_t *result) {
     }
 }
 
-static INSTRUCTIONS void add_key_stream(const uint8_t *key, const uint8_t *nonce, uint8_t *text, int32_t size) {
+static INSTRUCTIONS void add_key_stream(
+    const uint8_t *key, const uint8_t *nonce, int32_t nonce_size, uint8_t *text, int32_t size
+) {
     /* The first block of the key stream encrypts the tag. */
-    Columns counter = first_counter(nonce);
+    Columns counter = first_counter(key, nonce, nonce_size);
     for (int64_t at = 0; at < size; at += 16 * BATCH) {
         Block x[BATCH];
         for (int i = 0; i < BATCH; i++) {
@@ -225,7 +243,7 @@ static INSTRUCTIONS void add_key_stream(const uint8_t *key, const uint8_t *nonce
 }
 
 static INSTRUCTIONS void make_tag(
-    const uint8_t *key, const uint8_t *nonce,
+    const uint8_t *key, const uint8_t *nonce, int32_t nonce_size,
     const uint8_t *associated_data, int32_t associated_data_size,
     const uint8_t *text, int32_t text_size,
     uint8_t *result
@@ -234,25 +252,24 @@ static INSTRUCTIONS void make_tag(
     Block sum = {0};
     sum = add_bytes(sum, powers, associated_data, associated_data_size);
     sum = add_bytes(sum, powers, text, text_size);
-    /* The last block has both sizes in bits. */
-    Halves sizes = {8 * (uint64_t)text_size, 8 * (uint64_t)associated_data_size};
-    sum = multiply(sum ^ (Block)sizes, load(powers));
+    sum = add_sizes(sum, powers, associated_data_size, text_size);
 
-    Block mask = reverse_bytes((Block)first_counter(nonce));
+    Block mask = reverse_bytes((Block)first_counter(key, nonce, nonce_size));
     encrypt_blocks(key, &mask, 1);
     store(result, reverse_bytes(sum) ^ mask);
 }
 
 /*
- * Overwrites the part of the stack that the functions above have used, which is less than 1 KiB.
- * They leave key stream, text and powers of the key of GHASH there, also in copies that only the
- * compiler makes. The empty assembly keeps the compiler from leaving the zeros out.
+ * Overwrites the part of the stack that the functions above have used, which is less than 2 KiB. The
+ * most on Linux is 1456 bytes, for add_key_stream and make_tag in a debug program on arm64. They leave
+ * key stream, text and powers of the key of GHASH there, also in copies that only the compiler makes.
+ * The empty assembly keeps the compiler from leaving the zeros out.
  *
  * The functions leave such secrets in registers too. With the attribute, this one sets every register
  * to zero that a function may change.
  */
 static __attribute__((noinline, zero_call_used_regs("all"))) void clear_stack(void) {
-    uint8_t bytes[1024];
+    uint8_t bytes[2048];
     memset(bytes, 0, sizeof(bytes));
     __asm__ volatile("" : : "r"(bytes) : "memory");
 }

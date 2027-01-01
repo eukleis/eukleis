@@ -7,7 +7,16 @@ import kotlin.test.assertFailsWith
 
 /** What every cipher does, whatever its algorithm is. Each test runs with each cipher. */
 class AeadTest {
-    private class Cipher(val name: String, val nonceSize: Int, val of: (key: ByteArray) -> Aead) {
+    private class Cipher(
+        val name: String,
+        /** The size of the nonces in the tests. */
+        val nonceSize: Int,
+        /** Sizes of nonces that the cipher refuses. */
+        val wrongNonceSizes: List<Int>,
+        /** The right sizes, in the words of its message. */
+        val rightNonceSizes: String,
+        val of: (key: ByteArray) -> Aead,
+    ) {
         /** The nonce whose last bytes hold [number]. */
         fun nonce(number: Int): ByteArray = ByteArray(nonceSize).also {
             it[nonceSize - 1] = number.toByte()
@@ -16,9 +25,11 @@ class AeadTest {
     }
 
     private val ciphers = listOf(
-        Cipher("ChaCha20-Poly1305", 12, ::ChaCha20Poly1305),
-        Cipher("XChaCha20-Poly1305", 24, ::XChaCha20Poly1305),
-        Cipher("AES-256-GCM", 12, ::Aes256Gcm),
+        Cipher("ChaCha20-Poly1305", 12, listOf(0, 8, 11, 13, 16, 24), "12", ::ChaCha20Poly1305),
+        Cipher("XChaCha20-Poly1305", 24, listOf(0, 12, 16, 23, 25, 32), "24", ::XChaCha20Poly1305),
+        Cipher("AES-256-GCM", 12, listOf(0, 8, 11, 13, 16, 24), "12", ::Aes256Gcm),
+        Cipher("AES-256-GCM with a range", 16, listOf(0, 8, 11, 17, 24), "12 to 16") { Aes256Gcm(it, 12..16) },
+        Cipher("AES-256-GCM without a longest nonce", 20, listOf(0, 8, 11), "at least 12") { Aes256Gcm(it, 12..Int.MAX_VALUE) },
     )
     private val key = ByteArray(32) { it.toByte() }
     private val plaintext = "attack at dawn".encodeToByteArray()
@@ -34,9 +45,9 @@ class AeadTest {
 
     @Test
     fun noncesOfAnotherSizeAreRefused() {
-        for (cipher in ciphers) for (size in listOf(0, 8, 11, 12, 13, 16, 23, 24, 25, 32) - cipher.nonceSize) {
+        for (cipher in ciphers) for (size in cipher.wrongNonceSizes) {
             val aead = cipher.of(key)
-            val message = "a nonce has ${cipher.nonceSize} bytes, not $size"
+            val message = "a nonce has ${cipher.rightNonceSizes} bytes, not $size"
 
             val encrypting = assertFailsWith<IllegalArgumentException> { aead.encrypt(plaintext, ByteArray(size)) }
             assertEquals(message, encrypting.message)
@@ -77,6 +88,26 @@ class AeadTest {
             for (nonce in nonces) {
                 assertFailsWith<IllegalStateException>(bytesToHex(nonce)) { aead.encrypt(ByteArray(0), nonce) }
             }
+        }
+    }
+
+    // The set of the nonces looks at one bit after the other, from the last one on. Each long nonce here
+    // has one more bit at its end in common with `long` than the nonce before it. So the short nonce
+    // runs out of bits on its way past them.
+    @Test
+    fun aShortNonceIsNewAfterLongOnesWithTheSameEnd() {
+        val short = ByteArray(12) { (it + 1).toByte() }
+        val long = ByteArray(4) + short
+        val changed = List(128) { bit ->
+            long.copyOf().also { it[15 - bit / 8] = (it[15 - bit / 8].toInt() xor (1 shl (bit % 8))).toByte() }
+        }
+        val nonces = changed + listOf(long, short)
+
+        val aead = Aes256Gcm(key, 12..16)
+        val ciphertexts = nonces.map { bytesToHex(aead.encrypt(plaintext, it)) }
+        assertEquals(nonces.size, ciphertexts.toSet().size)
+        for (nonce in nonces) {
+            assertFailsWith<IllegalStateException>(bytesToHex(nonce)) { aead.encrypt(plaintext, nonce) }
         }
     }
 
@@ -160,10 +191,10 @@ class AeadTest {
         }
     }
 
-    // The ciphers themselves do not use these three constants.
+    // The ciphers themselves do not use these three constants. `ciphers` has Aes256Gcm three times.
     @Test
     fun tagSizeIsTheNumberOfBytesAfterTheText() {
-        val tagSizes = listOf(ChaCha20Poly1305.TAG_SIZE, XChaCha20Poly1305.TAG_SIZE, Aes256Gcm.TAG_SIZE)
+        val tagSizes = listOf(ChaCha20Poly1305.TAG_SIZE, XChaCha20Poly1305.TAG_SIZE) + List(3) { Aes256Gcm.TAG_SIZE }
 
         assertEquals(tagSizes, ciphers.map { it.of(key).encrypt(ByteArray(0), it.nonce(1)).size })
     }

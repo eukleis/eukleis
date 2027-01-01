@@ -10,25 +10,25 @@ import dev.eukleis.core.writeIntLE
 import dev.eukleis.core.writeLongBE
 
 /**
- * GCM with AES-256, by section 7 of NIST SP 800-38D, for nonces of 12 bytes and tags of 16 bytes.
+ * GCM with AES-256, by section 7 of NIST SP 800-38D, for tags of 16 bytes.
  *
  * An object keeps the round keys and the key of GHASH, and nothing of a message. So several
  * threads can use it at the same time.
  *
  * @param key 32 bytes. The object does not keep the array.
- * @param streamOf makes the key stream for a nonce. A test passes its own function, to see that
- * the object clears each stream.
+ * @param streamFrom makes the key stream that starts at a block. A test passes its own function, to
+ * see that the object clears each stream.
  */
 internal class AesGcm(
     key: ByteArray,
-    private val streamOf: (aes: Aes256, nonce: ByteArray) -> Aes256Ctr = ::Aes256Ctr,
+    private val streamFrom: (aes: Aes256, firstBlock: ByteArray) -> Aes256Ctr = ::Aes256Ctr,
 ) : AeadAlgorithm {
     private val aes = Aes256(key)
     private val hashKey = hashKey(aes)
 
     override fun encrypt(result: ByteArray, nonce: ByteArray, associatedData: ByteArray) {
         val size = result.size - TAG_SIZE
-        val stream = streamOf(aes, nonce)
+        val stream = streamOf(nonce)
         val mask = tagMask(stream)
         stream.xor(result, size)
         stream.clear()
@@ -36,11 +36,33 @@ internal class AesGcm(
     }
 
     override fun decrypt(text: ByteArray, tag: ByteArray, nonce: ByteArray, associatedData: ByteArray): Boolean {
-        val stream = streamOf(aes, nonce)
+        val stream = streamOf(nonce)
         val isValid = isRightTag(tag(tagMask(stream), associatedData, text, text.size), tag)
         if (isValid) stream.xor(text)
         stream.clear()
         return isValid
+    }
+
+    /** The key stream for [nonce]. */
+    private fun streamOf(nonce: ByteArray): Aes256Ctr {
+        val firstBlock = firstBlock(nonce)
+        val stream = streamFrom(aes, firstBlock)
+        // With the hash of a nonce, anyone who has the nonce can compute the key of GHASH.
+        firstBlock.fill(0)
+        return stream
+    }
+
+    /**
+     * The block that the key stream for [nonce] starts at, which NIST SP 800-38D calls J0. A nonce
+     * of 12 bytes stands in it as it is, before the number 1. For another size, the block is the
+     * hash of the nonce and its size.
+     */
+    private fun firstBlock(nonce: ByteArray): ByteArray {
+        if (nonce.size == 12) return nonce.copyOf(16).also { it[15] = 1 }
+        val ghash = Ghash(hashKey)
+        ghash.update(nonce)
+        ghash.update(sizesBlock(0, nonce.size))
+        return ghash.digest()
     }
 
     /** The first block of [stream]. It encrypts the hash, and the blocks after it encrypt the text. */

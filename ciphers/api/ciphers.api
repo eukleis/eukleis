@@ -13,6 +13,7 @@ public final class dev/eukleis/ciphers/Aes256Gcm : dev/eukleis/ciphers/Aead {
 	public static final field NONCE_SIZE I
 	public static final field TAG_SIZE I
 	public fun <init> ([B)V
+	public fun <init> ([BLkotlin/ranges/IntRange;)V
 }
 
 public final class dev/eukleis/ciphers/Aes256Gcm$Companion {

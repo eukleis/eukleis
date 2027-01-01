@@ -12,8 +12,7 @@ class Aes256CtrTest {
     fun theCounterHasFourBytesWithTheHighestFirst() {
         val stream = Aes256Ctr(
             Aes256(key = ByteArray(32) { it.toByte() }),
-            nonce = hex("202122232425262728292a2b"),
-            counter = 0x00fffffe,
+            firstBlock = hex("202122232425262728292a2b" + "00fffffe"),
         )
         val expected = "129df7a1c7a4a794ef912391cd9000cb" +
             "0726ecc8a28b5df71533d54ce1039265" +

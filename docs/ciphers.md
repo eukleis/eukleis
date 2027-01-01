@@ -31,11 +31,13 @@ The ciphertext has the encrypted bytes and then the tag, so it is 16 bytes longe
 |---|---|---|---|
 | `XChaCha20Poly1305` | 32 bytes | 24 bytes | for any number of messages |
 | `ChaCha20Poly1305` | 32 bytes | 12 bytes | for at most 2^32 messages under one key |
-| `Aes256Gcm` | 32 bytes | 12 bytes | for at most 2^32 messages under one key |
+| `Aes256Gcm` | 32 bytes | 12 bytes, or a range of sizes | for at most 2^32 messages under one key |
 
 Use `XChaCha20Poly1305` unless a protocol prescribes another cipher. `ChaCha20Poly1305` is the cipher of RFC 8439, and `Aes256Gcm` the one of NIST SP 800-38D. TLS 1.3 uses both, and makes each nonce from the number of the message.
 
-`Aes256Gcm` takes only keys of 32 bytes, nonces of 12 bytes and tags of 16 bytes. On native targets it uses the AES instructions of the processor. On the JVM, JS and Wasm it is the slowest of the three. [AES-256-GCM](#aes-256-gcm) says why, and which ciphers of the platforms are faster.
+`Aes256Gcm` takes only keys of 32 bytes and tags of 16 bytes. Its nonces have 12 bytes, as NIST recommends. If the other party uses longer ones, pass the range of their sizes, which cannot start below 12: `Aes256Gcm(key, nonceSizes = 12..16)` takes nonces of 12 to 16 bytes. A longer nonce does not allow more messages. Once a nonce has more than 12 bytes, NIST's limit of 2^32 covers all messages under the key, also when the nonces come from a counter.
+
+On native targets, `Aes256Gcm` uses the AES instructions of the processor. On the JVM, JS and Wasm it is the slowest of the three. [AES-256-GCM](#aes-256-gcm) says why, and which ciphers of the platforms are faster.
 
 A password is not a key. It needs a password hash, and Eukleis has none. The shared secret of a key exchange is not a key either. Pass it to `hkdfSha256` of `hashes` first.
 
@@ -48,13 +50,14 @@ An object knows only its own nonces. It cannot notice these mistakes:
 - **A second object with the same key** starts without any nonces, also after a restart of the program. Keep one object for each key. If the nonces come from a counter, store the next value before you encrypt under the current one. After a restart, start from the stored value. A crash then skips a value and never repeats one.
 - **Two parties with one key** that both count from 0 use the same nonces. Give each direction its own key, or let the parties count in different ranges. `decrypt` does not remember the nonces that it gets.
 
-An object keeps each nonce for as long as it lives. On a 64-bit JVM that takes about 90 to 130 bytes for each message, so a million messages take 90 to 130 MB. The cipher, the garbage collector and the size of the heap decide how much it is. Before that grows too large, change to a new key and a new object. A new object with the old key would forget the nonces.
+An object keeps each nonce for as long as it lives. On a 64-bit JVM that takes about 90 to 130 bytes for each message, so a million messages take 90 to 130 MB. The cipher, the garbage collector and the size of the heap decide how much it is. Nonces of more than 24 bytes take more, such as about 380 bytes for each message with nonces of 300 bytes. Before that grows too large, change to a new key and a new object. A new object with the old key would forget the nonces.
 
 ## What the ciphers refuse
 
 | Mistake | Exception |
 |---|---|
 | a key that does not have 32 bytes | `IllegalArgumentException` from the constructor |
+| a range of nonce sizes that is empty or starts below 12 | `IllegalArgumentException` from the constructor of `Aes256Gcm` |
 | a nonce of the wrong size in `encrypt` | `IllegalArgumentException` |
 | a nonce that `encrypt` of this object got before | `IllegalStateException` |
 | a wrong key, nonce or header, or a changed ciphertext in `decrypt` | `InvalidCiphertextException` |
@@ -64,7 +67,7 @@ An object keeps each nonce for as long as it lives. On a 64-bit JVM that takes a
 
 All arguments are byte arrays, so the compiler accepts them in a wrong order. Name them, as in the example above. Java has no named arguments, so check the order there. `encrypt` cannot notice these mistakes:
 
-- **Another array is in the place of the nonce, and has the size of a nonce.** A message there becomes the nonce, which you send unencrypted. Associated data there can be the same for two messages, and then the nonce repeats. For an array of any other size, `encrypt` throws.
+- **Another array is in the place of the nonce, and has the size of a nonce.** A message there becomes the nonce, which you send unencrypted. Associated data there can be the same for two messages, and then the nonce repeats. For an array of any other size, `encrypt` throws. So give `Aes256Gcm` no wider range of sizes than the other party needs.
 - **The message and the associated data change places.** `encrypt` then encrypts the associated data, and the result does not hold the message.
 
 `decrypt` does not notice an old message that arrives a second time. If that matters, put a number into each message or its associated data, and check it.
