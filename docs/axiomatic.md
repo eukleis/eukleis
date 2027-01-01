@@ -1,6 +1,6 @@
 # Axiomatic design review of the public API
 
-This page reviews the public API of `core`, `hashes`, `curves` and `ciphers` with Nam P. Suh's axiomatic design. It describes commit `18eed21de57eda5ffa60d7728e71cc7e9040ea5f`. The changes that F2, F6, F8 and F10 propose came after that commit. So did the C code for the ciphers on native targets, and constraint C1 no longer holds for it.
+This page reviews the public API of `core`, `hashes`, `curves` and `ciphers` with Nam P. Suh's axiomatic design. It describes commit `18eed21de57eda5ffa60d7728e71cc7e9040ea5f`. The changes that F2, F6, F8 and F10 propose came after that commit. So did the C code for the ciphers on native targets and the calls to the cipher of Android, and constraint C1 no longer holds for either. `Aes256Gcm` can also take nonces of several sizes since then. The text says so where that matters.
 
 No coupling in the API has to be removed. `core` is uncoupled. `hashes`, `curves`, `ciphers` and the four modules taken together are decoupled, which also satisfies the method. One design is coupled: an object of `Sha256` or `HmacSha256`. It should stay that way, because `digest()` clears the state of the object.
 
@@ -219,7 +219,7 @@ DP4 is authenticated encryption with nonces. FR4.2 exists because of that choice
 
 **Decoupled.** The order is the class, the nonce, `encrypt`, the associated data, `decrypt`.
 
-- FR4.2, DP4.1: the class sets the nonce size, and each new object starts with no remembered nonces.
+- FR4.2, DP4.1: the class sets the nonce size, and each new object starts with no remembered nonces. The constructor of `Aes256Gcm` can now take a range of sizes instead, which does not change the matrix.
 - FR4.3 and FR4.4, DP4.1: the algorithm of the class encrypts the message and computes the tag.
 - FR4.3, DP4.2: a repeated nonce reveals the XOR of two plaintexts, and `encrypt` throws for a nonce that the object remembers.
 - FR4.4, DP4.2: after a repeated nonce, an attacker can forge messages.
@@ -263,7 +263,7 @@ Kotlin and Java accept byte arrays in any order. Swift requires the argument lab
 | `sign`, `signSchnorr` | `message` and the 32 random bytes | throws, unless the message has 32 bytes, and `verify` then refuses the signature |
 | `XOnlyPublicKey.verify` | `signature`, `message` | false |
 
-The worst single case is `encrypt` with a plaintext of the size of a nonce. The plaintext then becomes the nonce, which the caller sends in the clear.
+The worst single case is `encrypt` with a plaintext of the size of a nonce. The plaintext then becomes the nonce, which the caller sends in the clear. An `Aes256Gcm` for several nonce sizes accepts more such plaintexts.
 
 The functions of `hashes` report the least. A swap in `hmacSha256` also weakens the tag. HMAC pads a short key with zeros [4], so when the message takes the place of the key, a message of fewer than 64 bytes and the same message with a zero byte added get the same tag. If both sides make the same mistake, no test between them fails.
 
@@ -355,13 +355,13 @@ A type for each role, such as a key type, would stop the swap in Kotlin. Every c
 
 ### F5. `Aead` does not tell its nonce size
 
-Code that takes an `Aead` works with all three ciphers, but it cannot make a nonce. `NONCE_SIZE` is a constant of each class, and the sizes differ: 24, 12 and 12 bytes.
+Code that takes an `Aead` works with all three ciphers, but it cannot make a nonce. `NONCE_SIZE` is a constant of each class, and the sizes differ: 24, 12 and 12 bytes. An `Aes256Gcm` can now also take a range of sizes, and nothing public tells that range.
 
 ```kotlin
-public abstract val nonceSize: Int // in Aead
+public val nonceSizes: IntRange // in Aead
 ```
 
-The cost is one property beside three constants. Only Eukleis can extend `Aead`, so the property breaks no caller at any time.
+Every object accepts a nonce of `nonceSizes.first` bytes. `Aead` already has this property, and it is private. The cost is to make it public. Only Eukleis can extend `Aead`, so the property breaks no caller at any time. The review first proposed a single `nonceSize`, which no longer fits `Aes256Gcm`.
 
 ### F6. `curves` hides the modules that its KDoc sends callers to
 
