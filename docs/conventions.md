@@ -6,6 +6,8 @@ The test folders mirror the source folders. The tests of `Sha256.kt` in `hashes/
 
 Classes that share their behaviour, such as the numbers and the curves of `curves`, share their tests too: an abstract test class holds them, and each class has a test class that extends it.
 
+A test is in `commonTest` and runs on every target, unless it needs something that only some platforms have, such as reflection, or takes too long for all of them.
+
 [Test vectors](test-vectors.md) says how a test reads a published vector file.
 
 ## Code that handles secrets
@@ -29,3 +31,18 @@ Tests of results do not notice when code breaks one of the first two rules or st
 A public function or constructor that needs no opt-in carries `@Throws` for every exception that its KDoc names. The helpers behind `InternalEukleisApi` are for the other modules of Eukleis and do not carry it. Kotlin/Native ends a Swift or Objective-C program when a function throws an exception that it does not declare, and with `@Throws` the caller gets an error to catch. Kotlin and Java callers see no difference, because the exceptions are unchecked.
 
 The files under `api/` do not show `@Throws`, so `checkKotlinAbi` does not notice when one goes missing. The class files do show it. `OptInTest` in `core` and `DeclaredExceptionsTest` in `hashes` read the declared exceptions from them.
+
+## Adding an algorithm
+
+`check` notices a forgotten API file and a forgotten row in `vectors/SOURCES.md`, and in `hashes` a function that is not in the list of `DeclaredExceptionsTest`. Nothing notices when another step is missing:
+
+1. Put the published test vectors and their origin into `vectors/`, and name the files in the build script of the module. [Test vectors](test-vectors.md) gives the details.
+2. Write the tests of the public functions: the published results, lengths around the ends of the blocks, input in parts, arguments that the functions refuse, calls after `digest()`, copies, and the arrays of the caller, which stay as they are. `Sha512Test` and `AeadTest` are examples.
+3. If the code counts the bytes of a message, test a message of more than 2 GiB on the JVM, as `Sha512LongMessageTest` does. The number of bytes does not fit in an `Int` there. SHA-3 counts no bytes.
+4. Test each public constant that the code itself does not use, such as `Sha512.OUTPUT_SIZE`. The files under `api/` do not show its value.
+5. Write the clearing tests and the case in `Cases.kt` that [Code that handles secrets](#code-that-handles-secrets) asks for. Variants that share their code need one case: `sha3_256` stands for the other sizes of SHA-3 and for `keccak256`.
+6. Add `@Throws`, and run `./gradlew updateKotlinAbi`.
+7. Add the functions to the `benchmarks` module, and the results to the page of the module in `docs/`.
+8. Add the name to the lists of algorithms in `README.md`, on the page of the module, and in the description in its build script.
+
+A new module also needs its line in `settings.gradle.kts`, in the `kover` list of the root build script, and in the build scripts of `bundle`, `constanttime` and `benchmarks`.

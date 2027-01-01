@@ -206,5 +206,6 @@ The layout is that of the RFC 8439 file, and the same script read and recomputed
 3. Count its test cases with a tool other than the build, and write the number into the row. The check exists to catch a build that drops test cases, so a number taken from the build proves nothing.
    - Wycheproof file: `jq '[.testGroups[].tests[]] | length' vectors/<file>`
    - Other JSON file, whose test cases are objects in lists: `jq '[.. | arrays | .[] | objects] | length' vectors/<file>`
-   - Response file whose test cases start with `Count` or `COUNT`: `grep -ci '^count = ' vectors/<file>`
+   - Response file whose test cases start with `Count` or `COUNT`: `grep -ci '^count = ' vectors/<file>`. In a Monte Carlo file, the seed before the first `COUNT` is one more case.
+   - Response file whose test cases start with `Len`: `grep -c '^Len = ' vectors/<file>`
 4. Run `./gradlew check`.

@@ -160,6 +160,14 @@ class AeadTest {
         }
     }
 
+    // The ciphers themselves do not use these three constants.
+    @Test
+    fun tagSizeIsTheNumberOfBytesAfterTheText() {
+        val tagSizes = listOf(ChaCha20Poly1305.TAG_SIZE, XChaCha20Poly1305.TAG_SIZE, Aes256Gcm.TAG_SIZE)
+
+        assertEquals(tagSizes, ciphers.map { it.of(key).encrypt(ByteArray(0), it.nonce(1)).size })
+    }
+
     @Test
     fun withoutAssociatedDataItIsEmpty() {
         for (cipher in ciphers) {

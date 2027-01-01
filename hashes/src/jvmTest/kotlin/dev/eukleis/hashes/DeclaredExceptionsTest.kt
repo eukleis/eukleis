@@ -85,6 +85,7 @@ class DeclaredExceptionsTest {
                 "Shake256()",
             ),
             visible,
+            "For a new function, also go through \"Adding an algorithm\" in docs/conventions.md.",
         )
     }
 
