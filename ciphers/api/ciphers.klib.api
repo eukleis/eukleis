@@ -13,6 +13,7 @@ abstract class dev.eukleis.ciphers/Aead { // dev.eukleis.ciphers/Aead|null[0]
 
 final class dev.eukleis.ciphers/Aes256Gcm : dev.eukleis.ciphers/Aead { // dev.eukleis.ciphers/Aes256Gcm|null[0]
     constructor <init>(kotlin/ByteArray) // dev.eukleis.ciphers/Aes256Gcm.<init>|<init>(kotlin.ByteArray){}[0]
+    constructor <init>(kotlin/ByteArray, kotlin.ranges/IntRange) // dev.eukleis.ciphers/Aes256Gcm.<init>|<init>(kotlin.ByteArray;kotlin.ranges.IntRange){}[0]
 
     final object Companion { // dev.eukleis.ciphers/Aes256Gcm.Companion|null[0]
         final const val KEY_SIZE // dev.eukleis.ciphers/Aes256Gcm.Companion.KEY_SIZE|{}KEY_SIZE[0]

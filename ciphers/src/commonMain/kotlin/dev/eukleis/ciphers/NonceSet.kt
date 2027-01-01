@@ -16,7 +16,9 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
  * Two threads with the same nonce go the same way. Only one of them can fill the empty place, and
  * the other one then finds the nonce there.
  *
- * No way has more steps than a nonce has bits, whatever nonces come.
+ * The nonces can have different sizes. Before its first byte, a nonce counts as having zeros. So a
+ * way has at most one step for each bit of the longest nonce and one for each size, whatever nonces
+ * come.
  */
 internal class NonceSet {
     private class Node(val nonce: ByteArray) {
@@ -27,15 +29,14 @@ internal class NonceSet {
     private val root = AtomicReference<Node?>(null)
 
     /**
-     * Adds [nonce], and returns whether it is new. All nonces of a set have the same size. The set
-     * keeps the array, so nobody may change it afterwards.
+     * Adds [nonce], and returns whether it is new. The set keeps the array, so nobody may change it
+     * afterwards.
      */
     fun add(nonce: ByteArray): Boolean {
         val new = Node(nonce)
         var place = root
-        // The last byte first: a counter with its highest byte first changes there the most. The
-        // way ends before the bits do, because all nonces below a node share the bits so far.
-        var bit = 8 * nonce.size
+        // The last byte first: a counter with its highest byte first changes there the most.
+        var bit = 0
         while (true) {
             val node = place.load()
             if (node == null) {
@@ -44,8 +45,9 @@ internal class NonceSet {
                 continue
             }
             if (node.nonce.contentEquals(nonce)) return false
-            bit--
-            place = if ((nonce[bit / 8].toInt() shr (7 - bit % 8)) and 1 == 0) node.zero else node.one
+            val byte = nonce.getOrElse(nonce.lastIndex - bit / 8) { 0 }
+            place = if ((byte.toInt() shr (bit % 8)) and 1 == 0) node.zero else node.one
+            bit++
         }
     }
 }

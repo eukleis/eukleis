@@ -58,10 +58,10 @@ private class KotlinChaCha20Poly1305(key: ByteArray) :
 
 /** AES-256-GCM with the AES instructions. The program ends on a processor that has none. */
 private class HardwareAes256Gcm(key: ByteArray) :
-    Aead(Aes256Gcm.NONCE_SIZE, checkNotNull(hardwareAesGcm(key)) { "this processor has no AES instructions" })
+    Aead(Aes256Gcm.NONCE_SIZE..Int.MAX_VALUE, checkNotNull(hardwareAesGcm(key)) { "this processor has no AES instructions" })
 
 /** AES-256-GCM in Kotlin code. */
-private class KotlinAes256Gcm(key: ByteArray) : Aead(Aes256Gcm.NONCE_SIZE, AesGcm(key))
+private class KotlinAes256Gcm(key: ByteArray) : Aead(Aes256Gcm.NONCE_SIZE..Int.MAX_VALUE, AesGcm(key))
 
 /** Each case computes something from a secret and returns a result that depends on the secret. */
 internal val cases: Map<String, () -> ByteArray> = buildMap {
@@ -100,6 +100,9 @@ internal val cases: Map<String, () -> ByteArray> = buildMap {
     // Aes256Gcm uses only one of the two on a computer. So each has cases of its own.
     putCipher("aes256Gcm-instructions", Aes256Gcm.NONCE_SIZE, ::HardwareAes256Gcm)
     putCipher("aes256Gcm-kotlin", Aes256Gcm.NONCE_SIZE, ::KotlinAes256Gcm)
+    // The counter starts at a secret here: the hash of the nonce, which depends on the key.
+    putCipher("aes256Gcm-instructions-longNonce", nonceSize = message.size, ::HardwareAes256Gcm)
+    putCipher("aes256Gcm-kotlin-longNonce", nonceSize = message.size, ::KotlinAes256Gcm)
 
     put("secp256k1-privateKey") { Secp256k1.PrivateKey.fromBytes(secretNumber(key)).toBytes() }
     putCurve("secp256k1", dev.eukleis.curves.secp256k1.Curve)

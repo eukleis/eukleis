@@ -6,13 +6,13 @@ import kotlin.test.assertEquals
 
 class Aes256CtrClearingTest {
     @Test
-    fun clearOverwritesTheKeyStream() {
-        val stream = Aes256Ctr(Aes256(key = ByteArray(32) { 7 }), nonce = ByteArray(12))
+    fun clearOverwritesTheKeyStreamAndTheNextBlock() {
+        val stream = Aes256Ctr(Aes256(key = ByteArray(32) { 7 }), firstBlock = ByteArray(16) { 7 })
         stream.xor(ByteArray(16))
-        assertEquals(mapOf("nonceColumns" to 0, "blocks" to 16, "state" to 8), nonZeroElements(stream))
+        assertEquals(mapOf("nextBlock" to 4, "blocks" to 16, "state" to 8), nonZeroElements(stream))
 
         stream.clear()
 
-        assertEquals(mapOf("nonceColumns" to 0, "blocks" to 0, "state" to 0), nonZeroElements(stream))
+        assertEquals(mapOf("nextBlock" to 0, "blocks" to 0, "state" to 0), nonZeroElements(stream))
     }
 }

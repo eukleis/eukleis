@@ -30,7 +30,7 @@ Tests of results do not notice when code breaks one of the first two rules or st
 
 A public function or constructor that needs no opt-in carries `@Throws` for every exception that its KDoc names. The helpers behind `InternalEukleisApi` are for the other modules of Eukleis and do not carry it. Kotlin/Native ends a Swift or Objective-C program when a function throws an exception that it does not declare, and with `@Throws` the caller gets an error to catch. Kotlin and Java callers see no difference, because the exceptions are unchecked.
 
-The files under `api/` do not show `@Throws`, so `checkKotlinAbi` does not notice when one goes missing. The class files do show it. `OptInTest` in `core` and `DeclaredExceptionsTest` in `hashes` read the declared exceptions from them.
+The files under `api/` do not show `@Throws`, so `checkKotlinAbi` does not notice when one goes missing. The class files do show it. `OptInTest` in `core` and the `DeclaredExceptionsTest` of `hashes` and of `ciphers` read the declared exceptions from them.
 
 ## Adding an algorithm
 

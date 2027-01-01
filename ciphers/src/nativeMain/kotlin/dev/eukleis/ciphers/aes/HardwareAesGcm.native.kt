@@ -36,13 +36,13 @@ private class HardwareAesGcm(key: ByteArray) : AeadAlgorithm {
 
     override fun encrypt(result: ByteArray, nonce: ByteArray, associatedData: ByteArray) {
         val size = result.size - TAG_SIZE
-        eukleis_aes_gcm_add_key_stream(expandedKey.refTo(0), nonce.refTo(0), result.refTo(0), size)
+        eukleis_aes_gcm_add_key_stream(expandedKey.refTo(0), nonce.refTo(0), nonce.size, result.refTo(0), size)
         tag(nonce, associatedData, result, size).copyInto(result, size)
     }
 
     override fun decrypt(text: ByteArray, tag: ByteArray, nonce: ByteArray, associatedData: ByteArray): Boolean {
         if (!isRightTag(tag(nonce, associatedData, text, text.size), tag)) return false
-        eukleis_aes_gcm_add_key_stream(expandedKey.refTo(0), nonce.refTo(0), text.start(), text.size)
+        eukleis_aes_gcm_add_key_stream(expandedKey.refTo(0), nonce.refTo(0), nonce.size, text.start(), text.size)
         return true
     }
 
@@ -50,7 +50,8 @@ private class HardwareAesGcm(key: ByteArray) : AeadAlgorithm {
     private fun tag(nonce: ByteArray, associatedData: ByteArray, text: ByteArray, size: Int): ByteArray {
         val tag = ByteArray(TAG_SIZE)
         eukleis_aes_gcm_make_tag(
-            expandedKey.refTo(0), nonce.refTo(0), associatedData.start(), associatedData.size, text.start(), size, tag.refTo(0),
+            expandedKey.refTo(0), nonce.refTo(0), nonce.size,
+            associatedData.start(), associatedData.size, text.start(), size, tag.refTo(0),
         )
         return tag
     }

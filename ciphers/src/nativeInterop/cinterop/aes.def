@@ -16,19 +16,21 @@ static void eukleis_aes_gcm_make_key(const void *key, void *result) {
     clear_stack();
 }
 
-/* Encrypts or decrypts text in place. nonce has 12 bytes. */
-static void eukleis_aes_gcm_add_key_stream(const void *key, const void *nonce, void *text, int32_t size) {
-    add_key_stream(key, nonce, text, size);
+/* Encrypts or decrypts text in place. */
+static void eukleis_aes_gcm_add_key_stream(
+    const void *key, const void *nonce, int32_t nonce_size, void *text, int32_t size
+) {
+    add_key_stream(key, nonce, nonce_size, text, size);
     clear_stack();
 }
 
 /* Writes the tag of the associated data and the encrypted text, 16 bytes, to result. */
 static void eukleis_aes_gcm_make_tag(
-    const void *key, const void *nonce,
+    const void *key, const void *nonce, int32_t nonce_size,
     const void *associated_data, int32_t associated_data_size,
     const void *text, int32_t text_size,
     void *result
 ) {
-    make_tag(key, nonce, associated_data, associated_data_size, text, text_size, result);
+    make_tag(key, nonce, nonce_size, associated_data, associated_data_size, text, text_size, result);
     clear_stack();
 }

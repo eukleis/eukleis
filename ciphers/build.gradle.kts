@@ -44,7 +44,8 @@ testVectors {
     }
     for ((name, path) in mapOf("aes256GcmEncrypt" to "gcmEncryptExtIV256.rsp", "aes256GcmDecrypt" to "gcmDecrypt256.rsp")) {
         rsp(name, "nist-cavp/$path") {
-            where("IVlen", "96")
+            // The nonces of the other cases have one byte, and Aes256Gcm refuses them.
+            where("IVlen", "96", "1024")
             where("Taglen", "128")
         }
     }
