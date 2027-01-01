@@ -2,7 +2,7 @@
 
 The files in this folder are copies of published test vectors. The build compiles them into the tests, see [Test vectors](../docs/test-vectors.md).
 
-A file outside `rfc/`, `cctv/`, `nist-examples/` and `keccak-team/` has the same bytes as the published file. A file in the first three of these folders holds values from a published text, because the publisher has no data file to copy. The file in `keccak-team/` holds a part of the test cases of a published file.
+A file in `rfc/` and in `nist-examples/`, and the file `cctv/rfc6979-p256-rejection.rsp`, hold values from a published text, because the publisher has no data file to copy. The file in `keccak-team/` holds a part of the test cases of a published file. Every other file has the same bytes as the published file.
 
 `./gradlew check` compares every file here with its row in the tables below. It fails when a file is missing from the tables, when its SHA-256 differs, or when the build finds another number of test cases in it. Only a file named `LICENSE` has `-` in the last column. Every other file needs its number of test cases.
 
@@ -24,6 +24,7 @@ A file outside `rfc/`, `cctv/`, `nist-examples/` and `keccak-team/` has the same
 | `wycheproof/ecdsa_secp256k1_sha256_test.json` | `43db761c0a2eae71fb0755d355d5130e28ce64a5b07846cf27e7072082597a81` | 476 |
 | `wycheproof/ecdsa_secp256r1_sha256_p1363_test.json` | `c60de693930e386c3a5472d08081623ef8504decc54b38ac01ec6b2a2575c986` | 262 |
 | `wycheproof/ecdsa_secp256r1_sha256_test.json` | `182db4f3e230f6f9fa9f800d2a614dede30284b8e8438bbfe1171905402e9332` | 484 |
+| `wycheproof/ed25519_test.json` | `ea80ffebac085e21cb9d3e903e7fa2b448d96702da5b31f061d0b83b430b74b3` | 210 |
 | `wycheproof/hkdf_sha256_test.json` | `bb2b462a38b251cb52a2aede706d6d4b62b26864f4e80c95497507ddb07c5f1e` | 86 |
 | `wycheproof/hmac_sha256_test.json` | `2d201cfa61d1bf95e6f5d07d96634b4a348b31e8eaa277ad7c8d09677b7a743f` | 174 |
 | `wycheproof/x25519_test.json` | `35c3f5231cf25cc640b524d403461deee9e49441d5d915a3a25b2c8ff5adbe7d` | 518 |
@@ -140,6 +141,32 @@ The signature is on P-256 with SHA-256. Its first nonce of RFC 6979 is n or more
 |---|---|---|
 | `cctv/rfc6979-p256-rejection.rsp` | `add8e57ae97ef69f8e14140abdc62a56976985b8b32c5a0e854e56db59f3bdca` | 1 |
 
+### Edge cases of Ed25519
+
+- Origin: the same repository, file `ed25519/ed25519vectors.json`
+- Commit: `0fb2c3b5dc50437ce3272abcbec7567dde497047` of 2023-04-01, the last commit that changed the file
+- Licence: BSD-3-Clause. `cctv/ed25519/LICENSE` is the copy from the same commit.
+
+In all cases but one, the public key, or R of the signature, or both have a small order or a part with a small order. The `flags` of a case tell which, and whether the encoding of a point is the one of RFC 8032. ZIP 215 accepts each signature whose flags do not contain `reencoded_k`. With that flag, the signer hashed other bytes than those of the signature. The ed25519-zebra library and the Go package ed25519consensus test 196 such signatures, and this file extends that idea.
+
+| File | SHA-256 | Test cases |
+|---|---|---|
+| `cctv/ed25519/LICENSE` | `9fe727c21f00a770a683a4c8491bf24203ec839628bad09b026258c5afc17076` | - |
+| `cctv/ed25519/ed25519vectors.json` | `b38e84caf3e7e89170ff520292dbeae421b0a794c27408ce5ce973018fe3d7f9` | 914 |
+
+## ed25519-speccheck
+
+- Origin: <https://github.com/novifinancial/ed25519-speccheck>, file `cases.json`
+- Commit: `5e4bfc4542293286e9ad3cb2b805badee00503de` of 2020-10-12, the last commit that changed the file
+- Licence: Apache-2.0. `ed25519-speccheck/LICENSE` is the copy from the same commit.
+
+These are the 12 signatures of "Taming the many EdDSAs" by Chalkias, Garillot and Nikolaenko, <https://eprint.iacr.org/2020/1244>, on which the libraries of 2020 gave different answers. The file holds no expected results. The `README.md` of the repository describes each case.
+
+| File | SHA-256 | Test cases |
+|---|---|---|
+| `ed25519-speccheck/LICENSE` | `c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4` | - |
+| `ed25519-speccheck/cases.json` | `08e47a36d9aead288664930505584f353fff113ab854f2800db1e4f5b3540450` | 12 |
+
 ## RFC 4231
 
 - Origin: section 4 of <https://www.rfc-editor.org/rfc/rfc4231.txt>, the HMAC-SHA-256 value of each of the seven test cases
@@ -187,6 +214,18 @@ The file uses the layout of NIST's response files. `Function` tells what a test 
 | File | SHA-256 | Test cases |
 |---|---|---|
 | `rfc/rfc7748-x25519.rsp` | `45286cd3cd96b72eb9c8cba1d2270fafb56e43b81a5af321bcd0e29603c1c0ae` | 6 |
+
+## RFC 8032
+
+- Origin: <https://www.rfc-editor.org/rfc/rfc8032.txt>, the test vectors for Ed25519 of section 7.1
+- Commit: none. An RFC does not change after publication.
+- Licence: the RFC is Copyright (c) 2017 IETF Trust and the persons identified as the document authors, and subject to BCP 78. The file holds the inputs and outputs of the test vectors, and none of the RFC's prose.
+
+The file uses the layout of NIST's response files. A script read the values from the text of the RFC and recomputed each public key and signature with Python's integers and its `hashlib` module. All matched.
+
+| File | SHA-256 | Test cases |
+|---|---|---|
+| `rfc/rfc8032-ed25519.rsp` | `5101a011a8446d7cf6ffbf1a4d335ce71656d6ffabae5b7c427141a4c23d063a` | 5 |
 
 ## RFC 8439
 

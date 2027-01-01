@@ -1,5 +1,6 @@
 package dev.eukleis.curves.curve25519
 
+import dev.eukleis.core.hexToBytes
 import dev.eukleis.curves.modular.LIMB_BITS
 import dev.eukleis.curves.modular.LIMB_MASK
 import dev.eukleis.curves.modular.ModularInteger
@@ -75,11 +76,51 @@ internal class FieldElement : ModularInteger<FieldElement>(P) {
         result[9] = t9.toInt() and TOP_MASK
     }
 
+    /**
+     * Sets this to a square root of [u]/[v], and returns 1. When u/v has no square root, it returns 0,
+     * and this is no such root. v is not 0. None of the numbers is a secret, and this is another
+     * object than both.
+     */
+    fun setToRootOfRatio(u: FieldElement, v: FieldElement): Int {
+        // Section 5.1.3 of RFC 8032: this is (u/v)^((p + 3)/8) without a division,
+        // u·v³·(u·v⁷)^((p - 5)/8).
+        val cube = FieldElement()
+        cube.setToSquare(v)
+        cube.setToProduct(cube, v)
+        setToSquare(cube)
+        setToProduct(this, v)
+        setToProduct(this, u)
+        setToPower(this, ROOT_EXPONENT)
+        setToProduct(this, cube)
+        setToProduct(this, u)
+        if (isRootOfRatio(u, v)) return 1
+        // The square can also be -u/v. The product with a root of -1 is the root then.
+        setToProduct(this, ROOT_OF_MINUS_ONE)
+        return if (isRootOfRatio(u, v)) 1 else 0
+    }
+
+    private fun isRootOfRatio(u: FieldElement, v: FieldElement): Boolean {
+        val product = FieldElement()
+        product.setToSquare(this)
+        product.setToProduct(product, v)
+        return product.isEqualTo(u) == 1
+    }
+
     companion object {
         private val P = Modulus("7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed", shift = 0)
 
         /** 2^260 mod p */
         private const val FOLD = 32L * 19
+
+        /**
+         * (p - 5)/8 + p - 1. setToPower wants an exponent whose first four bits are not all 0, and the
+         * power with the exponent p - 1 is 1, or 0 for the base 0.
+         */
+        private val ROOT_EXPONENT = hexToBytes("8fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe9")
+
+        /** 2^((p - 1)/4) */
+        private val ROOT_OF_MINUS_ONE =
+            checkNotNull(fromBytes(hexToBytes("2b8324804fc1df0b2b4d00993dfbd7a72f431806ad2fe478c4ee1b274a0ea0b0")))
 
         /**
          * The element that the 32 bytes from [offset] hold, with the highest first, or null when

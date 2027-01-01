@@ -1,8 +1,8 @@
 # `curves`
 
-This page covers the keys, ECDSA and ECDH of secp256k1 and P-256, the Schnorr signatures of BIP-340, which exist for secp256k1 only, and the key exchange [X25519](#x25519).
+This page covers the keys, ECDSA and ECDH of secp256k1 and P-256, the Schnorr signatures of BIP-340, which exist for secp256k1 only, the key exchange [X25519](#x25519), and the signatures [Ed25519](#ed25519).
 
-`Secp256k1` and `P256` have the same functions for keys, ECDSA and ECDH. A key or a signature of one curve does not compile in a call for the other. `X25519` has keys of its own kind, and the sections up to [ECDH](#ecdh) are not about them.
+`Secp256k1` and `P256` have the same functions for keys, ECDSA and ECDH. A key or a signature of one curve does not compile in a call for the other. `X25519` and `Ed25519` each have keys of their own kind, and the sections up to [ECDH](#ecdh) are not about them.
 
 ## Keys
 
@@ -176,9 +176,69 @@ The first use of `publicKey` computes the key, in the same 255 steps as `sharedS
 | Wasm | 67 µs | 67 µs |
 | JS | 2.6 ms | 2.6 ms |
 
+## Ed25519
+
+Ed25519 is the signature scheme of RFC 8032 on the curve edwards25519. Its keys serve only this purpose, so they have no `sharedSecret`.
+
+```kotlin
+import dev.eukleis.curves.Ed25519
+
+val privateKey = Ed25519.PrivateKey.generate()
+val sentKey = privateKey.publicKey.toBytes()          // 32 bytes
+val signature = privateKey.sign(message)              // 64 bytes
+
+// The other party has the message, the 32 bytes and the 64 bytes.
+val publicKey = Ed25519.PublicKey.fromBytes(sentKey)
+val isValid = publicKey.verify(signature, message)
+```
+
+**Any 32 bytes are a private key.** RFC 8032 calls them the private key, and many libraries call them the seed. Some libraries write 64 bytes, which are the private key and then the public key. `PrivateKey.fromBytes` refuses these, so pass only the first 32 of them.
+
+**The message can have any length.** `sign` and `verify` hash it with SHA-512, as part of the scheme. Ed25519ctx and Ed25519ph of the same RFC give other signatures, and Eukleis does not have them.
+
+**One message always gives the same signature.** The nonce comes from the private key and the message, so `sign` needs no random source. It does not check the new signature. Someone who causes an error in the computation, for example with a laser, can learn enough from a wrong signature and a right one of the same message to sign with the key. [SECURITY.md](../SECURITY.md#physical-access) has more on this.
+
+**Nobody can change a valid signature into another one for the same message** without the private key. The holder of the private key can make many, so a signature is no id of a message. For a public key of small order, anyone can make signatures that `verify` accepts, as the next section says.
+
+### Two rules for verifying
+
+RFC 8032 leaves open whether some unusual signatures are valid. [Libraries disagree about them](https://eprint.iacr.org/2020/1244). Nobody gets one by signing as the RFC says. Someone has to make it on purpose. So there are two functions:
+
+| | `verify` | `verifyStrict` |
+|---|---|---|
+| Rules | [ZIP 215](https://zips.z.cash/zip-0215) | those of ZIP 215, and the two rows below |
+| The public key has a small order | can return true | returns false |
+| The public key, or the point in the signature, is not in the one encoding that the RFC allows | can return true | returns false |
+
+- **Use `verify` when all parties have to agree on which signatures are valid**, as the nodes of a blockchain do. ZIP 215 settles each case, so all programs that follow it give the same answer. Zcash uses these rules, and noble does by default.
+- **Use `verifyStrict` when a signature has to prove that its signer chose this message, and the signer chose the public key.** Eight points have a small order, and they have 14 encodings in all. For such a public key, anyone can make a signature that `verify` accepts for every message. `PublicKey.fromBytes` accepts all 14.
+
+Both functions return false for every signature that is not valid, also for one that does not have 64 bytes. Both refuse a signature whose second half is a number of n or more, where n is the order of the base point.
+
+### Public keys
+
+`PublicKey.fromBytes` takes 32 bytes: the y-coordinate, with the lowest byte first, and one bit of x as the highest bit. It throws an `IllegalArgumentException` when the curve has no point with this y. About half of all values have none. It accepts the encodings that ZIP 215 accepts and RFC 8032 refuses: a y of p = 2^255 - 19 or more, and a 1 as the bit of x when x is 0.
+
+`toBytes` returns the bytes that arrived, and `==` compares them. The signature depends on these bytes, so two encodings of one point are two keys.
+
+### Speed
+
+These are the times for a message of 32 bytes on an Apple M5 Pro, with JDK 21 and Node.js 24, and on Wasm with the checks of [the index](#speed-on-wasm):
+
+| | `sign` | `verify` |
+|---|---|---|
+| JVM | 21 µs | 68 µs |
+| macOS | 27 µs | 76 µs |
+| Wasm | 36 µs | 108 µs |
+| JS | 0.84 ms | 3.3 ms |
+
+The first use of `publicKey` computes the key, which takes 10 to 30 % longer than `sign`. The first `sign` of a private key needs it too. Later uses take the stored key. `PublicKey.fromBytes` is not in the times of `verify`. It adds 6 to 11 %.
+
+The first `publicKey`, `sign` or `verify` of a program also computes a table of points, once. In a new process, that call took up to 1 ms on macOS, 5 to 10 ms on Wasm, 20 to 50 ms on the JVM and 40 to 70 ms on JS. Except on macOS, much of this is the time to load and compile the code.
+
 ## Side channels
 
-For a valid private key, no branch and no memory address depends on the key, or on the nonce of a signature. One thing about a nonce shows: whether ECDSA had to go on to the next one, which happens about once in 2^32 signatures on P-256. The refused nonce is not used. The source code was checked for this. For the multiplication of points, so was the machine code for macOS and Linux. For X25519 and for signing with ECDSA and with Schnorr, so was the machine code for macOS. CI [checks the machine code](building.md#secrets-in-the-machine-code) for Linux on x64 and arm64 after each change, for signing, public keys and shared secrets. On JS, times are known to depend on the key. [SECURITY.md](../SECURITY.md#timing) says why, and what was checked for the JVM and Wasm.
+For a valid private key, no branch and no memory address depends on the key, or on the nonce of a signature. One thing about a nonce shows: whether ECDSA had to go on to the next one, which happens about once in 2^32 signatures on P-256. The refused nonce is not used. The source code was checked for this. For the multiplication of points, so was the machine code for macOS and Linux. For X25519 and for signing with ECDSA, Schnorr and Ed25519, so was the machine code for macOS. CI [checks the machine code](building.md#secrets-in-the-machine-code) for Linux on x64 and arm64 after each change, for signing, public keys and shared secrets. On JS, times are known to depend on the key. [SECURITY.md](../SECURITY.md#timing) says why, and what was checked for the JVM and Wasm.
 
 ## Speed on Wasm
 

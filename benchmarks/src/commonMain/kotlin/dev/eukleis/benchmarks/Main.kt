@@ -5,7 +5,12 @@ import dev.eukleis.ciphers.Aes256Gcm
 import dev.eukleis.ciphers.ChaCha20Poly1305
 import dev.eukleis.ciphers.XChaCha20Poly1305
 import dev.eukleis.curves.curve25519.Curve25519
+import dev.eukleis.curves.curve25519.Edwards25519
 import dev.eukleis.curves.curve25519.FieldElement as Curve25519FieldElement
+import dev.eukleis.curves.edwards.BasePointTable as EdwardsBasePointTable
+import dev.eukleis.curves.edwards.VerificationKey
+import dev.eukleis.curves.edwards.publicKeyOf
+import dev.eukleis.curves.edwards.sign
 import dev.eukleis.curves.modular.ModularInteger
 import dev.eukleis.curves.montgomery.publicKeyOf
 import dev.eukleis.curves.montgomery.sharedSecret
@@ -36,7 +41,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Measures the hash functions, the ciphers, the arithmetic of the curves, the multiplications of
- * points, the signatures, and X25519.
+ * points, the signatures of secp256k1 and P-256, X25519, and Ed25519.
  *
  * With the argument `timing`, it measures whether times depend on a secret instead. A number after
  * it gives the seconds for each function.
@@ -73,6 +78,7 @@ public fun main(args: Array<String>) {
 
     measureModularInteger("curve25519 p", Curve25519FieldElement.fromBytesReduced(x), Curve25519FieldElement.fromBytesReduced(y))
     measureX25519(privateKey = x, peerPrivateKey = y)
+    measureEd25519(privateKey = x, message = y)
 }
 
 private fun measureHash(name: String, hash: (message: ByteArray) -> ByteArray) {
@@ -119,6 +125,30 @@ private fun measureX25519(privateKey: ByteArray, peerPrivateKey: ByteArray) {
     val peerPublicKey = Curve25519.publicKeyOf(peerPrivateKey)
     measure("X25519 shared secret", operations = 1) {
         Curve25519.sharedSecret(privateKey, peerPublicKey)[0].toInt()
+    }
+}
+
+private fun measureEd25519(privateKey: ByteArray, message: ByteArray) {
+    measure("Ed25519 table of B", operations = 1) {
+        val entry = Edwards25519.newPreparedPoint()
+        EdwardsBasePointTable(Edwards25519).select(position = 0, digit = 1, entry)
+        entry.sum.limbs[0]
+    }
+    measure("Ed25519 public key", operations = 1) {
+        Edwards25519.publicKeyOf(privateKey)[0].toInt()
+    }
+    val publicKey = Edwards25519.publicKeyOf(privateKey)
+    measure("Ed25519 sign", operations = 1) {
+        Edwards25519.sign(privateKey, publicKey, message)[0].toInt()
+    }
+    val signature = Edwards25519.sign(privateKey, publicKey, message)
+    measure("Ed25519 verify", operations = 1) {
+        // A new object, because the other signatures decode the public key for each call too.
+        if (VerificationKey(Edwards25519, publicKey).isSignature(signature, message, isStrict = false)) 1 else 0
+    }
+    val key = VerificationKey(Edwards25519, publicKey)
+    measure("Ed25519 verify again", operations = 1) {
+        if (key.isSignature(signature, message, isStrict = false)) 1 else 0
     }
 }
 

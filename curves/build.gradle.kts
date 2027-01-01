@@ -3,7 +3,7 @@ plugins {
     id("eukleis.vectors")
 }
 
-description = "ECDSA and ECDH on secp256k1 and P-256, BIP-340 Schnorr, and X25519, in pure Kotlin"
+description = "ECDSA and ECDH on secp256k1 and P-256, BIP-340 Schnorr, X25519, and Ed25519, in pure Kotlin"
 
 testVectors {
     csv("bip340", "bip-340/test-vectors.csv") {
@@ -40,8 +40,13 @@ testVectors {
         where("Function", "Diffie-Hellman")
     }
 
-    // Not published files: modular_arithmetic.py, curve_points.py, ecdsa.py and schnorr.py in the
-    // same folder write them.
+    rsp("rfc8032Ed25519", "rfc/rfc8032-ed25519.rsp")
+    wycheproof("ed25519Wycheproof", "wycheproof/ed25519_test.json")
+    jsonLists("ed25519Speccheck", "ed25519-speccheck/cases.json")
+    jsonLists("ed25519Cctv", "cctv/ed25519/ed25519vectors.json")
+
+    // Not published files: modular_arithmetic.py, curve_points.py, ecdsa.py, schnorr.py and
+    // edwards.py in the same folder write them.
     for ((name, path) in listOf(
         "modularNumbers" to "modular-numbers.csv",
         "modularPairs" to "modular-pairs.csv",
@@ -53,6 +58,12 @@ testVectors {
         "ecdsaNonces" to "ecdsa-nonces.csv",
         "ecdsaRecoveries" to "ecdsa-recoveries.csv",
         "schnorrSignatures" to "schnorr-signatures.csv",
+        "edwardsSums" to "edwards-sums.csv",
+        "edwardsMultiples" to "edwards-multiples.csv",
+        "edwardsDoubleMultiples" to "edwards-double-multiples.csv",
+        "edwardsEncodings" to "edwards-encodings.csv",
+        "edwardsScalars" to "edwards-scalars.csv",
+        "edwardsSignatures" to "edwards-signatures.csv",
     )) {
         csv(name, path) {
             file = layout.projectDirectory.file("src/commonTest/vectors/$path")

@@ -26,16 +26,20 @@ class VariableTimeMultiplicationTest {
     fun noFunctionWithASecretKeyReachesTheVariableTimeMultiplication() {
         val variableTime = callsOf.keys.filter { "VariableTime" in it.name }
         assertEquals(
-            setOf("modular/DigitsKt", "weierstrass/VariableTimeMultiplicationKt"),
+            setOf("edwards/VariableTimeMultiplicationKt", "modular/DigitsKt", "weierstrass/VariableTimeMultiplicationKt"),
             variableTime.map { it.type.substringAfter("/curves/") }.toSet(),
         )
 
         val withSecretKey = callsOf.keys.filter { getsSecretKey(it) }
         val reached = reachedFrom(withSecretKey)
 
-        // Without these two lines, the test would also pass when it finds no calls at all.
-        assertTrue(withSecretKey.any { it.type.endsWith("/WeierstrassPrivateKey") }, "the functions of private keys")
-        assertTrue(reached.keys.any { it.type.endsWith("/secp256k1/FieldElement") && it.name == "multiply" }, "the products")
+        // Without these lines, the test would also pass when it finds no calls at all.
+        for (name in listOf("WeierstrassPrivateKey", "EdwardsPrivateKey")) {
+            assertTrue(withSecretKey.any { it.type.endsWith("/$name") }, "the functions of $name")
+        }
+        for (name in listOf("secp256k1", "curve25519")) {
+            assertTrue(reached.keys.any { it.type.endsWith("/$name/FieldElement") && it.name == "multiply" }, "the products of $name")
+        }
 
         for (function in variableTime) {
             assertTrue(function !in reached, "a secret key reaches it: ${pathTo(function, reached)}")

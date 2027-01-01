@@ -59,16 +59,36 @@ class ReadJsonListsVectorsTest {
         assertEquals(listOf("invalid.sign[0]"), vectors.groups.flatMap { group -> group.cases.map { it.id } })
     }
 
+    @Test
+    fun `a file that is one list has one group with an empty name`() {
+        assertEquals(
+            listOf(
+                ParsedGroup(
+                    mapOf("list" to ""),
+                    listOf(ParsedCase("[0]", mapOf("d" to "01")), ParsedCase("[1]", mapOf("d" to "02"))),
+                ),
+            ),
+            read("""[{"d": "01"}, {"d": "02"}]""").groups,
+        )
+    }
+
+    @Test
+    fun `a member that is null is not there`() {
+        val case = read("""[{"d": "01", "flags": null}]""").groups.single().cases.single()
+
+        assertEquals(ParsedCase("[0]", mapOf("d" to "01")), case)
+    }
+
     // Leaving such a value out would drop a test case without a word.
     @Test
     fun `rejects a value that is in no list of objects`() {
         val number = assertThrows(GradleException::class.java) { read("""{"valid": [{"d": "01"}], "version": 2}""") }
         val element = assertThrows(GradleException::class.java) { read("""{"valid": [{"d": "01"}, "02"]}""") }
-        val list = assertThrows(GradleException::class.java) { read("""[{"d": "01"}]""") }
+        val elementOfFile = assertThrows(GradleException::class.java) { read("""[{"d": "01"}, null]""") }
 
         assertEquals("tiny-secp256k1/example.json: \"version\" is not a JSON list or a JSON object", number.message)
         assertEquals("tiny-secp256k1/example.json: valid[1] is not a JSON object", element.message)
-        assertEquals("tiny-secp256k1/example.json: the file is not a JSON object", list.message)
+        assertEquals("tiny-secp256k1/example.json: [1] is not a JSON object", elementOfFile.message)
     }
 
     @Test
