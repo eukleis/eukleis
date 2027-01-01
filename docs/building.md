@@ -12,6 +12,20 @@ To see what would be published, run `./gradlew publishToMavenLocal`.
 
 [Kover](https://github.com/Kotlin/kotlinx-kover) measures coverage from the JVM tests only. The coverage report merges `core`, `hashes`, `curves` and `ciphers`.
 
+## Static analysis
+
+`check` runs [detekt](https://detekt.dev) on all Kotlin code, build scripts included, and fails on every finding. The reports are in `build/reports/detekt` of each module. To run detekt on the shared and the JVM code of one module, for example `curves`:
+
+```sh
+./gradlew :curves:detektMainJvm :curves:detektTestJvm
+```
+
+`config/detekt/detekt.yml` lists the differences from the default rules, with reasons. When a rule is wrong about a single place, put `@Suppress("NameOfTheRule")` there. Some rules, such as the one against `!!`, need the types of expressions. detekt knows these only for code that the JVM target compiles. In code for JS, Wasm and native targets alone, it skips those rules.
+
+detekt does not know which values are secret, so it checks none of the [rules for secrets](conventions.md#code-that-handles-secrets).
+
+The version is an alpha release of detekt 2. The last stable version, 1.23.8, is older than Kotlin 2.5.
+
 ## Benchmarks
 
 The `benchmarks` module measures the hash functions, the three ciphers, the arithmetic of the curves, the multiplications of points, signing and verifying with ECDSA, Schnorr and Ed25519, and X25519. `check` compiles it and does not run it. Each command below runs it on one target. Run them one at a time, because two at once slow each other down.

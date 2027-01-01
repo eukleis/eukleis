@@ -12,6 +12,7 @@ package dev.eukleis.buildlogic.vectors
  * on. A bracket line with more than one `=` is an error. The ID of a case is the number of its
  * first line.
  */
+@Suppress("CyclomaticComplexMethod")
 internal fun parseRsp(text: String): ParsedVectors {
     val groups = ArrayList<ParsedGroup>()
     var params = LinkedHashMap<String, String>()

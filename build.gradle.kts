@@ -2,6 +2,17 @@ plugins {
     // Gives the root project a `check` task.
     base
     id("eukleis.coverage")
+    id("eukleis.detekt")
+}
+
+// Each module checks its own sources. This is the rest of the Kotlin code.
+detekt {
+    source.setFrom(
+        "build-logic/src",
+        fileTree(".") {
+            include("*.gradle.kts", "*/*.gradle.kts")
+        },
+    )
 }
 
 // The modules that `./gradlew :koverHtmlReport` and `:koverXmlReport` cover.

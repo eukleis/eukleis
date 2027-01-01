@@ -7,6 +7,7 @@ plugins {
 }
 
 apply(plugin = "org.jetbrains.kotlin.multiplatform")
+apply(plugin = "eukleis.detekt")
 
 description = "Runs the code that handles secrets, for a check with Valgrind. Not published."
 

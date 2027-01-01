@@ -111,7 +111,7 @@ class EdwardsCurveJdkCrossCheckTest {
             val expected = textbook.pointOf(number.clearBit(255), isOdd)
             val decoded = curve.decodePoint(bytes)
 
-            assertEquals(expected, decoded?.let { valueOf(it.point) }, bytesToHex(bytes))
+            assertEquals(expected, decoded?.let { result -> valueOf(result.point) }, bytesToHex(bytes))
             if (decoded != null) {
                 // The other encodings are too rare to come up here. The vector file has them.
                 assertTrue(decoded.isCanonical, bytesToHex(bytes))

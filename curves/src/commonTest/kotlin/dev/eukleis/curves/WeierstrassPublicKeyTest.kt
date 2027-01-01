@@ -97,6 +97,7 @@ internal abstract class WeierstrassPublicKeyTest<K : WeierstrassPublicKey<K, S>,
     }
 
     @Test
+    @Suppress("EqualsNullCall")
     fun keysAreEqualWhenTheyAreTheSamePoint() {
         val (x, y) = curve.pointWithSmallX
         val (otherX, otherY) = curve.pointWithSmallY

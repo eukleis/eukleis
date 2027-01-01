@@ -7,6 +7,7 @@ import kotlin.test.assertFailsWith
 
 class Aes256GcmTest : Aes256GcmVectorsTest({ key -> Aes256Gcm(key, 12..Int.MAX_VALUE) }) {
     @Test
+    @Suppress("InvalidRange")
     fun aRangeWithAShorterNonceOrWithoutAnyIsRefused() {
         val messages = mapOf(
             11..16 to "a nonce has at least 12 bytes, not 11",

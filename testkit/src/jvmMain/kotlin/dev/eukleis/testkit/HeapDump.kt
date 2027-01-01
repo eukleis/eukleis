@@ -47,6 +47,7 @@ public class HeapDump private constructor(private val file: ByteBuffer) {
         private const val HEADER = 18
 
         /** The heap after [function]. */
+        @Suppress("ExplicitGarbageCollectionCall")
         public fun after(function: () -> Unit): HeapDump {
             // Removes what earlier calls and tests left, and makes room, so that the JVM does not
             // collect the garbage of the function before the dump.

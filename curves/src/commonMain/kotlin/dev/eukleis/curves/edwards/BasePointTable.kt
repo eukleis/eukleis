@@ -50,7 +50,7 @@ internal class BasePointTable<E : ModularInteger<E>>(curve: EdwardsCurve<E>) {
             val multiple = curve.newPoint()
             repeat(LARGEST_DIGIT) {
                 arithmetic.add(multiple, multiple, unit)
-                points += curve.newPoint().also { it.setTo(multiple) }
+                points += curve.newPoint().also { point -> point.setTo(multiple) }
             }
             arithmetic.double(unit, multiple)
         }

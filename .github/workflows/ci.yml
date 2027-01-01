@@ -35,8 +35,8 @@ jobs:
           # Starts from the last run on main. The open-source cache, `basic`, starts empty after each
           # change of a build file. `enhanced` is a commercial library, free for public repositories.
           cache-provider: enhanced
-      # JVM, JS, Wasm and Linux x64 tests, and the public API check. Then the programs for the next
-      # job.
+      # JVM, JS, Wasm and Linux x64 tests, the public API check, and detekt. Then the programs for
+      # the next job.
       - run: ./gradlew check linkDebugTestLinuxArm64 :constanttime:linkReleaseExecutableLinuxArm64
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

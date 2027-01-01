@@ -203,6 +203,7 @@ internal abstract class EcdsaSignatureTest<K : WeierstrassPublicKey<K, S>, S : E
     }
 
     @Test
+    @Suppress("EqualsNullCall")
     fun signaturesAreEqualWhenTheirNumbersAndRecoveryIdsAre() {
         val two = "2".padStart(64, '0')
         val signature = fromCompact(one + two, recoveryId = 1)

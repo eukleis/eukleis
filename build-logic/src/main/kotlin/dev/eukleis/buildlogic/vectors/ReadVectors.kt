@@ -66,7 +66,7 @@ internal fun readVectors(request: VectorRequest, text: String): ParsedVectors {
             VectorFormat.CSV -> parseCsv(text, request.idColumn)
         }
     } catch (e: InvalidVectorsException) {
-        throw GradleException("${request.path}: ${e.message}")
+        throw GradleException("${request.path}: ${e.message}", e)
     }
     val ids = all.groups.flatMap { group -> group.cases.map { it.id } }
     if (ids.isEmpty()) throw GradleException("${request.path}: the file has no test case")

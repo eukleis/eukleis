@@ -7,6 +7,7 @@ import kotlin.test.assertFailsWith
 /** Runs a test over `nist-cavp/SHA256ShortMsg.rsp`, whose first two cases are at lines 8 and 12. */
 class ForEachCaseTest {
     @Test
+    @Suppress("UseCheckOrError")
     fun reportsTheFileAndTheIdOfEachFailingCase() {
         val error = assertFailsWith<AssertionError> {
             sha256ShortMsg.forEachCase { case ->

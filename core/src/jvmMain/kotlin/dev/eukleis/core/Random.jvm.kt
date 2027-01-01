@@ -4,6 +4,7 @@ import java.security.SecureRandom
 
 // Kotlin compiles an internal function to a public method. @JvmSynthetic hides it from Java code.
 @JvmSynthetic
+@Suppress("TooGenericExceptionCaught", "InstanceOfCheckForException")
 internal actual fun fillRandom(bytes: ByteArray) {
     try {
         // A new instance for each call, created inside the try. A failure to create it is then

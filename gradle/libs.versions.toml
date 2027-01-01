@@ -1,5 +1,6 @@
 [versions]
 conscrypt = "2.10.0"
+detekt = "2.0.0-alpha.8"
 junit = "4.13.2"
 kotlin = "2.5.0"
 kover = "0.9.11"
@@ -7,6 +8,7 @@ maven-publish = "0.37.0"
 
 [libraries]
 conscrypt = { module = "org.conscrypt:conscrypt-openjdk-uber", version.ref = "conscrypt" }
+detekt-gradle-plugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
 junit = { module = "junit:junit", version.ref = "junit" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 kover-gradle-plugin = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version.ref = "kover" }

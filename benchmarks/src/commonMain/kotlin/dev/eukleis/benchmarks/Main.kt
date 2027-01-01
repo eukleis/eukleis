@@ -46,6 +46,7 @@ import kotlin.time.Duration.Companion.seconds
  * With the argument `timing`, it measures whether times depend on a secret instead. A number after
  * it gives the seconds for each function.
  */
+@Suppress("UnsafeCallOnNullableType")
 public fun main(args: Array<String>) {
     if (args.firstOrNull() == "timing") {
         measureTiming(time = (args.getOrNull(1)?.toInt() ?: 10).seconds)

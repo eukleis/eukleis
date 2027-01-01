@@ -1,0 +1,51 @@
+# The differences from the default rules of detekt, each with its reason. For a single place, use
+# @Suppress there instead.
+
+complexity:
+  # The comparison of signatures needs four.
+  ComplexCondition:
+    allowedConditions: 4
+  # The rounds of the ciphers and hash functions are written out, and keep their state in local
+  # variables. Functions that build such code take one argument for each word.
+  LongMethod:
+    active: false
+  LongParameterList:
+    active: false
+  TooManyFunctions:
+    active: false
+
+naming:
+  # SHA3-256 is Sha3_256 and sha3_256.
+  ClassNaming:
+    classPattern: '[A-Z][a-zA-Z0-9]*(_[0-9]+[a-zA-Z]*)?'
+  FunctionNaming:
+    functionPattern: '[a-z][a-zA-Z0-9]*(_[0-9]+)?'
+  # Many files hold a group of functions and one small class, and have the name of the group.
+  MatchingDeclarationName:
+    active: false
+  # An actual constant has the name of the expected property, which is no constant.
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][_A-Z0-9]*|[a-z][a-zA-Z0-9]*'
+
+style:
+  # The public base classes have an internal constructor and no abstract members. They are abstract
+  # because only their subclasses may have objects.
+  AbstractClassCanBeConcreteClass:
+    active: false
+  # The algorithms are full of numbers from their specifications.
+  MagicNumber:
+    active: false
+  # Test vectors and the descriptions of modules are longer.
+  MaxLineLength:
+    maxLineLength: 140
+    excludes: ['**/test/**', '**/*Test/**', '**/*.gradle.kts']
+  # Functions that check input return or throw at the first check that fails.
+  ReturnCount:
+    active: false
+  ThrowsCount:
+    active: false
+  StringShouldBeRawString:
+    active: false
+  # In listOf({ text }), the braces inside parentheses show that the function is an element.
+  UnnecessaryBracesAroundTrailingLambda:
+    active: false

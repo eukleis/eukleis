@@ -17,6 +17,7 @@ public class VectorFile private constructor(public val path: String, public val 
      *
      * It also fails when [where] selects no case, so that a test cannot pass by running nothing.
      */
+    @Suppress("TooGenericExceptionCaught")
     public fun forEachCase(where: (VectorCase) -> Boolean = { true }, test: (VectorCase) -> Unit) {
         val selected = cases.filter(where)
         if (selected.isEmpty()) throw AssertionError("$path: the test selected none of the ${cases.size} test cases")

@@ -31,6 +31,7 @@ internal fun parseCsv(text: String, idColumn: String?): ParsedVectors {
 
 private class Row(val line: Int, val fields: List<String>)
 
+@Suppress("CyclomaticComplexMethod")
 private fun readRows(text: String): List<Row> {
     val rows = ArrayList<Row>()
     var fields = ArrayList<String>()
