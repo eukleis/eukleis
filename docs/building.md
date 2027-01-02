@@ -136,7 +136,7 @@ Gradle checks every dependency and plugin file it downloads against the SHA-256 
 After you change a dependency or a plugin version, record the new checksums and review the diff:
 
 ```sh
-./gradlew --write-verification-metadata sha256 check
+GRADLE_USER_HOME="$(mktemp -d)" ./gradlew --no-daemon --write-verification-metadata sha256 check
 ```
 
-Gradle records only the files it downloads on your machine. The Kotlin/Native and Node.js archives differ between macOS and Linux, so add the checksum for the other host by hand, next to the one Gradle wrote.
+Gradle records only the files it downloads on your machine. So the command starts with an empty cache. With your normal cache, Gradle can leave out a file that another project has already downloaded, and the build then fails in CI. The Kotlin/Native and Node.js archives differ between macOS and Linux, so add the checksum for the other host by hand, next to the one Gradle wrote.
