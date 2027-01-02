@@ -51,7 +51,10 @@ class PinnedVectorsTest {
     @Test
     fun `the converter finds the number of test cases that SOURCES_md lists for each file`() {
         fun formatOf(path: String): VectorFormat = when (path.substringAfterLast('.')) {
-            "json" -> if (path.startsWith("wycheproof/")) VectorFormat.WYCHEPROOF else VectorFormat.JSON_LISTS
+            "json" -> when (path.substringBefore('/')) {
+                "wycheproof", "nist-acvp" -> VectorFormat.WYCHEPROOF
+                else -> VectorFormat.JSON_LISTS
+            }
             "rsp" -> VectorFormat.RSP
             "csv" -> VectorFormat.CSV
             else -> throw AssertionError("$path: this test knows no format for the file name. Add its extension to `formatOf`")

@@ -27,8 +27,31 @@ A file in `rfc/` and in `nist-examples/`, and the file `cctv/rfc6979-p256-reject
 | `wycheproof/ed25519_test.json` | `ea80ffebac085e21cb9d3e903e7fa2b448d96702da5b31f061d0b83b430b74b3` | 210 |
 | `wycheproof/hkdf_sha256_test.json` | `bb2b462a38b251cb52a2aede706d6d4b62b26864f4e80c95497507ddb07c5f1e` | 86 |
 | `wycheproof/hmac_sha256_test.json` | `2d201cfa61d1bf95e6f5d07d96634b4a348b31e8eaa277ad7c8d09677b7a743f` | 174 |
+| `wycheproof/mlkem_1024_encaps_test.json` | `da41e8daf57e40a6b334a722e3f56067817352f5583fdb2434da1a2cd611358e` | 269 |
+| `wycheproof/mlkem_1024_keygen_seed_test.json` | `cd9241bf5d65a78e005866ea2c660615c17f50caa9afc2b96fd1573cc65617b5` | 100 |
+| `wycheproof/mlkem_1024_test.json` | `17c5b764d78c05522f1980fcb41d82add573f11de5d13004ae0b83bf46d9c43a` | 202 |
+| `wycheproof/mlkem_512_encaps_test.json` | `85a69664f2e8243f5085f01fb22f9635b100b16a8935cf2b2ac94c127511a20c` | 261 |
+| `wycheproof/mlkem_512_keygen_seed_test.json` | `877ae6f5550d0e802086e5812bdbd23c16afa31cd3bff9669cd9661d3fbf2d85` | 100 |
+| `wycheproof/mlkem_512_test.json` | `18bc5455d5bf8226b3ab1d1deb51f3ed7c44b3d90039eb25416d40fa77e76f20` | 200 |
+| `wycheproof/mlkem_768_encaps_test.json` | `9d4381f94c40853bba430245b94968b7390d9175aacd9f1ae4e250a71c78b713` | 265 |
+| `wycheproof/mlkem_768_keygen_seed_test.json` | `fde5abe284396f4cb3c4610b90d680f0b57782e94c3365c97aee59e24881ebe4` | 100 |
+| `wycheproof/mlkem_768_test.json` | `c59c067ae794c343df575dd90f6f7458f51881b11a22d6e9d8677c8d9ee21e90` | 201 |
 | `wycheproof/x25519_test.json` | `35c3f5231cf25cc640b524d403461deee9e49441d5d915a3a25b2c8ff5adbe7d` | 518 |
 | `wycheproof/xchacha20_poly1305_test.json` | `a79de072571b90eb40c3a63ce0c7f75dcb4b62323c8870228e1f61dcc61d63a9` | 315 |
+
+## NIST ACVP
+
+- Origin: <https://github.com/usnistgov/ACVP-Server>, the file `internalProjection.json` of the folder `gen-val/json-files/<name>/`, where `<name>` is the name of the file here
+- Commit: `c719d09ba78c58c8a2083f0967c23fafb2e088bc` of 2026-12-01, the release 1.1.0.44
+- Licence: NIST's own notice, which allows copies that keep it. `nist-acvp/LICENSE` holds it. The text is the section "License" of `README.md` from the same commit.
+
+These are the examples of the Automated Cryptographic Validation Protocol. `internalProjection.json` holds the inputs and the results together. The layout is that of a Wycheproof file.
+
+| File | SHA-256 | Test cases |
+|---|---|---|
+| `nist-acvp/LICENSE` | `8e6833bd6bd35dadd415147ba53a8eca4c3d31c53cb589e97abba6a4efd5b953` | - |
+| `nist-acvp/ML-KEM-encapDecap-FIPS203.json` | `42d4cf0816c9998fd43259ffd28773944be096a94dff2140346fa3f6de75f055` | 165 |
+| `nist-acvp/ML-KEM-keyGen-FIPS203.json` | `1708c2d54d17a53577cd56694c002ef7a6687baaf05d567a077fee770a56d713` | 75 |
 
 ## NIST CAVP
 

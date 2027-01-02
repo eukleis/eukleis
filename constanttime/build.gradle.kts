@@ -11,12 +11,13 @@ apply(plugin = "eukleis.detekt")
 
 description = "Runs the code that handles secrets, for a check with Valgrind. Not published."
 
-// The arithmetic of curves is internal, and so are the versions of each cipher in ciphers. Only code
-// of the same module can call them. So this module compiles a copy of the sources of both modules in
-// place of a dependency on them.
+// The arithmetic of curves is internal, and so are the versions of each cipher in ciphers, and the
+// functions of pq that take the random bytes as an argument. Only code of the same module can call
+// them. So this module compiles a copy of the sources of these modules in place of a dependency on
+// them.
 val copyCommonSources = tasks.register<Sync>("copyCommonSources") {
     val root = isolated.rootProject.projectDirectory
-    from(root.dir("ciphers/src/commonMain/kotlin"), root.dir("curves/src/commonMain/kotlin"))
+    from(listOf("ciphers", "curves", "pq").map { root.dir("$it/src/commonMain/kotlin") })
     into(layout.buildDirectory.dir("generated/commonMain/kotlin"))
 }
 val copyLinuxSources = tasks.register<Sync>("copyLinuxSources") {

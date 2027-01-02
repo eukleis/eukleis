@@ -21,6 +21,7 @@ dependencies {
     kover(project(":hashes"))
     kover(project(":curves"))
     kover(project(":ciphers"))
+    kover(project(":pq"))
 }
 
 // `build-logic` is a build of its own, so `./gradlew check` does not reach its tests by name.

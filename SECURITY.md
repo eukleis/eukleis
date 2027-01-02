@@ -14,12 +14,12 @@ There is no release yet, so fixes go to `main`.
 
 ## What Eukleis protects
 
-- **Timing.** No branch and no memory address in the source code depends on a private key, on the key of a cipher or of HMAC, on the nonce of a signature, or on the plaintext of a cipher. The length of a message is not a secret. [Timing](#timing) has the exceptions, and says what was checked in the machine code of each target.
+- **Timing.** No branch and no memory address in the source code depends on a private key, on the key of a cipher or of HMAC, on the nonce of a signature, on a shared secret, or on the plaintext of a cipher. `decapsulate` of ML-KEM takes the same path for a wrong ciphertext as for a right one. The length of a message is not a secret. [Timing](#timing) has the exceptions, and says what was checked in the machine code of each target.
 - **Memory.** The functions overwrite their copies of keys, nonces, key streams and shared secrets after use. [Memory](#memory) says which copies stay.
-- **Random numbers.** `generate` and `randomBytes` read the secure random source of the platform. When it is missing or fails, they throw an exception, and use no other source.
+- **Random numbers.** `generate`, `randomBytes` and `encapsulate` of ML-KEM read the secure random source of the platform. When it is missing or fails, they throw an exception, and use no other source.
 - **Nonces of signatures.** ECDSA computes them from the private key and the message, as RFC 6979 says, and Ed25519 does too, as RFC 8032 says. The Schnorr signatures follow BIP-340, which mixes in random bytes.
 - **Nonces of ciphers.** A cipher object refuses to encrypt under a nonce that it has encrypted under before.
-- **Input from others.** A public key that is not a point of the curve is refused. X25519 accepts points of the twist, as RFC 7748 asks, and refuses the keys that make every shared secret 0. Ed25519 accepts the 14 public keys of small order, as ZIP 215 asks. A signature for such a key proves nothing. [`verifyStrict`](docs/curves.md#two-rules-for-verifying) refuses every signature for them, and `verify` does not. `decrypt` returns no part of a message whose tag is wrong.
+- **Input from others.** A public key that is not a point of the curve is refused. X25519 accepts points of the twist, as RFC 7748 asks, and refuses the keys that make every shared secret 0. Ed25519 accepts the 14 public keys of small order, as ZIP 215 asks. A signature for such a key proves nothing. [`verifyStrict`](docs/curves.md#two-rules-for-verifying) refuses every signature for them, and `verify` does not. A public key of ML-KEM has to pass the checks of FIPS 203. `decrypt` returns no part of a message whose tag is wrong.
 
 The tests run published test vectors, such as those of Project Wycheproof, on each target, and for iOS in the simulator. [Test vectors](docs/test-vectors.md) names the sources.
 
@@ -34,7 +34,7 @@ A few branches depend on a secret, and show only this:
 - whether a nonce of ECDSA was refused. It is not used then.
 - whether a new Schnorr signature passed its own check
 
-The table says how the rest was checked. Only the check for Linux runs again after each change. The others were done once, with Kotlin 2.5.0, and a new version of a compiler or an engine can change the result. Those for the JVM, Wasm and JS were done before SHA-3, SHA-512, X25519 and Ed25519 were added, so they do not cover them.
+The table says how the rest was checked. Only the check for Linux runs again after each change. The others were done once, with Kotlin 2.5.0, and a new version of a compiler or an engine can change the result. Those for the JVM, Wasm and JS were done before SHA-3, SHA-512, X25519, Ed25519 and ML-KEM were added, so they do not cover them.
 
 | Target | Check |
 |---|---|
@@ -72,6 +72,8 @@ Eukleis has no protection against someone who measures the power use or the radi
 Someone who causes an error in a computation, for example with heat or a laser, can learn a private key from a wrong signature. `signSchnorr` checks each new signature and does not return a wrong one. `sign` and `signDigest`, which use ECDSA, do not check it. Random bytes in their argument `extraEntropy` make such an attack harder.
 
 `sign` of Ed25519 does not check the signature either, and has no such argument. Ed25519 uses the same nonce each time for one message. So a wrong signature and a right one of the same message are enough to compute the secret number that signs, and with it anyone can sign. If an attacker can get that close to the device, call `verify` with each new signature before you send it, and do not send one that is not valid.
+
+An error in `decapsulate` of ML-KEM can help such an attacker too, when it makes the function accept a changed ciphertext. Nothing checks for that.
 
 ### Random numbers on the JVM
 

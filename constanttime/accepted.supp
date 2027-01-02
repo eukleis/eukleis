@@ -67,6 +67,24 @@
    fun:requirePrivateKey
 }
 
+# The public key of ML-KEM. The seed of its matrix comes from the private seed through a hash, so
+# Valgrind takes the matrix and the public key for secrets. Anyone with the public key can compute
+# these branches: which numbers of the hash are below q, and the check of the public key.
+{
+   mlkem-public-matrix
+   Memcheck:Cond
+   fun:sampleUniformVariableTime
+   fun:*#matrixOf(*
+   fun:*#generateKey(*
+}
+{
+   mlkem-public-key-check
+   Memcheck:Cond
+   fun:require
+   fun:*EncapsulationKey#<init>(*
+   fun:*#generateKey(*
+}
+
 # Whether r or s of a new signature is 0. The nonce is refused then, and never used.
 {
    ecdsa-refused-nonce

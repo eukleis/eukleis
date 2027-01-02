@@ -27,6 +27,7 @@ include(":core")
 include(":hashes")
 include(":curves")
 include(":ciphers")
+include(":pq")
 
 // Published as dev.eukleis:eukleis, pulls in every module above
 include(":bundle")

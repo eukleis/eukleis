@@ -10,7 +10,7 @@ You need JDK 17 or newer. Apple targets also need a Mac with Apple silicon and X
 
 To see what would be published, run `./gradlew publishToMavenLocal`.
 
-[Kover](https://github.com/Kotlin/kotlinx-kover) measures coverage from the JVM tests only. The coverage report merges `core`, `hashes`, `curves` and `ciphers`.
+[Kover](https://github.com/Kotlin/kotlinx-kover) measures coverage from the JVM tests only. The coverage report merges `core`, `hashes`, `curves`, `ciphers` and `pq`.
 
 ## Static analysis
 
@@ -28,7 +28,7 @@ The version is an alpha release of detekt 2. The last stable version, 1.23.8, is
 
 ## Benchmarks
 
-The `benchmarks` module measures the hash functions, the three ciphers, the arithmetic of the curves, the multiplications of points, signing and verifying with ECDSA, Schnorr and Ed25519, and X25519. `check` compiles it and does not run it. Each command below runs it on one target. Run them one at a time, because two at once slow each other down.
+The `benchmarks` module measures the hash functions, the three ciphers, the arithmetic of the curves, the multiplications of points, signing and verifying with ECDSA, Schnorr and Ed25519, X25519, and ML-KEM. `check` compiles it and does not run it. Each command below runs it on one target. Run them one at a time, because two at once slow each other down.
 
 ```sh
 ./gradlew :benchmarks:jvmRun

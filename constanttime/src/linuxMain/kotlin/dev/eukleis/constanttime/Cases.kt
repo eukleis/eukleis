@@ -40,6 +40,11 @@ import dev.eukleis.hashes.sha256
 import dev.eukleis.hashes.sha3_256
 import dev.eukleis.hashes.sha512
 import dev.eukleis.hashes.shake128
+import dev.eukleis.pq.MlKem768
+import dev.eukleis.pq.mlkem.DecapsulationKey
+import dev.eukleis.pq.mlkem.EncapsulationKey
+import dev.eukleis.pq.mlkem.ParameterSet
+import dev.eukleis.pq.mlkem.generateKey
 
 private val key = ByteArray(32) { (7 * it + 90).toByte() }
 private val otherKey = ByteArray(32) { (5 * it + 40).toByte() }
@@ -118,6 +123,11 @@ internal val cases: Map<String, () -> ByteArray> = buildMap {
     put("ed25519-privateKey") { Ed25519.PrivateKey.fromBytes(secret(key)).toBytes() }
     put("ed25519-publicKey") { Edwards25519.publicKeyOf(secret(key)) }
     put("ed25519-sign") { Edwards25519.sign(secret(key), Edwards25519.publicKeyOf(key), message) }
+
+    put("mlKem768-privateKey") { MlKem768.PrivateKey.fromSeed(secret(key + otherKey)).toSeed() }
+    putMlKem("mlKem512", ParameterSet.ML_KEM_512)
+    putMlKem("mlKem768", ParameterSet.ML_KEM_768)
+    putMlKem("mlKem1024", ParameterSet.ML_KEM_1024)
 }
 
 private fun MutableMap<String, () -> ByteArray>.putCipher(
@@ -149,6 +159,35 @@ private fun <E : ModularInteger<E>, S : ModularInteger<S>> MutableMap<String, ()
     }
     put("$name-ecdsa") { curve.signDigest(secretNumber(key), otherKey) { secretNumber(otherKey) }.compact }
 }
+
+private fun MutableMap<String, () -> ByteArray>.putMlKem(name: String, parameters: ParameterSet) {
+    // The seed of the matrix comes from a secret, so Valgrind takes the whole public key for a secret.
+    // accepted.supp lists the branches that depend only on the public key. The other cases start from
+    // a public key that Valgrind takes for public.
+    put("$name-generate") {
+        val privateKey = generateKey(parameters, secret(key + otherKey))
+        privateKey.encapsulationKey.bytes + bytesOf(privateKey.s)
+    }
+    put("$name-encapsulate") {
+        val publicKey = EncapsulationKey(parameters, generateKey(parameters, key + otherKey).encapsulationKey.bytes)
+        val encapsulation = publicKey.encapsulate(secret(key))
+        encapsulation.ciphertext + encapsulation.sharedSecret
+    }
+    // One byte decides whether the ciphertext is right.
+    for ((kind, change) in listOf("" to 0, "-wrong" to 1)) {
+        put("$name-decapsulate$kind") {
+            val privateKey = generateKey(parameters, key + otherKey)
+            val publicKey = EncapsulationKey(parameters, privateKey.encapsulationKey.bytes)
+            val ciphertext = publicKey.encapsulate(message.copyOf(32)).ciphertext
+            ciphertext[0] = (ciphertext[0].toInt() xor change).toByte()
+            val s = secret(bytesOf(privateKey.s))
+            val secretS = ShortArray(s.size / 2) { ((s[2 * it].toInt() and 0xff) or (s[2 * it + 1].toInt() shl 8)).toShort() }
+            DecapsulationKey(publicKey, secretS, z = secret(otherKey)).decapsulate(ciphertext)
+        }
+    }
+}
+
+private fun bytesOf(numbers: ShortArray) = ByteArray(2 * numbers.size) { (numbers[it / 2].toInt() shr (8 * (it % 2))).toByte() }
 
 /** A copy of entry [number] of [table]. It reads all entries. */
 private fun readEntry(table: Array<IntArray>, number: Int): IntArray {

@@ -37,11 +37,16 @@ import dev.eukleis.hashes.sha256
 import dev.eukleis.hashes.sha3_256
 import dev.eukleis.hashes.sha512
 import dev.eukleis.hashes.shake128
+import dev.eukleis.pq.MlKem1024
+import dev.eukleis.pq.MlKem512
+import dev.eukleis.pq.MlKem768
+import dev.eukleis.pq.MlKemPrivateKey
+import dev.eukleis.pq.MlKemPublicKey
 import kotlin.time.Duration.Companion.seconds
 
 /**
  * Measures the hash functions, the ciphers, the arithmetic of the curves, the multiplications of
- * points, the signatures of secp256k1 and P-256, X25519, and Ed25519.
+ * points, the signatures of secp256k1 and P-256, X25519, Ed25519, and ML-KEM.
  *
  * With the argument `timing`, it measures whether times depend on a secret instead. A number after
  * it gives the seconds for each function.
@@ -80,6 +85,29 @@ public fun main(args: Array<String>) {
     measureModularInteger("curve25519 p", Curve25519FieldElement.fromBytesReduced(x), Curve25519FieldElement.fromBytesReduced(y))
     measureX25519(privateKey = x, peerPrivateKey = y)
     measureEd25519(privateKey = x, message = y)
+
+    measureMlKem("ML-KEM-512", MlKem512.PrivateKey::fromSeed, MlKem512.PublicKey::fromBytes)
+    measureMlKem("ML-KEM-768", MlKem768.PrivateKey::fromSeed, MlKem768.PublicKey::fromBytes)
+    measureMlKem("ML-KEM-1024", MlKem1024.PrivateKey::fromSeed, MlKem1024.PublicKey::fromBytes)
+}
+
+private fun <K : MlKemPublicKey> measureMlKem(
+    name: String,
+    privateKeyOf: (seed: ByteArray) -> MlKemPrivateKey<K>,
+    publicKeyOf: (bytes: ByteArray) -> K,
+) {
+    val seed = ByteArray(64) { (7 * it + 1).toByte() }
+    measure("$name key pair", operations = 1) { privateKeyOf(seed).publicKey.toBytes()[0].toInt() }
+
+    // A key object stores what its first use computes. So each function has two lines.
+    val privateKey = privateKeyOf(seed)
+    val publicKey = privateKey.publicKey
+    val bytes = publicKey.toBytes()
+    measure("$name encapsulate", operations = 1) { publicKeyOf(bytes).encapsulate().sharedSecret[0].toInt() }
+    measure("$name encapsulate again", operations = 1) { publicKey.encapsulate().sharedSecret[0].toInt() }
+    val ciphertext = publicKey.encapsulate().ciphertext
+    measure("$name decapsulate", operations = 1) { privateKeyOf(seed).decapsulate(ciphertext)[0].toInt() }
+    measure("$name decapsulate again", operations = 1) { privateKey.decapsulate(ciphertext)[0].toInt() }
 }
 
 private fun measureHash(name: String, hash: (message: ByteArray) -> ByteArray) {

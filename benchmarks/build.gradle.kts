@@ -41,6 +41,7 @@ kotlin {
                 implementation(project(":ciphers"))
                 implementation(project(":core"))
                 implementation(project(":hashes"))
+                implementation(project(":pq"))
             }
         }
     }

@@ -11,6 +11,7 @@ kotlin {
             api(project(":hashes"))
             api(project(":curves"))
             api(project(":ciphers"))
+            api(project(":pq"))
         }
     }
 }

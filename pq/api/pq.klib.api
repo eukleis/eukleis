@@ -1,0 +1,76 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, linuxArm64, linuxX64, macosArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.eukleis:pq>
+abstract class <#A: dev.eukleis.pq/MlKemPublicKey> dev.eukleis.pq/MlKemPrivateKey { // dev.eukleis.pq/MlKemPrivateKey|null[0]
+    final val publicKey // dev.eukleis.pq/MlKemPrivateKey.publicKey|{}publicKey[0]
+        final fun <get-publicKey>(): #A // dev.eukleis.pq/MlKemPrivateKey.publicKey.<get-publicKey>|<get-publicKey>(){}[0]
+
+    final fun decapsulate(kotlin/ByteArray): kotlin/ByteArray // dev.eukleis.pq/MlKemPrivateKey.decapsulate|decapsulate(kotlin.ByteArray){}[0]
+    final fun toSeed(): kotlin/ByteArray // dev.eukleis.pq/MlKemPrivateKey.toSeed|toSeed(){}[0]
+    final fun toString(): kotlin/String // dev.eukleis.pq/MlKemPrivateKey.toString|toString(){}[0]
+}
+
+abstract class dev.eukleis.pq/MlKemPublicKey { // dev.eukleis.pq/MlKemPublicKey|null[0]
+    final fun encapsulate(): dev.eukleis.pq/Encapsulation // dev.eukleis.pq/MlKemPublicKey.encapsulate|encapsulate(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.eukleis.pq/MlKemPublicKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.eukleis.pq/MlKemPublicKey.hashCode|hashCode(){}[0]
+    final fun toBytes(): kotlin/ByteArray // dev.eukleis.pq/MlKemPublicKey.toBytes|toBytes(){}[0]
+    final fun toString(): kotlin/String // dev.eukleis.pq/MlKemPublicKey.toString|toString(){}[0]
+}
+
+final class dev.eukleis.pq/Encapsulation { // dev.eukleis.pq/Encapsulation|null[0]
+    final val ciphertext // dev.eukleis.pq/Encapsulation.ciphertext|{}ciphertext[0]
+        final fun <get-ciphertext>(): kotlin/ByteArray // dev.eukleis.pq/Encapsulation.ciphertext.<get-ciphertext>|<get-ciphertext>(){}[0]
+    final val sharedSecret // dev.eukleis.pq/Encapsulation.sharedSecret|{}sharedSecret[0]
+        final fun <get-sharedSecret>(): kotlin/ByteArray // dev.eukleis.pq/Encapsulation.sharedSecret.<get-sharedSecret>|<get-sharedSecret>(){}[0]
+}
+
+final object dev.eukleis.pq/MlKem1024 { // dev.eukleis.pq/MlKem1024|null[0]
+    final class PrivateKey : dev.eukleis.pq/MlKemPrivateKey<dev.eukleis.pq/MlKem1024.PublicKey> { // dev.eukleis.pq/MlKem1024.PrivateKey|null[0]
+        final object Companion { // dev.eukleis.pq/MlKem1024.PrivateKey.Companion|null[0]
+            final fun fromSeed(kotlin/ByteArray): dev.eukleis.pq/MlKem1024.PrivateKey // dev.eukleis.pq/MlKem1024.PrivateKey.Companion.fromSeed|fromSeed(kotlin.ByteArray){}[0]
+            final fun generate(): dev.eukleis.pq/MlKem1024.PrivateKey // dev.eukleis.pq/MlKem1024.PrivateKey.Companion.generate|generate(){}[0]
+        }
+    }
+
+    final class PublicKey : dev.eukleis.pq/MlKemPublicKey { // dev.eukleis.pq/MlKem1024.PublicKey|null[0]
+        final object Companion { // dev.eukleis.pq/MlKem1024.PublicKey.Companion|null[0]
+            final fun fromBytes(kotlin/ByteArray): dev.eukleis.pq/MlKem1024.PublicKey // dev.eukleis.pq/MlKem1024.PublicKey.Companion.fromBytes|fromBytes(kotlin.ByteArray){}[0]
+        }
+    }
+}
+
+final object dev.eukleis.pq/MlKem512 { // dev.eukleis.pq/MlKem512|null[0]
+    final class PrivateKey : dev.eukleis.pq/MlKemPrivateKey<dev.eukleis.pq/MlKem512.PublicKey> { // dev.eukleis.pq/MlKem512.PrivateKey|null[0]
+        final object Companion { // dev.eukleis.pq/MlKem512.PrivateKey.Companion|null[0]
+            final fun fromSeed(kotlin/ByteArray): dev.eukleis.pq/MlKem512.PrivateKey // dev.eukleis.pq/MlKem512.PrivateKey.Companion.fromSeed|fromSeed(kotlin.ByteArray){}[0]
+            final fun generate(): dev.eukleis.pq/MlKem512.PrivateKey // dev.eukleis.pq/MlKem512.PrivateKey.Companion.generate|generate(){}[0]
+        }
+    }
+
+    final class PublicKey : dev.eukleis.pq/MlKemPublicKey { // dev.eukleis.pq/MlKem512.PublicKey|null[0]
+        final object Companion { // dev.eukleis.pq/MlKem512.PublicKey.Companion|null[0]
+            final fun fromBytes(kotlin/ByteArray): dev.eukleis.pq/MlKem512.PublicKey // dev.eukleis.pq/MlKem512.PublicKey.Companion.fromBytes|fromBytes(kotlin.ByteArray){}[0]
+        }
+    }
+}
+
+final object dev.eukleis.pq/MlKem768 { // dev.eukleis.pq/MlKem768|null[0]
+    final class PrivateKey : dev.eukleis.pq/MlKemPrivateKey<dev.eukleis.pq/MlKem768.PublicKey> { // dev.eukleis.pq/MlKem768.PrivateKey|null[0]
+        final object Companion { // dev.eukleis.pq/MlKem768.PrivateKey.Companion|null[0]
+            final fun fromSeed(kotlin/ByteArray): dev.eukleis.pq/MlKem768.PrivateKey // dev.eukleis.pq/MlKem768.PrivateKey.Companion.fromSeed|fromSeed(kotlin.ByteArray){}[0]
+            final fun generate(): dev.eukleis.pq/MlKem768.PrivateKey // dev.eukleis.pq/MlKem768.PrivateKey.Companion.generate|generate(){}[0]
+        }
+    }
+
+    final class PublicKey : dev.eukleis.pq/MlKemPublicKey { // dev.eukleis.pq/MlKem768.PublicKey|null[0]
+        final object Companion { // dev.eukleis.pq/MlKem768.PublicKey.Companion|null[0]
+            final fun fromBytes(kotlin/ByteArray): dev.eukleis.pq/MlKem768.PublicKey // dev.eukleis.pq/MlKem768.PublicKey.Companion.fromBytes|fromBytes(kotlin.ByteArray){}[0]
+        }
+    }
+}
