@@ -1,4 +1,4 @@
-@file:OptIn(InternalEukleisApi::class)
+@file:OptIn(InternalEukleisApi::class, ExperimentalNativeApi::class)
 
 package dev.eukleis.constanttime
 
@@ -36,7 +36,9 @@ import dev.eukleis.curves.weierstrass.sharedSecret
 import dev.eukleis.curves.weierstrass.signDigest
 import dev.eukleis.hashes.hkdfSha256
 import dev.eukleis.hashes.hmacSha256
-import dev.eukleis.hashes.sha256
+import dev.eukleis.hashes.sha2.BlockwiseSha256
+import dev.eukleis.hashes.sha2.HardwareSha256
+import dev.eukleis.hashes.sha2.hardwareSha256
 import dev.eukleis.hashes.sha3_256
 import dev.eukleis.hashes.sha512
 import dev.eukleis.hashes.shake128
@@ -45,6 +47,7 @@ import dev.eukleis.pq.mlkem.DecapsulationKey
 import dev.eukleis.pq.mlkem.EncapsulationKey
 import dev.eukleis.pq.mlkem.ParameterSet
 import dev.eukleis.pq.mlkem.generateKey
+import kotlin.experimental.ExperimentalNativeApi
 
 private val key = ByteArray(32) { (7 * it + 90).toByte() }
 private val otherKey = ByteArray(32) { (5 * it + 40).toByte() }
@@ -83,7 +86,15 @@ internal val cases: Map<String, () -> ByteArray> = buildMap {
     put("bytesToHex") { bytesToHex(secret(key)).let { hex -> ByteArray(hex.length) { hex[it].code.toByte() } } }
     put("hexToBytes") { hexToBytes(bytesToHex(secret(key))) }
 
-    put("sha256") { sha256(secret(message)) }
+    // sha256 uses only one of these on a computer.
+    put("sha256-kotlin") { blockwiseSha256(secret(message), hardware = null) }
+    // Valgrind does not know the SHA instructions of x64, and says so to a program that asks for them.
+    // sha256 and the cases of HMAC run the Kotlin code there.
+    if (Platform.cpuArchitecture == CpuArchitecture.ARM64) {
+        val hardware = checkNotNull(hardwareSha256) { "this processor has no SHA instructions" }
+        put("sha256-instructions") { blockwiseSha256(secret(message), hardware) }
+        put("sha256-instructions-oneCall") { hardware.digest(secret(message)) }
+    }
     put("hmacSha256") { hmacSha256(secret(key), message) }
     // HMAC hashes a key of more than 64 bytes first.
     put("hmacSha256-longKey") { hmacSha256(secret(message), message) }
@@ -188,6 +199,12 @@ private fun MutableMap<String, () -> ByteArray>.putMlKem(name: String, parameter
 }
 
 private fun bytesOf(numbers: ShortArray) = ByteArray(2 * numbers.size) { (numbers[it / 2].toInt() shr (8 * (it % 2))).toByte() }
+
+private fun blockwiseSha256(message: ByteArray, hardware: HardwareSha256?): ByteArray =
+    BlockwiseSha256(hardware).run {
+        update(message, 0, message.size)
+        digest()
+    }
 
 /** A copy of entry [number] of [table]. It reads all entries. */
 private fun readEntry(table: Array<IntArray>, number: Int): IntArray {

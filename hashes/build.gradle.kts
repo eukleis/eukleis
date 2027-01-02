@@ -3,9 +3,10 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 plugins {
     id("eukleis.library")
     id("eukleis.vectors")
+    id("eukleis.android-tests")
 }
 
-description = "SHA-256, SHA-512, SHA-3, SHAKE, Keccak-256, HMAC-SHA256 and HKDF-SHA256 in pure Kotlin"
+description = "SHA-256, SHA-512, SHA-3, SHAKE, Keccak-256, HMAC-SHA256 and HKDF-SHA256 in Kotlin, with the SHA-256 instructions of the processor where possible"
 
 testVectors {
     rsp("sha256ShortMsg", "nist-cavp/SHA256ShortMsg.rsp")
@@ -45,6 +46,14 @@ kotlin {
         }
     }
 
+    // The C code in src/nativeInterop/cinterop, which uses the SHA-256 instructions of the processor.
+    // sha256.def has the functions that Kotlin calls.
+    for (target in listOf(linuxX64(), linuxArm64(), macosArm64(), iosArm64(), iosSimulatorArm64())) {
+        target.compilations.getByName("main").cinterops.create("sha256") {
+            includeDirs("src/nativeInterop/cinterop")
+        }
+    }
+
     compilerOptions {
         // Without it, the compiler warns that an expected class is a Beta feature. KeccakState is one.
         freeCompilerArgs.add("-Xexpect-actual-classes")
@@ -58,6 +67,10 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(project(":testkit"))
+        }
+        jvmTest.dependencies {
+            // It has the SHA-256 that Android has as part of the system.
+            implementation(libs.conscrypt)
         }
     }
 }

@@ -7,7 +7,9 @@ import kotlin.test.assertEquals
 
 class HmacSha256ClearingTest {
     private val hmac = HmacSha256(ByteArray(32) { 7 })
-    private val hashes = listOf("inner", "outer").associateWith { privateField(hmac, it) }
+
+    // The fields are those of BlockwiseSha256. The SHA-256 of the JDK could keep the block with the key.
+    private val hashes = listOf("inner", "outer").associateWith { privateField(privateField(hmac, it), "algorithm") }
 
     @Test
     fun theConstructorLeavesOnlyTheStateOfTheTwoHashes() {

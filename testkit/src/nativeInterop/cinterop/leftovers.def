@@ -1,4 +1,4 @@
-package = dev.eukleis.ciphers.leftovers
+package = dev.eukleis.testkit.leftovers
 # Leaves out everything that the headers below declare.
 headerFilter = none
 ---

@@ -68,21 +68,52 @@ SHAKE128 and SHAKE256 have an output of any length. The number is the security s
 
 HKDF does not make a password hard to guess. A password needs a password hash, and Eukleis has none.
 
+## Which code computes SHA-256
+
+Many processors have instructions for SHA-256. `sha256` and `Sha256` use them where they can:
+
+- **macOS, iOS and Linux:** C code of Eukleis uses the instructions. On Linux, a processor without them gets the Kotlin code.
+- **JVM:** `java.security.MessageDigest` of the JDK computes the digest. HotSpot, the usual JVM, uses the instructions for it. Eukleis takes the code from the provider `SUN`, and not from a provider that the application installed.
+- **Android 11 and later:** `MessageDigest` of the system computes the digest when the message has 1 KiB or more. For an object of `Sha256`, the first part that is not empty decides, because the object does not know how much follows. A call of the system takes longer than the Kotlin code takes for a few hundred bytes.
+- **Android 10 and earlier, JS and Wasm:** Kotlin code.
+
+The digests are the same everywhere.
+
+**HMAC-SHA256 and HKDF-SHA256 never use `MessageDigest`.** Its object can keep the last block of 64 bytes in memory, and in HMAC that block can be the key. So both stay on Kotlin code on the JVM and on Android. On macOS, iOS and Linux they use the instructions.
+
+The other functions of this page are Kotlin code on every target.
+
 ## Speed
 
-On the JVM, `java.security.MessageDigest` is several times faster than `sha256`. The JDK uses the SHA-256 instructions of the processor, and Kotlin code has no access to them. Both give the same digest.
+`sha256` on an Apple M5 Pro, a virtual Apple M1, an Intel Xeon at 2.10 GHz and an Arm Neoverse N2, next to the Kotlin code that runs without the instructions:
 
-| Measured on an Apple M5 Pro with JDK 21 | 256 KiB | 32 bytes |
-|---|---|---|
-| `sha256` | 440 MB/s | 164 ns |
-| `MessageDigest` | about 3,000 MB/s | 41 ns |
-| `MessageDigest` with those instructions switched off | 395 MB/s | 219 ns |
+| | 256 KiB | 1 KiB | 32 bytes |
+|---|---|---|---|
+| macOS on the M5 Pro, SHA-256 instructions | 3,300 MB/s | 398 ns | 90 ns |
+| macOS on the M5 Pro, Kotlin code | 470 MB/s | 2,410 ns | 215 ns |
+| JVM on the M5 Pro, with JDK 21 | 3,260 MB/s | 334 ns | 41 ns |
+| JVM on the M5 Pro, Kotlin code | 440 MB/s | 2,500 ns | 171 ns |
+| macOS on the M1, SHA-256 instructions | 2,070 MB/s | 630 ns | 134 ns |
+| macOS on the M1, Kotlin code | 260 MB/s | 4,150 ns | 356 ns |
+| Linux x64, SHA-256 instructions | 1,520 MB/s | 850 ns | 174 ns |
+| Linux x64, Kotlin code | 180 MB/s | 6,220 ns | 497 ns |
+| Linux arm64, SHA-256 instructions | 1,750 MB/s | 820 ns | 245 ns |
+| Linux arm64, Kotlin code | 130 MB/s | 8,410 ns | 734 ns |
+| JVM on the Xeon, with JDK 21 | 1,490 MB/s | 790 ns | 110 ns |
+| JVM on the Xeon, Kotlin code | 170 MB/s | 6,340 ns | 415 ns |
+| Android 17 on the Neoverse | 2,160 MB/s | 940 ns | 403 ns |
+| Android 17, Kotlin code | 220 MB/s | 5,090 ns | 395 ns |
 
-If you hash large data on the JVM, use `MessageDigest`.
+The speed on iOS and on a phone with Android is not measured yet. The runtime of Android 17 ran on a server here, without a phone. Android 11 and 15 reach about the same speed for 256 KiB.
 
-On an Apple M5 Pro, `sha512` and `sha3_256` hash 16 KiB faster than `sha256` does on the JVM, macOS and Wasm, and slower on JS. JavaScript has no fast numbers of 64 bits, and both functions compute with those. `keccak256` does the same work as `sha3_256`.
+- **An object of `Sha256` takes longer on native targets.** On Linux x64 it needs 293 ns for 32 bytes, and `sha256` needs 174 ns. So call `sha256` when you have the whole message.
+- **The first digest of a program takes longer on the JVM**, because the JDK has to load its providers. On the Xeon it takes about 34 ms, and took 13 ms with the Kotlin code.
+- **On a processor without the instructions**, the JDK is about as fast as the Kotlin code.
+- **HMAC-SHA256 gains less.** For a message of 32 bytes it is 1.4 to 1.8 times as fast with the instructions, and it has them on native targets only.
 
-For 32 bytes, `sha256` is the fastest of the three on all four. Each function computes one block for such a message, and the block of `sha256` takes the least time.
+With the instructions, `sha256` is also faster than `sha512` and `sha3_256`. For 16 KiB on Linux x64, they reach 1,470, 260 and 290 MB/s.
+
+Without them, it depends on the size. On an Apple M5 Pro, `sha512` and `sha3_256` hash 16 KiB faster than `sha256` does on Wasm, and slower on JS. JavaScript has no fast numbers of 64 bits, and both functions compute with those. For 32 bytes, `sha256` is the fastest of the three on both. Each function computes one block for such a message, and the block of `sha256` takes the least time. `keccak256` does the same work as `sha3_256`.
 
 | Measured on an Apple M5 Pro | `sha512`, 16 KiB | `sha512`, 64 bytes | `sha3_256`, 16 KiB | `sha3_256`, 64 bytes |
 |---|---|---|---|---|
@@ -91,4 +122,4 @@ For 32 bytes, `sha256` is the fastest of the three on all four. Each function co
 | Wasm, with Node.js 24 | 470 MB/s | 418 ns | 650 MB/s | 388 ns |
 | JS, with Node.js 24 | 200 MB/s | 1,000 ns | 270 MB/s | 1,010 ns |
 
-`MessageDigest` has both functions too. It reaches 1,900 MB/s and 78 ns for SHA-512, and 1,100 MB/s and 128 ns for SHA3-256. It has no Keccak-256.
+`MessageDigest` has SHA-512 and SHA3-256 too. On the M5 Pro with JDK 21, it reaches 1,900 MB/s and 78 ns for SHA-512, and 1,100 MB/s and 128 ns for SHA3-256. `sha512` and `sha3_256` do not use it. If you hash large data with them on the JVM, use `MessageDigest`. It has no Keccak-256.

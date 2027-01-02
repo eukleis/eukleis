@@ -51,7 +51,7 @@ class DeclaredExceptionsTest {
                 "HmacSha256.update(byte[], int) throws IllegalStateException, IndexOutOfBoundsException",
                 "HmacSha256.update(byte[], int, int) throws IllegalStateException, IndexOutOfBoundsException",
                 "Keccak256()",
-                // An internal constructor is public in the class file. Kotlin code cannot call it.
+                // An internal constructor is public in the class file, here and below. Kotlin code cannot call it.
                 "KeccakHash(Sponge, int, Function1)",
                 "KeccakHash.copy() throws IllegalStateException",
                 "KeccakHash.digest() throws IllegalStateException",
@@ -59,6 +59,7 @@ class DeclaredExceptionsTest {
                 "KeccakHash.update(byte[], int) throws IllegalStateException, IndexOutOfBoundsException",
                 "KeccakHash.update(byte[], int, int) throws IllegalStateException, IndexOutOfBoundsException",
                 "Sha256()",
+                "Sha256(Sha256Algorithm)",
                 "Sha256.copy() throws IllegalStateException",
                 "Sha256.digest() throws IllegalStateException",
                 "Sha256.update(byte[]) throws IllegalStateException",

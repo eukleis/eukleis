@@ -24,7 +24,7 @@ A secret is a private key, the key of a cipher or of HMAC, the nonce of a signat
 Tests of results do not notice when code breaks one of the first two rules or stops overwriting a secret. So add these for new code:
 
 - a case in `Cases.kt` of the `constanttime` module, for the [check of the machine code](building.md#secrets-in-the-machine-code)
-- a clearing test. On the JVM, it reads the private fields with `nonZeroElements` of `testkit`, as `Sha256ClearingTest` does. A class that exists only for JS needs its own test there, as `KeccakStateClearingTest` in `hashes`. A secret in a local variable of a function needs another way. `HeapDump` of `testkit` finds the arrays that a function left on the heap of the JVM. In the tests of `curves`, `RecordingCurve` keeps the numbers that a function makes. For C code, add the function to the two tests that [What the C code clears](building.md#what-the-c-code-clears) names.
+- a clearing test. On the JVM, it reads the private fields with `nonZeroElements` of `testkit`, as `BlockwiseSha256ClearingTest` does. A class that exists only for JS needs its own test there, as `KeccakStateClearingTest` in `hashes`. A secret in a local variable of a function needs another way. `HeapDump` of `testkit` finds the arrays that a function left on the heap of the JVM. In the tests of `curves`, `RecordingCurve` keeps the numbers that a function makes. For C code, add the function to the tests that [What the C code clears](building.md#what-the-c-code-clears) names.
 
 ## Which exceptions a function declares
 

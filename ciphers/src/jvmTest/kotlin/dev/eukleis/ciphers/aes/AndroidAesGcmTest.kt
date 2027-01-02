@@ -1,3 +1,5 @@
+@file:OptIn(InternalEukleisApi::class)
+
 package dev.eukleis.ciphers.aes
 
 import dev.eukleis.ciphers.Aead
@@ -7,6 +9,8 @@ import dev.eukleis.ciphers.TAG_SIZE
 import dev.eukleis.ciphers.aesGcm
 import dev.eukleis.ciphers.decrypted
 import dev.eukleis.ciphers.encrypted
+import dev.eukleis.core.InternalEukleisApi
+import dev.eukleis.core.androidVersion
 import dev.eukleis.testkit.HeapDump
 import java.security.AlgorithmParameters
 import java.security.Key
