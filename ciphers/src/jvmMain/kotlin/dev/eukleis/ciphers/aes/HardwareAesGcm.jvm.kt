@@ -1,6 +1,10 @@
+@file:OptIn(InternalEukleisApi::class)
+
 package dev.eukleis.ciphers.aes
 
 import dev.eukleis.ciphers.AeadAlgorithm
+import dev.eukleis.core.InternalEukleisApi
+import dev.eukleis.core.androidVersion
 import java.security.Provider
 import java.security.Security
 
@@ -37,13 +41,6 @@ internal fun sizesForAndroid(version: Int?): IntRange =
 
 /** Whether the cipher of Android first copies each message to a buffer, as it does up to Android 15. */
 internal fun isBufferedOnAndroid(version: Int?): Boolean = version != null && version < ANDROID_16
-
-/** The API level of Android, or null on another JVM. Both use the same class files. */
-internal fun androidVersion(): Int? = try {
-    Class.forName("android.os.Build\$VERSION").getField("SDK_INT").getInt(null)
-} catch (_: ReflectiveOperationException) {
-    null
-}
 
 private const val ANDROID_11 = 30
 private const val ANDROID_16 = 36

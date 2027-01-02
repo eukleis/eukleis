@@ -2,13 +2,13 @@
 
 package dev.eukleis.ciphers.aes
 
-import dev.eukleis.ciphers.Buffer
 import dev.eukleis.ciphers.internal.aes.EUKLEIS_AES_GCM_KEY_SIZE
 import dev.eukleis.ciphers.internal.aes.eukleis_aes_gcm_add_key_stream
 import dev.eukleis.ciphers.internal.aes.eukleis_aes_gcm_make_key
 import dev.eukleis.ciphers.internal.aes.eukleis_aes_gcm_make_tag
-import dev.eukleis.ciphers.leftoversOf
-import dev.eukleis.ciphers.noLeftovers
+import dev.eukleis.testkit.Buffer
+import dev.eukleis.testkit.leftoversOf
+import dev.eukleis.testkit.noLeftovers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.cinterop.ExperimentalForeignApi

@@ -1,0 +1,20 @@
+package = dev.eukleis.hashes.internal.sha256
+headers = sha256.h
+# Kotlin sees only what this file declares below, and nothing from a header. Users of the library can
+# call these functions too, so each one that gets a message ends with clear_stack.
+headerFilter = none
+---
+/* Whether this processor has the instructions. Without them, the functions below end the program. */
+static int32_t eukleis_sha256_is_available(void) { return has_instructions(); }
+
+/* Adds blocks of 64 bytes to state, which has the 8 words of section 6.2 of FIPS 180-4. The first block starts at data + offset. */
+static void eukleis_sha256_compress(void *state, const void *data, int32_t offset, int32_t blocks) {
+    compress(state, (const uint8_t *)data + offset, blocks);
+    clear_stack();
+}
+
+/* Writes the digest of data, 32 bytes, to result. One call from Kotlin takes less time than several. */
+static void eukleis_sha256_digest(const void *data, int32_t size, void *result) {
+    digest(data, size, result);
+    clear_stack();
+}

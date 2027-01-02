@@ -39,10 +39,10 @@ The table says how the rest was checked. Only the check for Linux runs again aft
 | Target | Check |
 |---|---|
 | Linux on x64 and arm64 | CI runs the code that handles secrets under Valgrind, which reports [each branch and address that depends on them](docs/building.md#secrets-in-the-machine-code) |
-| macOS | The machine code was checked for signing with ECDSA, Schnorr and Ed25519, for the multiplication of points, for X25519, and for the Kotlin code of AES |
+| macOS | The machine code was checked for signing with ECDSA, Schnorr and Ed25519, for the multiplication of points, for X25519, for the Kotlin code of AES, and for the C code of SHA-256 |
 | iOS | None of its own. The code comes from the same compiler as that for macOS |
-| JVM | The machine code that HotSpot makes was checked, with JDK 17 and 21 on arm64. [Times were measured](docs/building.md#secrets-in-the-time-of-a-call) with JDK 21 |
-| Android | None for the Kotlin code. Android compiles the same class files with a compiler of its own. From Android 11 on, `Aes256Gcm` calls [the cipher of the system](docs/ciphers.md#the-cipher-of-android). Only the part of its source code that chooses between tables and other code was read |
+| JVM | The machine code that HotSpot makes was checked, with JDK 17 and 21 on arm64. [Times were measured](docs/building.md#secrets-in-the-time-of-a-call) with JDK 21. After that, `Sha256` began to call [the SHA-256 of the JDK](docs/hashes.md#which-code-computes-sha-256). Times were measured again with it, on x64, and its machine code was not checked |
+| Android | None for the Kotlin code. Android compiles the same class files with a compiler of its own. From Android 11 on, `Aes256Gcm` calls [the cipher of the system](docs/ciphers.md#the-cipher-of-android). Only the part of its source code that chooses between tables and other code was read. `Sha256` calls [the SHA-256 of the system](docs/hashes.md#which-code-computes-sha-256), which was not checked |
 | Wasm | The machine code that V8 makes was checked, on arm64 |
 | JS | The machine code that V8 makes was checked, on arm64. It has branches that depend on secrets |
 
@@ -57,8 +57,9 @@ The table says how the rest was checked. Only the check for Linux runs again aft
 - **A key stays in memory as long as its object**, such as a `PrivateKey` or a cipher. No function overwrites it. Once nothing uses the object, the key still stays until the memory is used again.
 - **Arrays that a function returns are yours**, such as a shared secret or a decrypted message. So are the arrays that you pass. Eukleis does not overwrite them. Nobody can overwrite a `String`, such as a key in hex from `bytesToHex`.
 - **In two rare cases, a function leaves a copy.** One is a number that it refuses as a private key or a nonce because it is too large. The other is a call of `bytesToHex` that finds no memory for its result.
-- **Copies can stay on the stack and in registers.** Kotlin code cannot overwrite those. The C code of the ciphers on native targets [does](docs/building.md#what-the-c-code-clears).
+- **Copies can stay on the stack and in registers.** Kotlin code cannot overwrite those. The C code of the ciphers and of SHA-256 on native targets [does](docs/building.md#what-the-c-code-clears).
 - **The cipher of Android makes its own copies**, of the key and of messages, and Eukleis cannot overwrite them. From Android 11 on, `Aes256Gcm` calls that cipher for [most messages of 512 bytes or more](docs/ciphers.md#the-cipher-of-android). The copies stay until the memory is used again.
+- **The SHA-256 of the JDK and the one of Android can keep a part of the message**, if you never call `digest()` on an object of `Sha256`. After `digest()`, Eukleis resets the object of the platform. According to its source code, the JDK overwrites the message then, from version 11.0.2 on. The one of Android overwrites it at the end of the digest. Only its current source code was read. `signSchnorr` passes the private key, XOR a mask, to the SHA-256 of the JDK, and always calls `digest()`. HMAC-SHA256 and HKDF-SHA256 [do not use these two](docs/hashes.md#which-code-computes-sha-256).
 - **A garbage collector can move an array** and leave the old copy behind.
 
 ### Nonces

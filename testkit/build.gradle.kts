@@ -27,3 +27,10 @@ testVectors {
         file = layout.projectDirectory.file("src/commonTest/vectors/flag-lists.json")
     }
 }
+
+kotlin {
+    // leftovers.def in src/nativeInterop/cinterop reads what C code leaves on the stack and in registers.
+    for (target in listOf(linuxX64(), linuxArm64(), macosArm64(), iosArm64(), iosSimulatorArm64())) {
+        target.compilations.getByName("main").cinterops.create("leftovers")
+    }
+}

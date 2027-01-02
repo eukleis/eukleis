@@ -1,11 +1,11 @@
 @file:OptIn(ExperimentalForeignApi::class, NativeRuntimeApi::class)
 
-package dev.eukleis.ciphers
+package dev.eukleis.testkit
 
-import dev.eukleis.ciphers.leftovers.EUKLEIS_REGISTERS_SIZE
-import dev.eukleis.ciphers.leftovers.EUKLEIS_STACK_SIZE
-import dev.eukleis.ciphers.leftovers.eukleis_clear_leftovers
-import dev.eukleis.ciphers.leftovers.eukleis_read_leftovers
+import dev.eukleis.testkit.leftovers.EUKLEIS_REGISTERS_SIZE
+import dev.eukleis.testkit.leftovers.EUKLEIS_STACK_SIZE
+import dev.eukleis.testkit.leftovers.eukleis_clear_leftovers
+import dev.eukleis.testkit.leftovers.eukleis_read_leftovers
 import kotlin.native.runtime.GC
 import kotlin.native.runtime.NativeRuntimeApi
 import kotlin.random.Random
@@ -19,17 +19,17 @@ import kotlinx.cinterop.pin
  * Where a C function has left bytes that depend on a secret. Each number is a block of 16 bytes: of
  * the vector registers in their order, or of the stack, counted from the caller of the function.
  */
-internal data class Leftovers(val registers: Set<Int>, val stack: Set<Int>)
+public data class Leftovers(val registers: Set<Int>, val stack: Set<Int>)
 
-internal val noLeftovers = Leftovers(emptySet(), emptySet())
+public val noLeftovers: Leftovers = Leftovers(emptySet(), emptySet())
 
 /**
  * An array whose address is ready before the call of a C function. `refTo` would make a new object
  * in each call, and the address of that object would be left on the stack.
  */
-internal class Buffer(size: Int) {
-    val bytes = ByteArray(size)
-    val start: CPointer<ByteVar> = bytes.pin().addressOf(0)
+public class Buffer(size: Int) {
+    public val bytes: ByteArray = ByteArray(size)
+    public val start: CPointer<ByteVar> = bytes.pin().addressOf(0)
 }
 
 private const val RUNS = 16
@@ -38,7 +38,7 @@ private const val RUNS = 16
  * Calls [function] [RUNS] times, with new random bytes in [secrets] each time, and compares what the
  * calls leave. [function] must do the same with each secret, and must not make an object.
  */
-internal fun leftoversOf(vararg secrets: Buffer, function: () -> Unit): Leftovers {
+public fun leftoversOf(vararg secrets: Buffer, function: () -> Unit): Leftovers {
     val random = Random(1)
     val registers = Buffer(EUKLEIS_REGISTERS_SIZE)
     val stack = Buffer(EUKLEIS_STACK_SIZE)

@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 plugins {
     id("eukleis.library")
     id("eukleis.vectors")
+    id("eukleis.android-tests")
 }
 
 description = "AES-256-GCM, ChaCha20-Poly1305 and XChaCha20-Poly1305 in Kotlin, with the AES instructions and the vectors of the processor on native targets"
@@ -68,19 +69,17 @@ kotlin {
     }
 
     // The C code in src/nativeInterop/cinterop: aes.h uses the AES instructions of the processor, and
-    // chacha.h its vectors. A .def file has the functions that Kotlin calls. Those in
-    // src/nativeTest/cinterop are for tests only.
+    // chacha.h its vectors. A .def file has the functions that Kotlin calls. The one in
+    // src/nativeTest/cinterop is for tests only.
     for (target in listOf(linuxX64(), linuxArm64(), macosArm64(), iosArm64(), iosSimulatorArm64())) {
         for (name in listOf("aes", "chacha")) {
             target.compilations.getByName("main").cinterops.create(name) {
                 includeDirs("src/nativeInterop/cinterop")
             }
         }
-        for (name in listOf("leftovers", "poly1305")) {
-            target.compilations.getByName("test").cinterops.create(name) {
-                definitionFile = layout.projectDirectory.file("src/nativeTest/cinterop/$name.def")
-                includeDirs("src/nativeInterop/cinterop")
-            }
+        target.compilations.getByName("test").cinterops.create("poly1305") {
+            definitionFile = layout.projectDirectory.file("src/nativeTest/cinterop/poly1305.def")
+            includeDirs("src/nativeInterop/cinterop")
         }
     }
 
@@ -103,18 +102,4 @@ kotlin {
             implementation(libs.conscrypt)
         }
     }
-}
-
-// The classes of the JVM tests and all that they call, in one file. test-on-android.sh runs them on
-// Android, which has its own Conscrypt.
-tasks.register<Zip>("androidTestClasses") {
-    val tests = kotlin.jvm().compilations.getByName("test")
-    val classes = files(tests.output.allOutputs, tests.runtimeDependencyFiles)
-    dependsOn(classes)
-    from({ classes.map { if (it.isFile) zipTree(it) else it } })
-    include("**/*.class")
-    exclude("org/conscrypt/**", "META-INF/**")
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    destinationDirectory = layout.buildDirectory.dir("android")
-    archiveFileName = "classes.jar"
 }

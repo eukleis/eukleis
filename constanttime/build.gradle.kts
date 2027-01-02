@@ -11,25 +11,27 @@ apply(plugin = "eukleis.detekt")
 
 description = "Runs the code that handles secrets, for a check with Valgrind. Not published."
 
-// The arithmetic of curves is internal, and so are the versions of each cipher in ciphers, and the
-// functions of pq that take the random bytes as an argument. Only code of the same module can call
-// them. So this module compiles a copy of the sources of these modules in place of a dependency on
-// them.
+// The arithmetic of curves is internal. So are the versions of SHA-256 in hashes and of each cipher in
+// ciphers, and the functions of pq that take the random bytes as an argument. Only code of the same
+// module can call them. So this module compiles a copy of the sources of these modules in place of a
+// dependency on them.
+val copiedModules = listOf("hashes", "ciphers", "curves", "pq")
 val copyCommonSources = tasks.register<Sync>("copyCommonSources") {
     val root = isolated.rootProject.projectDirectory
-    from(listOf("ciphers", "curves", "pq").map { root.dir("$it/src/commonMain/kotlin") })
+    from(copiedModules.map { root.dir("$it/src/commonMain/kotlin") })
     into(layout.buildDirectory.dir("generated/commonMain/kotlin"))
 }
 val copyLinuxSources = tasks.register<Sync>("copyLinuxSources") {
     val root = isolated.rootProject.projectDirectory
-    from(root.dir("ciphers/src/word64Main/kotlin"), root.dir("ciphers/src/nativeMain/kotlin"))
+    // Not every module has both folders, and a missing one adds nothing.
+    from(copiedModules.flatMap { listOf(root.dir("$it/src/word64Main/kotlin"), root.dir("$it/src/nativeMain/kotlin")) })
     into(layout.buildDirectory.dir("generated/linuxMain/kotlin"))
 }
 
 configure<KotlinMultiplatformExtension> {
     for (target in listOf(linuxX64(), linuxArm64())) {
-        val folder = isolated.rootProject.projectDirectory.dir("ciphers/src/nativeInterop/cinterop")
-        for (name in listOf("aes", "chacha")) {
+        for ((name, module) in mapOf("aes" to "ciphers", "chacha" to "ciphers", "sha256" to "hashes")) {
+            val folder = isolated.rootProject.projectDirectory.dir("$module/src/nativeInterop/cinterop")
             target.compilations.getByName("main").cinterops.create(name) {
                 definitionFile.set(folder.file("$name.def"))
                 includeDirs(folder)
@@ -53,7 +55,6 @@ configure<KotlinMultiplatformExtension> {
         kotlin.srcDir(copyCommonSources)
         dependencies {
             implementation(project(":core"))
-            implementation(project(":hashes"))
         }
     }
     // The Kotlin plugin makes this source set after it has read this script.

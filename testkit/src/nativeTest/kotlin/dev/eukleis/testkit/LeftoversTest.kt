@@ -1,8 +1,8 @@
 @file:OptIn(ExperimentalForeignApi::class)
 
-package dev.eukleis.ciphers
+package dev.eukleis.testkit
 
-import dev.eukleis.ciphers.leftovers.eukleis_leave_secret
+import dev.eukleis.testkit.leftovers.eukleis_leave_secret
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

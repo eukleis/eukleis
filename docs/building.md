@@ -57,6 +57,8 @@ constanttime/check.sh constanttime/build/bin/linuxX64/releaseExecutable/constant
 
 `Aes256Gcm` runs C code or Kotlin code, depending on the processor. Each of the two has cases of its own. The cases for the C code need a processor with AES instructions. `ChaCha20Poly1305` has cases for the Kotlin code, and for the C code with and without AVX2.
 
+SHA-256 has cases for its C code only on arm64. Valgrind 3.22 does not know the SHA-256 instructions of x64, and tells the program that the processor has none. So `sha256`, HMAC and HKDF run the Kotlin code under Valgrind on x64. The C code for x64 was read once as machine code: its branches depend on the length of the message, and on nothing else.
+
 The check covers what the Kotlin/Native compiler makes for Linux, for the inputs of the cases. It does not notice:
 
 - a branch or an address in the code for the JVM, JS, Wasm and Apple systems
@@ -93,31 +95,31 @@ The processor causes these differences, not a branch or an address in the code. 
 
 ## C code
 
-On native targets, the ciphers call C code in `ciphers/src/nativeInterop/cinterop`. `aes.h` uses the AES instructions of the processor, and `chacha.h` its vectors. Each is one file for x64 and arm64, and the Kotlin/Native compiler builds it. There is nothing else to install.
+On native targets, the ciphers and SHA-256 call C code. `aes.h` and `chacha.h` are in `ciphers/src/nativeInterop/cinterop`, and `sha256.h` is in the same folder of `hashes`. `aes.h` and `sha256.h` use the instructions of the processor for AES and SHA-256, and `chacha.h` its vectors. Each is one file for x64 and arm64, and the Kotlin/Native compiler builds it. There is nothing else to install.
 
-The compiler builds C for Apple targets only on a Mac. So on Linux, `check` leaves out the Apple targets of `ciphers`, `bundle` and `benchmarks`, and takes their public API from the other targets.
+The compiler builds C for Apple targets only on a Mac. So on Linux, `check` leaves out the Apple targets of `hashes`, `ciphers` and `testkit`, and of the modules that depend on them. It takes their public API from the other targets. A published module that has no C code and depends on one with C code needs the line in `curves/gradle.properties` for that.
 
-`aes.def` and `chacha.def` hold the functions that Kotlin calls. Kotlin cannot make a C function `internal`, so a program that uses `ciphers` can call them too. Their packages start with `dev.eukleis.ciphers.internal`, and they can change in every version. The files under `api/` do not list them, so `check` does not notice a new one. Put every other function into a header, where Kotlin does not see it. A function that only tests need goes into a `.def` file in `ciphers/src/nativeTest/cinterop`.
+`aes.def`, `chacha.def` and `sha256.def` hold the functions that Kotlin calls. Kotlin cannot make a C function `internal`, so a program that uses `ciphers` or `hashes` can call them too. Their packages start with `dev.eukleis.ciphers.internal` and `dev.eukleis.hashes.internal`, and they can change in every version. The files under `api/` do not list them, so `check` does not notice a new one. Put every other function into a header, where Kotlin does not see it. A function that only tests need goes into a `.def` file in the folder `src/nativeTest/cinterop` of the module.
 
 ### What the C code clears
 
-The C code leaves copies of secrets on the stack and in the registers of the processor: keys, key stream and text. So each function in `aes.def` and `chacha.def` that gets a secret ends with `clear_stack`. It sets that part of the stack to zero, and every register that a function may change. The size of that part is a number in the code. A new compiler version or a larger function can need more.
+The C code leaves copies of secrets on the stack and in the registers of the processor: keys, key stream, text, and the state of a hash. So each function in the three `.def` files that gets a secret ends with `clear_stack`. It sets that part of the stack to zero, and every register that a function may change. The size of that part is a number in the code. A new compiler version or a larger function can need more.
 
-`HardwareAesGcmClearingTest` and `VectorChaChaPoly1305ClearingTest` notice that. They call each function with several random keys, and compare what it leaves on the stack and in the vector registers. A byte that changes with the key fails the test. The tests run in debug programs, which use more of the stack than release programs. When you add a function that gets a secret, add it to these tests.
+`HardwareAesGcmClearingTest`, `VectorChaChaPoly1305ClearingTest` and `HardwareSha256ClearingTest` notice that. They call each function with several random keys or messages, and compare what it leaves on the stack and in the vector registers. A byte that changes with the key or the message fails the test. `Leftovers.kt` of `testkit` reads these bytes. The tests run in debug programs, which use more of the stack than release programs. When you add a function that gets a secret, add it to these tests.
 
-Kotlin code cannot do this. It overwrites its arrays of keys and key stream after use, but copies can stay on the stack and in registers. On the JVM, JS and Wasm, all code is Kotlin, except that `Aes256Gcm` calls [the cipher of Android](ciphers.md#the-cipher-of-android) for many messages from Android 11 on. On native targets, `hashes` and `curves` are Kotlin, and so are the code around the C functions and `Aes256Gcm` on a processor without AES instructions. On every target, a cipher object keeps its key in memory, and nothing overwrites the key when the object is no longer used.
+Kotlin code cannot do this. It overwrites its arrays of keys and key stream after use, but copies can stay on the stack and in registers. On the JVM, JS and Wasm, all code is Kotlin, with two exceptions. `Aes256Gcm` calls [the cipher of Android](ciphers.md#the-cipher-of-android) for many messages from Android 11 on, and `Sha256` calls [the SHA-256 of the JDK or of Android](hashes.md#which-code-computes-sha-256). On native targets, `curves`, `pq` and the rest of `hashes` are Kotlin. So are the code around the C functions, and `Aes256Gcm` and `Sha256` on a processor without the instructions. On every target, a cipher object keeps its key in memory, and nothing overwrites the key when the object is no longer used.
 
 ## Android
 
-Android apps use the artifact for the JVM. One class runs only there: `AndroidAesGcm`, which calls the cipher of the system from Android 11 on. CI has no Android. So the tests of that class run on the JVM, with [Conscrypt](https://github.com/google/conscrypt). That library is the same cipher, published for the JVM. Only the tests use it.
+Android apps use the artifact for the JVM. From Android 11 on, two classes call the system: `AndroidAesGcm` its cipher, and `MessageDigestSha256` its SHA-256. CI has no Android. So the tests of these classes run on the JVM, with [Conscrypt](https://github.com/google/conscrypt). That library has the same code as the system, published for the JVM. Only the tests use it.
 
-The tests cannot notice two mistakes. One is in `hardwareAesGcm`, which makes the `AndroidAesGcm` objects on Android: it could make none, or make them for the wrong version. The other is a difference between that library and the cipher of a version of Android. So run the tests on Android after a change to this code. Connect a phone or start an emulator, with Android 11 or later:
+The tests cannot notice two mistakes. One is in `hardwareAesGcm` and `platformSha256`, which make the objects of these classes on Android: they could make none, or make them for the wrong version. The other is a difference between that library and the system of a version of Android. So run the tests on Android after a change to this code. Connect a phone or start an emulator, with Android 11 or later:
 
 ```sh
-ANDROID_HOME=<folder of the Android SDK> ciphers/test-on-android.sh
+ANDROID_HOME=<folder of the Android SDK> testkit/test-on-android.sh
 ```
 
-The script runs the tests of `Aes256Gcm` in a process of its own, without an app. Run it on Android 15 or earlier and on Android 16 or later, because long messages take [different ways](ciphers.md#the-cipher-of-android) there. Three tests of `AndroidAesGcmTest` read a heap dump of HotSpot. On Android they end at once, and count as passed.
+The script runs the tests of `Aes256Gcm` and of SHA-256 in a process of its own, without an app. Run it on Android 15 or earlier and on Android 16 or later, because long messages of `Aes256Gcm` take [different ways](ciphers.md#the-cipher-of-android) there. Three tests of `AndroidAesGcmTest` and one of `PlatformSha256Test` read a heap dump of HotSpot. On Android they end at once, and count as passed.
 
 ## API files
 

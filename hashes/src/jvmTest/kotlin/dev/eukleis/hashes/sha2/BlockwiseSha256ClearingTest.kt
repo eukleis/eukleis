@@ -1,14 +1,15 @@
-package dev.eukleis.hashes
+package dev.eukleis.hashes.sha2
 
 import dev.eukleis.testkit.nonZeroElements
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class Sha256ClearingTest {
+class BlockwiseSha256ClearingTest {
     @Test
     fun digestClearsTheStateAndTheMessage() {
         // One whole block, and 36 bytes that stay in the buffer.
-        val hash = Sha256().update(ByteArray(100) { 7 })
+        val hash = BlockwiseSha256()
+        hash.update(ByteArray(100) { 7 }, 0, 100)
         // update has already cleared the words that it derived from the block.
         assertEquals(mapOf("state" to 8, "buffer" to 36, "schedule" to 0), nonZeroElements(hash))
 

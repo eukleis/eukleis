@@ -2,14 +2,14 @@
 
 package dev.eukleis.ciphers.chacha
 
-import dev.eukleis.ciphers.Buffer
 import dev.eukleis.ciphers.decrypted
 import dev.eukleis.ciphers.encrypted
 import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_add_key_stream
 import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_poly1305_encrypt
 import dev.eukleis.ciphers.internal.chacha.eukleis_chacha20_poly1305_make_tag
-import dev.eukleis.ciphers.leftoversOf
-import dev.eukleis.ciphers.noLeftovers
+import dev.eukleis.testkit.Buffer
+import dev.eukleis.testkit.leftoversOf
+import dev.eukleis.testkit.noLeftovers
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

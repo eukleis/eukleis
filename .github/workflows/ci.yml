@@ -94,6 +94,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: enhanced
-      # The Linux job runs everything else, except for iosArm64 of ciphers. That target has no
-      # tests, and Linux cannot compile the C code for it.
-      - run: ./gradlew macosArm64Test iosSimulatorArm64Test :ciphers:compileKotlinIosArm64
+      # The Linux job runs everything else, except for iosArm64 of the modules with C code and of
+      # curves and pq, which need hashes. That target has no tests, and Linux cannot compile the C code
+      # for it.
+      - run: >-
+          ./gradlew macosArm64Test iosSimulatorArm64Test
+          :ciphers:compileKotlinIosArm64 :curves:compileKotlinIosArm64 :pq:compileKotlinIosArm64

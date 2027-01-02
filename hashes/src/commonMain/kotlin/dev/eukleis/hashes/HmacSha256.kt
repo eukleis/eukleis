@@ -4,6 +4,7 @@
 
 package dev.eukleis.hashes
 
+import dev.eukleis.hashes.sha2.BlockwiseSha256
 import kotlin.jvm.JvmMultifileClass
 import kotlin.jvm.JvmName
 import kotlin.jvm.JvmOverloads
@@ -13,6 +14,12 @@ private const val INNER_PAD = 0x36
 
 /** The opad of RFC 2104. */
 private const val OUTER_PAD = 0x5c
+
+/**
+ * An object for bytes that depend on the key. It never uses the SHA-256 of the JDK or of Android, because
+ * either can keep the block with the key in memory.
+ */
+private fun newHash() = Sha256(BlockwiseSha256())
 
 /**
  * The HMAC-SHA256 tag of [message] under [key], which has 32 bytes. RFC 2104 defines HMAC.
@@ -52,10 +59,10 @@ public class HmacSha256 private constructor(
      * Starts a message under [key]. The object does not keep [key] itself, so the caller can
      * overwrite the array afterwards.
      */
-    public constructor(key: ByteArray) : this(Sha256(), Sha256()) {
+    public constructor(key: ByteArray) : this(newHash(), newHash()) {
         val block = ByteArray(Sha256.BLOCK_SIZE)
         if (key.size > block.size) {
-            val keyDigest = sha256(key)
+            val keyDigest = newHash().update(key).digest()
             keyDigest.copyInto(block)
             keyDigest.fill(0)
         } else {
